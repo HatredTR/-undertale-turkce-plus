@@ -1,0 +1,63 @@
+UNDERTALE: TÜRKÇE PLUS — ÖZEL SKİN SİSTEMİ
+==========================================
+
+Kendi özel karakter (Frisk) ve kalp (SOUL) skinlerinizi oyuna eklemek çok kolay!
+
+1) NEREYE ATILIR?
+   Bu klasörün (`skins/`) içine — veya kayıt klasöründeki `skins/` içine —
+   skininiz için yeni bir ALT KLASÖR oluşturun.
+   Örnek:
+     skins/CharaSkin/
+     skins/KrisSkin/
+     skins/OzelFrisk/
+
+2) PNG DOSYALARI (Yatay Sprite Strip — şeffaf arka plan)
+   Alt klasörün içine aşağıdaki PNG dosyalarından istediklerinizi koyun:
+   - spr_maincharad.png  (veya down.png)  : Aşağı yürüme — 4 kare yatay (orijinal: 80x30, kare başı 20x30)
+   - spr_maincharau.png  (veya up.png)    : Yukarı yürüme — 4 kare yatay (orijinal: 80x30, kare başı 20x30)
+   - spr_maincharar.png  (veya right.png) : Sağa yürüme   — 2 kare yatay (orijinal: 40x30, kare başı 20x30)
+   - spr_maincharal.png  (veya left.png)  : Sola yürüme   — 2 kare yatay (orijinal: 40x30, kare başı 20x30)
+   - spr_heart.png       (veya heart.png) : Kırmızı Kalp  — 2 kare yatay (orijinal: 32x16, kare başı 16x16)
+
+   Opsiyonel ek durum sprite'ları (isterseniz ekleyebilirsiniz):
+   - spr_maincharad_umbrella.png / _u / _r / _l  (Şemsiyeli, 4/4/2/2 kare, orijinal kare başı 37x41)
+   - spr_maincharad_water.png    / _u / _r / _l  (Su bardağı taşırken, 4/4/2/2 kare, 20x30)
+   - spr_maincharad_shadow.png   / _u / _r / _l  (Karanlık/gölge odaları, 4/4/2/2 kare, 20x30)
+   - spr_maincharad_b.png        / _u / _r / _l  (Yansıma/alternatif, 4/4/2/2 kare, 20x30)
+   - spr_f_maincharad.png        / _u / _r / _l  (Gerçek İyi Son / final, 4/4/2/2 kare, 20x30)
+
+   Not: Daha büyük/uzun sprite'lar koyarsanız ayak hizası ve çarpışma (hitbox)
+   otomatik olarak ayarlanır — duvarlara takılmazsınız!
+
+3) OPSİYONEL skin.ini DOSYASI
+   Alt klasörün içine isteğe bağlı bir `skin.ini` dosyası ekleyebilirsiniz:
+
+   [skin]
+   name=Özel Skinim
+   author=Yapımcı Adı
+   frames_d=4
+   frames_u=4
+   frames_r=2
+   frames_l=2
+   frames_heart=2
+   xorig_off=0
+   yorig_off=0
+
+4) .XDELTA SKİN MODU VARSA (Örn: GameBanana / Kris / Chara .xdelta)
+   - **OYUN İÇİNDEN TEK TIKLA (Önerilen — Terminal Gerekmez!):**
+     1. Oyunda `AYARLAR -> SKİNLER` menüsünü açın.
+     2. **`XDELTA DOSYASI SEÇ`** seçeneğine basın ve bilgisayarınızdan `.xdelta`
+        dosyasını seçin (veya `.xdelta` dosyasını `skins/` klasörüne atıp
+        listedeki `[XD]` satırına Onay verin).
+     3. Oyun, `ut_xdelta_skin.dll` ile sprite'ları otomatik çıkarır ve anında uygular!
+   - **Farklı sürüm uyarısı alırsanız** (v1.001 / v1.05 vb. için yapılmış `.xdelta`):
+     O sürümün orijinal `data.win` dosyasını `skins/base/` klasörüne koyun,
+     araç otomatik olarak tüm baz dosyaları dener!
+   - *(Opsiyonel harici araçlar: `XDELTA_SKIN_CIKAR_LINUX.sh` / `XDELTA_SKIN_CIKAR_WINDOWS.bat`)*
+
+5) OYUNDA NASIL SEÇİLİR?
+   - Oyunda AYARLAR -> SKİNLER menüsünü açın (yeni eklediyseniz `LİSTEYİ YENİLE`'ye basın).
+   - Sağdaki CANLI ÖNİZLEME penceresinde skinin yürümesini görebilir,
+     Sol/Sağ tuşlarıyla yönünü çevirebilirsiniz.
+   - Onay tuşuna basınca skin anında uygulanır ve otomatik kaydedilir!
+   - İstediğiniz zaman "VARSAYILAN (FRISK)" seçerek orijinal görünüme dönebilirsiniz.

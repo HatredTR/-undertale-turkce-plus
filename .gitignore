@@ -1,0 +1,16 @@
+# Telifli oyun dosyalari ve derleme ciktilari git'e eklenmez
+*.win
+*.unx
+*.exe
+*.dll
+*.lib
+*.pdb
+*.obj
+*.a
+*.zip
+*.xdelta
+*.yedek
+*.log
+_ut_upd/
+__pycache__/
+.DS_Store
