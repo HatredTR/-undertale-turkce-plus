@@ -103,6 +103,12 @@ if (!variable_global_exists("mp_v31_init"))
     global.mp_dlg_hb_t = 0;
     global.mp_dlg_was_open = 0;
     global.mp_dlg_last_rm = -1;
+    global.mp_auto_join_plot = -1;
+    global.mp_prev_plot = 0;
+    global.mp_recent_z_t = 0;
+    global.mp_cs_grace_t = 0;
+    global.mp_warp_face = 0;
+    global.mp_warp_talk = 0;
 }
 if (!variable_global_exists("mp_bot_cnt"))
 {

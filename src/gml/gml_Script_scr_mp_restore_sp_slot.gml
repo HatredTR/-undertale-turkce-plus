@@ -25,7 +25,7 @@ var _target_sp = "";
 if (_cur_is_mp)
 {
     _need_swap = 1;
-    if (_last_sp_ok && (file_exists(_last_sp + "/file0") || file_exists(_last_sp + "/undertale.ini") || directory_exists(_last_sp)))
+    if (_last_sp_ok && file_exists(_last_sp + "/file0"))
     {
         _target_sp = _last_sp;
     }
@@ -59,6 +59,10 @@ if (_cur_is_mp)
                 _ff = file_find_next();
             }
             file_find_close();
+        }
+        if (_target_sp == "" && _last_sp_ok && file_exists(_last_sp + "/undertale.ini"))
+        {
+            _target_sp = _last_sp;
         }
         if (_target_sp == "")
         {

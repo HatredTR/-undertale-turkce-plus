@@ -1,5 +1,17 @@
 # Değişiklik Günlüğü (Changelog)
 
+## v3.1.1 (2026-12-21 — Co-op Bug Fix)
+- **Host Başlamadan Giriş Engeli & Bekleme Paneli:** Co-op lobisinde Host olmayan oyuncular artık Host oyunu başlatmadan kayıt slotlarına veya Ana Menü'den `Devam et / Oyuna başla` seçeneğine girip tek başına başlatamaz; şık **`HOST BEKLENİYOR...`** ekranı gösterilir ve Host oyunu açtığında tüm lobi (oda, konum ve hikâye `plot` değeriyle birlikte) anında otomatik katılır.
+- **Yanlış "Yeni Oyun / Bilgilendirme" Ekranı Düzeltmesi:** Co-op oturumu sonrası Ana Menü'ye dönüldüğünde boş `Default` klasörünün gerçek Singleplayer `file0` kaydını gölgelemesi ve root `file0` yedeklemeden `MP_Slot1`'e geçiş yapılması hataları giderildi (`scr_mp_restore_sp_slot`, `obj_intromenu_Create_0`, `obj_savemanager_Draw_0`).
+- **Baştan Yenilenen Eş Zamanlı Co-op Ara Sahne Motoru (`CS_GO`):**
+  - Ara sahne tetikleyicilerini yok eden eski `PLOT_SYNC` oda yenilemesi kaldırıldı ve ara sahne sırasında `W_PLOT` yayınlanması bekletildi.
+  - Kapı geçişi sonrası anında başlayan oda-girişi ara sahneleri (`interact: 3 → 1`, ör. Kukla odası, Papyrus/Undyne/Mettaton girişleri) artık anında algılanıp tüm takımı eş zamanlı ara sahneye alır.
+  - Işınlanma ve oda içi ara sahne senkronunda kamera (`view_xview` / `view_yview`) anında karaktere hizalanarak diyalog kutusunun ekran dışında/boş görünmesi hatası tamamen giderildi.
+  - `DLG_TXT` artık son satır (`halt == 2` / `halt == 4`) kapanışlarını da 15 ms içinde senkronize ederek boss/Flowey savaş geçişindeki bekleme gecikmesini kaldırdı.
+- **Host-Only Kaçış (`HOST_FLEE`) & Savaş Tekrar Çekme Düzeltmesi:** Savaşta yalnızca Host `KAÇ` kullanabilir; Host kaçtığında tüm takım aynı anda kaçış animasyonuna girer (`bmenuno = 4`, `talked = 90`) ve savaş içi geç katılım bileti (`mp_act_btl_room`) temizlendiği için savaştan kaçan oyuncuların tekrar savaşa geri çekilmesi engellendi.
+- **Çift Yönlü Kol/Anahtar/Bulmaca & Diyalog Hareket Kilidi (`W_PLOT`, `W_FLAG`, `ROOM_SW`, `ROOM_SW2`, `DLG_LOCK`):** Host veya arkadaş fark etmeksizin çekilen kollar, anahtarlar ve açılan dikenler/kapılar tüm takımda canlı açılır; gereksiz yerel `flag[25]` paket spamı kaldırıldı.
+- **Görsel Arayüz & Otomatik Güncelleyici İyileştirmeleri:** İntro hikâyesi/başlık ekranında Co-op HUD gizlendi; üst diyalog kutusu açıkken Co-op HUD otomatik sağ alta kayar; ilk açılış Bilgilendirme menüsünde `SKİN / RUH` ile `Güncelleme [U]` çakışması giderildi; `v3.1.1` sürüm etiketiyle tüm `v3.0` / `v3.1` oyuncularına otomatik güncelleme bildirimi gider.
+
 ## v3.1 (2026-12-21)
 - **Co-op Çökme Düzeltmesi (`_ep` Dizi Taşması):** `scr_mp_step` içinde `BATTLE_PREP` / `HOST_DECIDER` olay paketlerinin 4+ parametresinde oluşan `Variable Index [0,4] out of range` çökmesi giderildi (`_ep[0..7]` genişletildi).
 - **Host Oyunu Başlatınca Tüm Lobinin Otomatik Katılması:** Aynı Co-op lobisindeyken Host bir kayıt slotuna veya oyuna girdiğinde (`HOST_GAME_START`), lobideki tüm takım arkadaşları hiçbir tuşa basmadan otomatik olarak Host'un odasına ve konumuna katılır.

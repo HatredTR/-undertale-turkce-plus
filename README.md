@@ -1,6 +1,6 @@
 <div align="center">
 
-# ❤️ UNDERTALE: TÜRKÇE PLUS v3.1
+# ❤️ UNDERTALE: TÜRKÇE PLUS v3.1.1
 
 **UNDERTALE (Steam v1.08) için Tam Türkçe Çeviri, 60 FPS, 6 Kişilik Steam Co-op, Skin & Ruh Stüdyosu, 37 Başarım ve Otomatik Güncelleyici içeren Açık Kaynaklı Topluluk Modu**
 
@@ -9,7 +9,7 @@
 [![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20Linux%20(Proton)-0078D6?style=for-the-badge)](#kurulum)
 [![Lisans: MIT](https://img.shields.io/badge/Lisans-MIT-yellow?style=for-the-badge)](LICENSE)
 
-[**⬇️ v3.1 İndir (Releases)**](https://github.com/HatredTR/-undertale-turkce-plus/releases/latest) · [**📖 Kurulum**](#kurulum) · [**🤝 Steam Co-op**](#steam-co-op--%C3%A7evrimi%C3%A7i-lobiler-6-ki%C5%9Fiye-kadar) · [**🎨 Skin & Ruh Stüdyosu**](#2-sekmeli-skin--ruh-st%C3%BCdyosu) · [**🔄 Otomatik Güncelleyici**](#otomatik-g%C3%BCncelleyici) · [**💻 Açık Kaynak Kodlar**](#proje-yap%C4%B1s%C4%B1-a%C3%A7%C4%B1k-kaynak)
+[**⬇️ v3.1.1 İndir (Releases)**](https://github.com/HatredTR/-undertale-turkce-plus/releases/latest) · [**📖 Kurulum**](#kurulum) · [**🤝 Steam Co-op**](#steam-co-op--%C3%A7evrimi%C3%A7i-lobiler-6-ki%C5%9Fiye-kadar) · [**🎨 Skin & Ruh Stüdyosu**](#2-sekmeli-skin--ruh-st%C3%BCdyosu) · [**🔄 Otomatik Güncelleyici**](#otomatik-g%C3%BCncelleyici) · [**💻 Açık Kaynak Kodlar**](#proje-yap%C4%B1s%C4%B1-a%C3%A7%C4%B1k-kaynak)
 
 </div>
 
@@ -105,7 +105,7 @@ Mod **doğrudan bu GitHub deposunun Releases sayfasına** bağlıdır (`https://
 
 > **Gereksinim:** Orijinal **Undertale Steam v1.08** (Windows sürümü). Linux / Steam Deck kullanıcıları Steam → Undertale → Özellikler → Uyumluluk bölümünden **Proton** etkinleştirmelidir.
 
-1. **[Releases](https://github.com/HatredTR/-undertale-turkce-plus/releases/latest)** sayfasından **`UNDERTALE_TURKCE_PLUS_v3.1.zip`** dosyasını indir ve bir klasöre çıkart.
+1. **[Releases](https://github.com/HatredTR/-undertale-turkce-plus/releases/latest)** sayfasından **`UNDERTALE_TURKCE_PLUS_v3.1.1.zip`** dosyasını indir ve bir klasöre çıkart.
 2. **Windows:** `KUR_WINDOWS.bat` dosyasına çift tıkla.
    **Linux / Steam Deck (Proton):** Terminalde `bash KUR_LINUX.sh` çalıştır.
 3. Kurulum orijinal `data.win` dosyanı otomatik olarak `data.win.yedek` şeklinde yedekler, yamayı uygular ve DLL eklentilerini kopyalar.

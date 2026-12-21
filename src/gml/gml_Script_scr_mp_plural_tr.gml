@@ -67,6 +67,7 @@ _src = string_replace_all(_src, "bir insana", "insanlara");
 _src = string_replace_all(_src, "Bir insana", "İnsanlara");
 _src = string_replace_all(_src, "bir insanın", "insanların");
 _src = string_replace_all(_src, "Bir insanın", "İnsanların");
+_src = string_replace_all(_src, "bir insan olduğun", "insan olduğunuz");
 _src = string_replace_all(_src, "bir insan", "insanlar");
 _src = string_replace_all(_src, "Bir insan", "İnsanlar");
 _src = string_replace_all(_src, "bir çocuğu", "çocukları");

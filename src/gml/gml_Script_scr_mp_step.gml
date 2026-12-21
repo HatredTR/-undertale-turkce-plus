@@ -297,14 +297,36 @@ if (global.mp_warp_pending == 1)
     {
         obj_mainchara.x = global.mp_warp_x;
         obj_mainchara.y = global.mp_warp_y;
+        if (view_enabled)
+        {
+            view_xview[0] = clamp(floor(obj_mainchara.x - (view_wview[0] * 0.5)), 0, max(0, room_width - view_wview[0]));
+            view_yview[0] = clamp(floor(obj_mainchara.y - (view_hview[0] * 0.5)), 0, max(0, room_height - view_hview[0]));
+        }
+        if (variable_global_exists("mp_warp_face") && global.mp_warp_face >= 0)
+        {
+            global.facing = global.mp_warp_face;
+            global.mp_warp_face = -1;
+        }
         global.interact = 0;
+        global.mp_dlg_locked_me = 0;
+        global.mp_dlg_lock_t = 0;
+        global.mp_cs_grace_t = floor(24 * max(1, global.fps_scale));
         global.mp_warp_pending = 0;
+        if (variable_global_exists("mp_warp_talk") && global.mp_warp_talk == 1)
+        {
+            global.mp_warp_talk = 0;
+            with (obj_mainchara)
+            {
+                event_user(0);
+            }
+        }
         global.mp_toast = "Arkadasinin yanina isinlandin!";
-        global.mp_toast_t = 120;
+        global.mp_toast_t = 100;
     }
     else if (room == room_intromenu || room == room_settings || room == room_savesettings)
     {
         global.mp_warp_pending = 0;
+        global.mp_warp_talk = 0;
     }
 }
 var _in_any_btl = room == room_battle || room == room_floweybattle || room == room_floweyx;
@@ -1076,67 +1098,107 @@ if (_real_in_lobby == 1)
             }
             else if (_cmd == "PLOT_SYNC" && _ep[2] != "")
             {
-                if (global.mp_is_host == 0 && global.gamein == 1 && !_in_any_btl)
+                if (global.mp_is_host == 0 && global.gamein == 1 && !_in_any_btl && global.interact == 0 && !instance_exists(OBJ_WRITER) && !instance_exists(obj_dialoguer) && (!variable_global_exists("mp_cs_grace_t") || global.mp_cs_grace_t <= 0))
                 {
                     var _hp_in = real(_ep[2]);
-                    var _hrm_in = (_ep[3] != "") ? floor(real(_ep[3])) : -1;
-                    var _pdiff = abs(global.plot - _hp_in);
-                    if (_pdiff > 0.01)
+                    if (_hp_in > global.plot)
                     {
                         global.plot = _hp_in;
-                        if (room == _hrm_in && global.interact == 0 && instance_exists(obj_mainchara) && (!variable_global_exists("mp_cs_cd") || global.mp_cs_cd <= 0))
-                        {
-                            global.mp_warp_room = room;
-                            global.mp_warp_x = obj_mainchara.x;
-                            global.mp_warp_y = obj_mainchara.y;
-                            global.mp_warp_pending = 1;
-                            global.mp_cs_cd = floor(90 * max(1, global.fps_scale));
-                            room_goto(room);
-                        }
+                        global.mp_sync_plot = _hp_in;
+                        global.mp_prev_plot = _hp_in;
                     }
                 }
             }
-            else if (_cmd == "CS_SYNC" && _ep[2] != "")
+            else if ((_cmd == "CS_GO" || _cmd == "CS_SYNC") && _ep[2] != "")
             {
                 var _cs_rm = floor(real(_ep[2]));
+                var _cs_pp = -1;
                 var _cs_x = -1;
                 var _cs_y = -1;
-                var _csep = string_pos(",", _ep[3]);
-                if (_csep > 1)
+                var _cs_face = -1;
+                var _cs_talk = 0;
+                if (_cmd == "CS_GO" && _ep[4] != "" && _ep[5] != "")
                 {
-                    _cs_x = real(string_copy(_ep[3], 1, _csep - 1));
-                    _cs_y = real(string_delete(_ep[3], 1, _csep));
+                    _cs_pp = (_ep[3] != "") ? real(_ep[3]) : -1;
+                    _cs_x = real(_ep[4]);
+                    _cs_y = real(_ep[5]);
+                    _cs_face = (_ep[6] != "") ? floor(real(_ep[6])) : -1;
+                    _cs_talk = (_ep[7] != "") ? floor(real(_ep[7])) : 0;
+                }
+                else
+                {
+                    var _csep = string_pos(",", _ep[3]);
+                    if (_csep > 1)
+                    {
+                        _cs_x = real(string_copy(_ep[3], 1, _csep - 1));
+                        _cs_y = real(string_delete(_ep[3], 1, _csep));
+                    }
+                }
+                if (variable_global_exists("mp_dlg_locked_me") && global.mp_dlg_locked_me == 1)
+                {
+                    global.mp_dlg_locked_me = 0;
+                    global.mp_dlg_lock_t = 0;
+                    global.mp_dlg_lock_room = -1;
+                    if (global.interact == 1 && !instance_exists(OBJ_WRITER) && !instance_exists(obj_dialoguer))
+                    {
+                        global.interact = 0;
+                    }
                 }
                 if (global.gamein == 1 && global.interact == 0 && !_in_any_btl && global.mp_btl_sync_state == 0 && global.mp_chat_open == 0 && room != room_intromenu && room != room_settings && room != room_savesettings && room_exists(_cs_rm) && _cs_rm != 306 && _cs_rm != 307 && _cs_rm != 295 && _cs_rm != 3 && _cs_rm != 288 && _cs_rm != 336)
                 {
+                    global.mp_cs_grace_t = floor(24 * max(1, global.fps_scale));
                     if (room == _cs_rm && instance_exists(obj_mainchara) && _cs_x >= 0 && _cs_y >= 0)
                     {
-                        if (point_distance(obj_mainchara.x, obj_mainchara.y, _cs_x, _cs_y) > 12)
+                        if (_cs_pp >= 0 && global.plot > _cs_pp && (global.plot - _cs_pp) <= 3)
                         {
-                            obj_mainchara.x = _cs_x;
-                            obj_mainchara.y = _cs_y;
+                            global.plot = _cs_pp;
                         }
+                        obj_mainchara.x = _cs_x;
+                        obj_mainchara.y = _cs_y;
+                        if (view_enabled)
+                        {
+                            view_xview[0] = clamp(floor(obj_mainchara.x - (view_wview[0] * 0.5)), 0, max(0, room_width - view_wview[0]));
+                            view_yview[0] = clamp(floor(obj_mainchara.y - (view_hview[0] * 0.5)), 0, max(0, room_height - view_hview[0]));
+                        }
+                        if (_cs_face >= 0 && _cs_face <= 3)
+                        {
+                            global.facing = _cs_face;
+                        }
+                        global.mp_cs_cd = floor(45 * max(1, global.fps_scale));
+                        global.mp_cs_peer_lock = 1;
+                        global.mp_cs_lock_t = 0;
+                        global.mp_cs_lock_rm = _cs_rm;
+                        global.mp_cs_held = 0;
+                        if (_cs_talk == 1)
+                        {
+                            with (obj_mainchara)
+                            {
+                                event_user(0);
+                            }
+                        }
+                        global.mp_toast = "Ara sahne basladi! (Senkronize)";
+                        global.mp_toast_t = 75;
+                    }
+                    else if (room != _cs_rm && _cs_x >= 0 && _cs_y >= 0)
+                    {
+                        if (_cs_pp >= 0)
+                        {
+                            global.plot = _cs_pp;
+                            global.mp_prev_plot = _cs_pp;
+                        }
+                        global.mp_warp_room = _cs_rm;
+                        global.mp_warp_x = _cs_x;
+                        global.mp_warp_y = _cs_y;
+                        global.mp_warp_face = _cs_face;
+                        global.mp_warp_talk = _cs_talk;
+                        global.mp_warp_pending = 1;
                         global.mp_cs_cd = floor(75 * max(1, global.fps_scale));
                         global.mp_cs_peer_lock = 1;
                         global.mp_cs_lock_t = 0;
                         global.mp_cs_lock_rm = _cs_rm;
                         global.mp_cs_held = 0;
-                        global.mp_toast = "Ara sahne basladi! (Senkronize)";
-                        global.mp_toast_t = 90;
-                    }
-                    else if (room != _cs_rm && _cs_x >= 0 && _cs_y >= 0)
-                    {
-                        global.mp_warp_room = _cs_rm;
-                        global.mp_warp_x = _cs_x;
-                        global.mp_warp_y = _cs_y;
-                        global.mp_warp_pending = 1;
-                        global.mp_cs_cd = floor(105 * max(1, global.fps_scale));
-                        global.mp_cs_peer_lock = 1;
-                        global.mp_cs_lock_t = 0;
-                        global.mp_cs_lock_rm = _cs_rm;
-                        global.mp_cs_held = 0;
                         global.mp_toast = "Arkadasin ara sahneye girdi — katiliyorsun!";
-                        global.mp_toast_t = 120;
+                        global.mp_toast_t = 90;
                         room_goto(_cs_rm);
                     }
                 }
@@ -1370,6 +1432,7 @@ if (_real_in_lobby == 1)
             {
                 var _dt_rm = floor(real(_ep[2]));
                 var _dt_no = floor(real(_ep[3]));
+                var _dt_hlt = (_ep[4] != "") ? floor(real(_ep[4])) : 1;
                 var _is_bm_in = room == room_battle && variable_global_exists("mnfight") && global.mnfight == 0 && variable_global_exists("myfight") && global.myfight == 0;
                 if (room == _dt_rm && !_is_bm_in && instance_exists(OBJ_WRITER) && !instance_exists(obj_choicer))
                 {
@@ -1377,6 +1440,14 @@ if (_real_in_lobby == 1)
                     {
                         if (stringno <= _dt_no)
                         {
+                            if (_dt_hlt == 2 || _dt_hlt == 4)
+                            {
+                                halt = _dt_hlt;
+                            }
+                            else if (halt == 0)
+                            {
+                                halt = 1;
+                            }
                             stringpos = string_length(originalstring);
                             event_user(0);
                         }
@@ -1402,7 +1473,7 @@ if (_real_in_lobby == 1)
             }
             else if (_cmd == "HOST_GAME_START" && _ep[2] != "")
             {
-                if (global.mp_is_host == 0 && (room == room_savesettings || room == room_intromenu))
+                if (global.mp_is_host == 0 && (room == room_savesettings || room == room_intromenu || room == room_introstory || room == room_introimage))
                 {
                     var _hgs_rm = floor(real(_ep[2]));
                     if (room_exists(_hgs_rm) && _hgs_rm > 3 && _hgs_rm != 288 && _hgs_rm != 336 && _hgs_rm != 306 && _hgs_rm != 307 && _hgs_rm != 308)
@@ -1412,10 +1483,11 @@ if (_real_in_lobby == 1)
                         global.mp_auto_join_y = (_ep[4] != "") ? floor(real(_ep[4])) : 140;
                         global.mp_auto_join_lv = (_ep[5] != "") ? max(1, floor(real(_ep[5]))) : 1;
                         global.mp_auto_join_mhp = (_ep[6] != "") ? max(20, floor(real(_ep[6]))) : 20;
+                        global.mp_auto_join_plot = (_ep[7] != "") ? real(_ep[7]) : -1;
                         global.mp_auto_join_host = 1;
                         global.mp_toast = "HOST OYUNU BASLATTI! KATILINIYOR...";
                         global.mp_toast_t = 150;
-                        if (room == room_intromenu)
+                        if (room != room_savesettings)
                         {
                             global.mp_mode = 1;
                             room_goto(room_savesettings);
@@ -1435,12 +1507,10 @@ if (_real_in_lobby == 1)
                         {
                             instance_create(200, 300, obj_heart);
                         }
-                        if (obj_heart.x < 10 || obj_heart.x > 620)
-                        {
-                            obj_heart.x = instance_exists(obj_lborder) ? (obj_lborder.x + 60) : 200;
-                            obj_heart.y = instance_exists(obj_uborder) ? (obj_uborder.y + 40) : 300;
-                        }
-                        obj_heart.movement = 1;
+                        global.bmenuno = 4;
+                        obj_heart.x = instance_exists(obj_lborder) ? (obj_lborder.x + 28) : 65;
+                        obj_heart.y = instance_exists(obj_uborder) ? (obj_uborder.y + 40) : 300;
+                        obj_heart.movement = 0;
                         obj_heart.gravity = 0;
                         obj_heart.vspeed = 0;
                         obj_heart.hspeed = -3 / global.fps_scale;
@@ -1463,11 +1533,17 @@ if (_real_in_lobby == 1)
                         }
                         global.msc = 14;
                         instance_create(global.idealborder[0], global.idealborder[2], OBJ_INSTAWRITER);
+                        global.talked = 90;
                         global.flag[11] = 1;
                         global.flag[24] += 1;
                         global.mnfight = 0;
                         global.myfight = 4;
                     }
+                    global.mp_act_btl_room = -1;
+                    global.mp_act_btl_t = 0;
+                    global.mp_boss_wait_room = -1;
+                    global.mp_boss_wait_t = 0;
+                    global.mp_btl_sync_state = 0;
                     global.mp_btl_my_ready = 0;
                     global.mp_btl_dead = 0;
                     global.mp_toast = "HOST SAVASTAN KACTI! HERKES KACIYOR...";
@@ -1477,10 +1553,12 @@ if (_real_in_lobby == 1)
             else if (_cmd == "W_PLOT" && _ep[2] != "")
             {
                 var _wp = real(_ep[2]);
-                if (_wp > global.plot)
+                var _wp_safe = global.interact == 0 && !instance_exists(OBJ_WRITER) && !instance_exists(obj_dialoguer) && (!variable_global_exists("mp_cs_grace_t") || global.mp_cs_grace_t <= 0) && (!variable_global_exists("mp_cs_peer_lock") || global.mp_cs_peer_lock == 0);
+                if (_wp > global.plot && _wp_safe)
                 {
                     global.plot = _wp;
                     global.mp_sync_plot = _wp;
+                    global.mp_prev_plot = _wp;
                     global.mp_last_plot_val = _wp;
                     if (instance_exists(obj_plotswitch1) && _wp >= 4.5)
                     {
@@ -1630,8 +1708,7 @@ if (_real_in_lobby == 1)
             {
                 var _hlv_s = variable_global_exists("lv") ? max(1, floor(global.lv)) : 1;
                 var _hmhp_s = variable_global_exists("maxhp") ? max(20, floor(global.maxhp)) : 20;
-                external_call(global.mp_fn_send_event, "HOST_GAME_START|" + string(room) + "|" + string(floor(obj_mainchara.x)) + "|" + string(floor(obj_mainchara.y)) + "|" + string(_hlv_s) + "|" + string(_hmhp_s));
-                external_call(global.mp_fn_send_event, "W_PLOT|" + string(global.plot));
+                external_call(global.mp_fn_send_event, "HOST_GAME_START|" + string(room) + "|" + string(floor(obj_mainchara.x)) + "|" + string(floor(obj_mainchara.y)) + "|" + string(_hlv_s) + "|" + string(_hmhp_s) + "|" + string(global.plot));
                 global.mp_sync_dump_idx = 20;
             }
         }
@@ -1648,6 +1725,14 @@ if (_real_in_lobby == 1)
     {
         global.mp_sync_dump_idx = 512;
     }
+    if (!variable_global_exists("mp_cs_grace_t"))
+    {
+        global.mp_cs_grace_t = 0;
+    }
+    if (global.mp_cs_grace_t > 0)
+    {
+        global.mp_cs_grace_t -= 1;
+    }
     if (global.mp_state == 3 && global.mp_peer_cnt > 0 && (!variable_global_exists("mp_bot_active") || global.mp_bot_active == 0) && global.gamein == 1 && room != room_intromenu && room != room_settings && room != room_savesettings && variable_global_exists("mp_fn_send_event") && global.mp_fn_send_event >= 0)
     {
         if (global.mp_sync_fready == 0)
@@ -1661,7 +1746,16 @@ if (_real_in_lobby == 1)
         }
         if (global.mp_is_host == 1 && global.mp_peer_cnt > global.mp_sync_prev_peers)
         {
-            external_call(global.mp_fn_send_event, "W_PLOT|" + string(global.plot));
+            if (!_in_any_btl && instance_exists(obj_mainchara))
+            {
+                var _hlv_n = variable_global_exists("lv") ? max(1, floor(global.lv)) : 1;
+                var _hmhp_n = variable_global_exists("maxhp") ? max(20, floor(global.maxhp)) : 20;
+                external_call(global.mp_fn_send_event, "HOST_GAME_START|" + string(room) + "|" + string(floor(obj_mainchara.x)) + "|" + string(floor(obj_mainchara.y)) + "|" + string(_hlv_n) + "|" + string(_hmhp_n) + "|" + string(global.plot));
+            }
+            if (global.interact == 0 && !instance_exists(OBJ_WRITER) && !instance_exists(obj_dialoguer))
+            {
+                external_call(global.mp_fn_send_event, "W_PLOT|" + string(global.plot));
+            }
             global.mp_sync_dump_idx = 20;
         }
         global.mp_sync_prev_peers = global.mp_peer_cnt;
@@ -1672,7 +1766,7 @@ if (_real_in_lobby == 1)
             {
                 var _di = global.mp_sync_dump_idx;
                 global.mp_sync_dump_idx += 1;
-                if (_di != 24 && _di != 28 && global.flag[_di] != 0)
+                if (_di != 24 && _di != 25 && _di != 28 && global.flag[_di] != 0)
                 {
                     external_call(global.mp_fn_send_event, "W_FLAG|" + string(_di) + "|" + string(global.flag[_di]));
                     _dsent += 1;
@@ -1683,19 +1777,22 @@ if (_real_in_lobby == 1)
         if (global.mp_sync_t >= floor(6 * max(1, global.fps_scale)))
         {
             global.mp_sync_t = 0;
-            if (global.plot > global.mp_sync_plot)
+            if (global.interact == 0 && !instance_exists(OBJ_WRITER) && !instance_exists(obj_dialoguer))
             {
-                global.mp_sync_plot = global.plot;
-                external_call(global.mp_fn_send_event, "W_PLOT|" + string(global.plot));
-            }
-            else if (global.plot < global.mp_sync_plot)
-            {
-                global.mp_sync_plot = global.plot;
+                if (global.plot > global.mp_sync_plot)
+                {
+                    global.mp_sync_plot = global.plot;
+                    external_call(global.mp_fn_send_event, "W_PLOT|" + string(global.plot));
+                }
+                else if (global.plot < global.mp_sync_plot)
+                {
+                    global.mp_sync_plot = global.plot;
+                }
             }
             var _fsent = 0;
             for (var _fi = 20; _fi < 512; _fi += 1)
             {
-                if (_fi != 24 && _fi != 28 && global.flag[_fi] != global.mp_sync_flags[_fi])
+                if (_fi != 24 && _fi != 25 && _fi != 28 && global.flag[_fi] != global.mp_sync_flags[_fi])
                 {
                     global.mp_sync_flags[_fi] = global.flag[_fi];
                     external_call(global.mp_fn_send_event, "W_FLAG|" + string(_fi) + "|" + string(global.flag[_fi]));
@@ -1766,7 +1863,7 @@ if (_real_in_lobby == 1)
             global.mp_dlg_lock_t = 0;
             global.mp_dlg_lock_room = -1;
         }
-        else if (!_my_dlg_act && global.interact == 0 && (!variable_global_exists("mp_host_menu") || global.mp_host_menu == 0) && (!variable_global_exists("mp_skin_menu") || global.mp_skin_menu == 0))
+        else if (global.mp_cs_grace_t <= 0 && (!variable_global_exists("mp_cs_peer_lock") || global.mp_cs_peer_lock == 0) && !_my_dlg_act && global.interact == 0 && (!variable_global_exists("mp_host_menu") || global.mp_host_menu == 0) && (!variable_global_exists("mp_skin_menu") || global.mp_skin_menu == 0))
         {
             global.interact = 1;
             global.mp_dlg_locked_me = 1;
@@ -1807,6 +1904,11 @@ if (_real_in_lobby == 1)
             global.mp_toast = "Boss odasina gelindi! Savas basliyor...";
             global.mp_toast_t = 120;
         }
+    }
+    if (_in_any_btl && variable_global_exists("mp_act_btl_t") && global.mp_act_btl_t > 0)
+    {
+        global.mp_act_btl_room = -1;
+        global.mp_act_btl_t = 0;
     }
     if (variable_global_exists("mp_act_btl_t") && global.mp_act_btl_t > 0)
     {
@@ -1893,17 +1995,41 @@ if (_real_in_lobby == 1)
     {
         global.mp_cs_cd -= 1;
     }
-    if (global.mp_is_host == 1 && global.mp_peer_cnt > 0 && global.gamein == 1 && !_in_any_btl && room != room_intromenu && room != room_settings && room != room_savesettings)
+    if (!variable_global_exists("mp_prev_rm"))
     {
-        if (global.mp_last_plot_rm != room || abs(global.mp_last_plot_val - global.plot) > 0.01)
+        global.mp_prev_rm = room;
+    }
+    if (room != global.mp_prev_rm)
+    {
+        global.mp_prev_rm = room;
+        if (global.mp_prev_inter == 3)
         {
-            global.mp_last_plot_rm = room;
-            global.mp_last_plot_val = global.plot;
-            if (variable_global_exists("mp_fn_send_event") && global.mp_fn_send_event >= 0)
-            {
-                external_call(global.mp_fn_send_event, "PLOT_SYNC|" + string(global.plot) + "|" + string(room));
-            }
+            global.mp_prev_inter = 0;
         }
+    }
+    if (!variable_global_exists("mp_prev_plot"))
+    {
+        global.mp_prev_plot = global.plot;
+    }
+    if (!variable_global_exists("mp_recent_z_t"))
+    {
+        global.mp_recent_z_t = 0;
+    }
+    if (global.interact == 0 && !_in_any_btl && !instance_exists(OBJ_WRITER) && !instance_exists(obj_dialoguer))
+    {
+        global.mp_prev_plot = global.plot;
+        if (control_check_pressed(0))
+        {
+            global.mp_recent_z_t = floor(8 * max(1, global.fps_scale));
+        }
+        else if (global.mp_recent_z_t > 0)
+        {
+            global.mp_recent_z_t -= 1;
+        }
+    }
+    else if (global.mp_recent_z_t > 0)
+    {
+        global.mp_recent_z_t -= 1;
     }
     if (global.mp_cs_peer_lock == 1)
     {
@@ -1922,14 +2048,14 @@ if (_real_in_lobby == 1)
                 }
             }
         }
-        else if (global.mp_cs_lock_t >= floor(12 * max(1, global.fps_scale)))
+        else if (instance_exists(obj_dialoguer) || instance_exists(OBJ_WRITER) || instance_exists(obj_torhandhold1) || global.interact >= 2)
         {
-            if (instance_exists(obj_dialoguer) || instance_exists(OBJ_WRITER) || instance_exists(obj_torhandhold1) || global.interact >= 2)
-            {
-                global.mp_cs_peer_lock = 0;
-                global.mp_cs_held = 0;
-            }
-            else if (global.interact == 0)
+            global.mp_cs_peer_lock = 0;
+            global.mp_cs_held = 0;
+        }
+        else if (global.mp_cs_lock_t >= floor(24 * max(1, global.fps_scale)))
+        {
+            if (global.interact == 0)
             {
                 global.interact = 1;
                 global.mp_cs_held = 1;
@@ -1938,18 +2064,16 @@ if (_real_in_lobby == 1)
             }
         }
     }
-    if (global.mp_peer_cnt > 0 && global.mp_cs_cd <= 0 && global.mp_cs_peer_lock == 0 && global.mp_cs_held == 0 && (!variable_global_exists("mp_dlg_locked_me") || global.mp_dlg_locked_me == 0) && global.gamein == 1 && !_in_any_btl && global.mp_btl_sync_state == 0 && global.mp_chat_open == 0 && instance_exists(obj_mainchara) && global.msc != 15 && room != room_intromenu && room != room_settings && room != room_savesettings)
+    if (global.mp_peer_cnt > 0 && global.mp_cs_cd <= 0 && global.mp_cs_peer_lock == 0 && global.mp_cs_held == 0 && (!variable_global_exists("mp_dlg_locked_me") || global.mp_dlg_locked_me == 0) && (!variable_global_exists("mp_host_menu") || global.mp_host_menu == 0) && (!variable_global_exists("mp_skin_menu") || global.mp_skin_menu == 0) && global.gamein == 1 && !_in_any_btl && global.mp_btl_sync_state == 0 && global.mp_chat_open == 0 && instance_exists(obj_mainchara) && global.msc != 15 && room != room_intromenu && room != room_settings && room != room_savesettings)
     {
-        if (global.mp_prev_inter == 0 && (global.interact == 1 || global.interact == 2 || global.interact == 6 || global.interact == 99))
+        if ((global.mp_prev_inter == 0 || global.mp_prev_inter == 3) && (global.interact == 1 || global.interact == 2 || global.interact == 6 || global.interact == 99))
         {
             if (variable_global_exists("mp_fn_send_event") && global.mp_fn_send_event >= 0)
             {
-                if (global.mp_is_host == 1)
-                {
-                    external_call(global.mp_fn_send_event, "PLOT_SYNC|" + string(global.plot) + "|" + string(room));
-                }
-                external_call(global.mp_fn_send_event, "CS_SYNC|" + string(room) + "|" + string(floor(obj_mainchara.x)) + "," + string(floor(obj_mainchara.y)));
-                global.mp_cs_cd = floor(60 * max(1, global.fps_scale));
+                var _cs_is_talk = (global.mp_recent_z_t > 0) ? 1 : 0;
+                var _cs_fc = variable_global_exists("facing") ? clamp(floor(global.facing), 0, 3) : 0;
+                external_call(global.mp_fn_send_event, "CS_GO|" + string(room) + "|" + string(global.mp_prev_plot) + "|" + string(floor(obj_mainchara.x)) + "|" + string(floor(obj_mainchara.y)) + "|" + string(_cs_fc) + "|" + string(_cs_is_talk));
+                global.mp_cs_cd = floor(45 * max(1, global.fps_scale));
                 global.mp_cs_local_active = 1;
             }
         }
