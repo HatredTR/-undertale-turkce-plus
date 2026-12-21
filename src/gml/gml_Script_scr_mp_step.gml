@@ -985,10 +985,9 @@ if (_real_in_lobby == 1)
             else if (_cmd == "BATTLE_ACT_ATK" && _ep[2] != "" && _ep[3] != "" && room == room_battle)
             {
                 var _atrg = clamp(floor(real(_ep[2])), 0, 2);
-                var _ar = _ep[3];
-                var _ap = string_pos("|", _ar);
-                var _admg = (_ap > 0) ? floor(real(string_copy(_ar, 1, _ap - 1))) : floor(real(_ar));
-                var _asl = (_ap > 0) ? floor(real(string_delete(_ar, 1, _ap))) : 0;
+                var _admg = floor(real(_ep[3]));
+                var _asl = (_ep[4] != "") ? floor(real(_ep[4])) : 0;
+                var _awep = (_ep[5] != "") ? floor(real(_ep[5])) : 3;
                 if (global.monster[_atrg] == 1 && instance_exists(global.monsterinstance[_atrg]))
                 {
                     var _amons = global.monsterinstance[_atrg];
@@ -998,13 +997,55 @@ if (_real_in_lobby == 1)
                     }
                     global.mp_slice_soul = _asl;
                     global._mp_tmp_wd = 100;
+                    global._mp_tmp_ht = 100;
                     with (_amons)
                     {
                         global._mp_tmp_wd = wd;
+                        global._mp_tmp_ht = ht;
                     }
                     var _amx = _amons.x + (global._mp_tmp_wd * 0.5);
-                    instance_create(_amx - 5, _amons.y - 5, obj_slice);
-                    global.monsterhp[_atrg] = max(0, global.monsterhp[_atrg] - max(1, _admg));
+                    var _amy = _amons.y + (global._mp_tmp_ht * 0.5);
+                    if (_awep == 14)
+                    {
+                        var _afx1 = instance_create(_amx - 10, _amy - 6, obj_lightpunch);
+                        _afx1.sprite_index = spr_regfist;
+                        global.mp_slice_soul = _asl;
+                        var _afx2 = instance_create(_amx, _amy, obj_strongpunch);
+                        _afx2.sprite_index = spr_hyperfist;
+                    }
+                    else if (_awep == 25)
+                    {
+                        var _afx3 = instance_create(_amx, _amy, obj_strongpunch);
+                        _afx3.sprite_index = spr_hyperfoot;
+                    }
+                    else if (_awep == 45)
+                    {
+                        instance_create(_amx, _amy, obj_notebook_attackanim);
+                    }
+                    else if (_awep == 47)
+                    {
+                        instance_create(_amx, _amy, obj_frypan_impact);
+                    }
+                    else if (_awep == 49)
+                    {
+                        instance_create(_amx, _amy, obj_gunshot_stab);
+                    }
+                    else
+                    {
+                        instance_create(_amx - 5, _amons.y - 5, obj_slice);
+                    }
+                    if ((global.monsterhp[_atrg] - max(1, _admg)) <= 0 && global.hurtanim[_atrg] == 0)
+                    {
+                        with (_amons)
+                        {
+                            takedamage = max(1, _admg);
+                        }
+                        global.hurtanim[_atrg] = 1;
+                    }
+                    else
+                    {
+                        global.monsterhp[_atrg] = max(0, global.monsterhp[_atrg] - max(1, _admg));
+                    }
                     snd_play(snd_damage);
                     if (!variable_global_exists("mp_dr_combo_dmg"))
                     {

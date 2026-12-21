@@ -1,5 +1,15 @@
 # Değişiklik Günlüğü (Changelog)
 
+## v3.1.4 (2026-12-21 — Özel Silahlar Co-op & Bot Animasyon/Senkron Desteği)
+- **Tüm Özel Silahlar İçin Gerçek Co-op & Bot Saldırı Animasyonları (`Sert Eldiven`, `Bale Ayakkabıları`, `Yırtık Defter`, `Yanmış Tava`, `Boş Silah`):**
+  - Artık Co-op arkadaşın veya Test Botu özel bir silah kullandığında düz bıçak kesiği (`obj_slice`) yerine o silahın **gerçek saldırı efekti** oynatılır: Sert Eldiven (`14`) yumruk kombosu (`spr_regfist` + `spr_hyperfist`), Bale Ayakkabıları (`25`) tekme (`spr_hyperfoot`), Yırtık Defter (`45`), Yanmış Tava (`47`) ve Boş Silah (`49`).
+  - Tüm özel silah efektleri saldıranın **özel ruh rengiyle** uyumlu renklendirilir (Klasik Kırmızı Ruh orijinal beyaz efektini korur).
+- **Co-op Silah Senkronu, Hasar Dengesi & Son Darbe Ölüm Senkronu (`obj_targetchoicefist`, `obj_shoetargettest`, `scr_mp_step`):**
+  - `obj_targetchoicefist` (Sert Eldiven) ve `obj_shoetargettest` (Bale Ayakkabıları / Yırtık Defter / Yanmış Tava / Boş Silah) artık Co-op takım hasar paylaşımına, `CO-OP KOMBO` sayacına, 60 FPS `damagetimer` ölçeklemesine ve 5-alanlı `BATTLE_ACT_ATK|<hedef>|<hasar>|<ruh>|<silah>` yayınına tam uyumludur.
+  - `BATTLE_ACT_ATK` alıcısındaki ruh rengi ayrıştırma hatası düzeltildi; arkadaşın son darbeyle düşmanı indirdiğinde düşman senin ekranında da anında yenilgi animasyonuna girer.
+- **Çoklu Çubuk Silahlarda Test Botları & Silah Hediye Takibi (`mp_bot_wid`):**
+  - Bale Ayakkabıları / Defter / Tava / Boş Silah takılıyken Test Botlarının eş zamanlı saldırı çubukları (`obj_shoetargettest_Draw_0`) artık çalışır ve `VER` ile bota verilen silahın gerçek saldırı efekti oynatılır.
+
 ## v3.1.3 (2026-12-21 — Toriel, Sans/Lambalar, Yatak, Hasar Dengesi & Türkçe Çoğul)
 - **Toriel & Tüm Büyük Boss Ön-Savaş Kilitlenmesi + Erken Alarm Düzeltmesi (`obj_battler_Alarm_3`, `scr_mp_step`, `obj_torieltrigger10/11/12`):**
   - Host ve arkadaş aynı anda bir boss'un `obj_battler` geçişine girdiğinde ikisinin de `BATTLE_PREP` bekleyerek karşılıklı `1/2` ekranında kilitlenmesi (`BATTLE_PREP` / `BATTLE_START` deadlock) tamamen giderildi — artık 17 ms içinde eş zamanlı savaşa girilir.

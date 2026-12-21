@@ -139,6 +139,7 @@ if (!variable_global_exists("mp_bot_cnt"))
     {
         global.mp_bot_wstr[_bgi] = 0;
         global.mp_bot_adef[_bgi] = 0;
+        global.mp_bot_wid[_bgi] = 0;
     }
 }
 var _sep = "\";

@@ -3,11 +3,11 @@
 Regenerated after every save. Change history: the numbered folders next to this file.
 
 
-Generated 2026-12-21 23:40:58. Assets are paired by name first, then by content.
+Generated 2026-12-21 23:59:10. Assets are paired by name first, then by content.
 
 | type | added | removed | changed |
 |---|---:|---:|---:|
-| code | 28 | 1 | 121 |
+| code | 28 | 1 | 128 |
 | object | 0 | 0 | 10 |
 | script | 18 | 0 | 0 |
 | sprite | 10 | 0 | 0 |
@@ -629,7 +629,7 @@ Generated 2026-12-21 23:40:58. Assets are paired by name first, then by content.
                  global.xp += global.xpreward[3];
                  global.gold += global.goldreward[3];
                  tlvl = global.lv;
-@@ -46,6 +48,510 @@
+@@ -46,6 +48,542 @@
          }
      }
  }
@@ -1053,9 +1053,11 @@ Generated 2026-12-21 23:40:58. Assets are paired by name first, then by content.
 +                        var _bmons = global.monsterinstance[_mt];
 +                        var _tot_bdmg = 0;
 +                        global._mp_tmp_wd = 100;
++                        global._mp_tmp_ht = 100;
 +                        with (_bmons)
 +                        {
 +                            global._mp_tmp_wd = wd;
++                            global._mp_tmp_ht = ht;
 +                        }
 +                        var _cmult3 = (_batk_cnt >= 3) ? 1.4 : ((_batk_cnt == 2) ? 1.25 : 1);
 +                        for (var _bi3 = 0; _bi3 < _bn_dr; _bi3 += 1)
@@ -1072,7 +1074,37 @@ Generated 2026-12-21 23:40:58. Assets are paired by name first, then by content.
 +                                global.mp_slice_soul = global.mp_p_soul[_bi3];
 +                                var _ofsx3 = (_bi3 == 0) ? -22 : ((_bi3 == 1) ? 22 : 0);
 +                                var _bmx = _bmons.x + (global._mp_tmp_wd * 0.5) + _ofsx3;
-+                                instance_create(_bmx - 5, _bmons.y - 5, obj_slice);
++                                var _bmy = _bmons.y + (global._mp_tmp_ht * 0.5);
++                                var _bwep3 = (variable_global_exists("mp_bot_wid") && array_length_1d(global.mp_bot_wid) > _bi3 && global.mp_bot_wid[_bi3] > 0) ? global.mp_bot_wid[_bi3] : global.weapon;
++                                if (_bwep3 == 14)
++                                {
++                                    var _b3fx1 = instance_create(_bmx - 8, _bmy - 6, obj_lightpunch);
++                                    _b3fx1.sprite_index = spr_regfist;
++                                    global.mp_slice_soul = global.mp_p_soul[_bi3];
++                                    var _b3fx2 = instance_create(_bmx, _bmy, obj_strongpunch);
++                                    _b3fx2.sprite_index = spr_hyperfist;
++                                }
++                                else if (_bwep3 == 25)
++                                {
++                                    var _b3fx3 = instance_create(_bmx, _bmy, obj_strongpunch);
++                                    _b3fx3.sprite_index = spr_hyperfoot;
++                                }
++                                else if (_bwep3 == 45)
++                                {
++                                    instance_create(_bmx, _bmy, obj_notebook_attackanim);
++                                }
++                                else if (_bwep3 == 47)
++                                {
++                                    instance_create(_bmx, _bmy, obj_frypan_impact);
++                                }
++                                else if (_bwep3 == 49)
++                                {
++                                    instance_create(_bmx, _bmy, obj_gunshot_stab);
++                                }
++                                else
++                                {
++                                    instance_create(_bmx - 5, _bmons.y - 5, obj_slice);
++                                }
 +                            }
 +                        }
 +                        global.damage = _tot_bdmg;
@@ -1140,7 +1172,7 @@ Generated 2026-12-21 23:40:58. Assets are paired by name first, then by content.
  global.inv = 30;
  if (instance_exists(obj_undyne_ex))
  {
-@@ -225,10 +731,48 @@
+@@ -225,10 +763,48 @@
                      global.mytarget = global.bmenucoord[1];
                      OBJ_WRITER.halt = 3;
                      OBJ_INSTAWRITER.halt = 3;
@@ -1191,7 +1223,7 @@ Generated 2026-12-21 23:40:58. Assets are paired by name first, then by content.
                      control_clear(0);
                  }
                  if (global.bmenuno == 10)
-@@ -261,37 +805,196 @@
+@@ -261,37 +837,197 @@
                          global.bmenucoord[2] = 0;
                      }
                  }
@@ -1237,6 +1269,7 @@ Generated 2026-12-21 23:40:58. Assets are paired by name first, then by content.
 +                                if (_tgear > 0)
 +                                {
 +                                    global.mp_bot_wstr[_tpi] = _tgear;
++                                    global.mp_bot_wid[_tpi] = _hid2;
 +                                    _gmsg = "* " + _tpnm + " " + _tinm + " kusandi!&* (+" + string(_tgear) + " SLD)/%";
 +                                    global.mp_toast = _tpnm + " " + _tinm + " kusandi! (+" + string(_tgear) + " SLD)";
 +                                }
@@ -1404,7 +1437,7 @@ Generated 2026-12-21 23:40:58. Assets are paired by name first, then by content.
                  }
              }
          }
-@@ -399,6 +1102,51 @@
+@@ -399,6 +1135,51 @@
          obj_heart.x = global.idealborder[0] + 32;
          obj_heart.y = scr_battlemenu_cursor_y(global.bmenucoord[4]);
      }
@@ -1456,7 +1489,7 @@ Generated 2026-12-21 23:40:58. Assets are paired by name first, then by content.
  }
  if (active == 1)
  {
-@@ -432,6 +1180,26 @@
+@@ -432,6 +1213,26 @@
          global.mnfight = 0;
          global.turn += 1;
          global.mercyuse = -1;
@@ -1483,7 +1516,7 @@ Generated 2026-12-21 23:40:58. Assets are paired by name first, then by content.
      }
  }
  if (global.myfight == 3)
-@@ -468,15 +1236,82 @@
+@@ -468,15 +1269,82 @@
          obj_heart.x = -200;
          if (instance_exists(OBJ_WRITER) == 0)
          {
@@ -2333,6 +2366,28 @@ Generated 2026-12-21 23:40:58. Assets are paired by name first, then by content.
  if (con == 1.9 && instance_exists(OBJ_WRITER))
 ```
 
+### ~ `gml_Object_obj_frypan_impact_Create_0` (changed)
+```diff
+--- vanilla/gml_Object_obj_frypan_impact_Create_0
++++ modded/gml_Object_obj_frypan_impact_Create_0
+@@ -6,6 +6,15 @@
+ siner = 0;
+ form = 0;
+ crit = 0;
++var _fp_sl = (variable_global_exists("mp_slice_soul") && global.mp_slice_soul >= 0) ? global.mp_slice_soul : (variable_global_exists("soul_active_id") ? global.soul_active_id : 0);
++if (variable_global_exists("mp_slice_soul") && global.mp_slice_soul >= 0)
++{
++    global.mp_slice_soul = -1;
++}
++if (_fp_sl != 0)
++{
++    image_blend = merge_color(scr_mp_soul_color(_fp_sl), c_white, 0.3);
++}
+ pansfx = caster_load("music/sfx_frypan.ogg");
+ caster_play(pansfx, 1, 1);
+ for (i = 0; i < 8; i += 1)
+```
+
 ### ~ `gml_Object_obj_gaster_room_Create_0` (changed)
 ```diff
 --- vanilla/gml_Object_obj_gaster_room_Create_0
@@ -2387,6 +2442,28 @@ Generated 2026-12-21 23:40:58. Assets are paired by name first, then by content.
      con = 36;
      alarm[2] = 45 * global.fps_scale;
      grillby.hspeed = 0;
+```
+
+### ~ `gml_Object_obj_gunshot_stab_Create_0` (changed)
+```diff
+--- vanilla/gml_Object_obj_gunshot_stab_Create_0
++++ modded/gml_Object_obj_gunshot_stab_Create_0
+@@ -5,6 +5,15 @@
+ image_xscale = size;
+ image_yscale = size;
+ shotno = 0;
++var _gs_sl = (variable_global_exists("mp_slice_soul") && global.mp_slice_soul >= 0) ? global.mp_slice_soul : (variable_global_exists("soul_active_id") ? global.soul_active_id : 0);
++if (variable_global_exists("mp_slice_soul") && global.mp_slice_soul >= 0)
++{
++    global.mp_slice_soul = -1;
++}
++if (_gs_sl != 0)
++{
++    image_blend = merge_color(scr_mp_soul_color(_gs_sl), c_white, 0.3);
++}
+ gunsfx = caster_load("music/sfx_gunshot.ogg");
+ caster_play(gunsfx, 1, 1);
+ alarm[6] = 60 * global.fps_scale;
 ```
 
 ### + `gml_Object_obj_heart_Draw_0` (added)
@@ -3724,6 +3801,25 @@ Generated 2026-12-21 23:40:58. Assets are paired by name first, then by content.
      draw_set_halign(fa_center);
 ```
 
+### ~ `gml_Object_obj_lightpunch_Create_0` (changed)
+```diff
+--- vanilla/gml_Object_obj_lightpunch_Create_0
++++ modded/gml_Object_obj_lightpunch_Create_0
+@@ -4,3 +4,12 @@
+ {
+     sprite_index = spr_regfoot;
+ }
++var _lp_sl = (variable_global_exists("mp_slice_soul") && global.mp_slice_soul >= 0) ? global.mp_slice_soul : (variable_global_exists("soul_active_id") ? global.soul_active_id : 0);
++if (variable_global_exists("mp_slice_soul") && global.mp_slice_soul >= 0)
++{
++    global.mp_slice_soul = -1;
++}
++if (_lp_sl != 0)
++{
++    image_blend = merge_color(scr_mp_soul_color(_lp_sl), c_white, 0.3);
++}
+```
+
 ### ~ `gml_Object_obj_mainchara_Create_0` (changed)
 ```diff
 --- vanilla/gml_Object_obj_mainchara_Create_0
@@ -3970,6 +4066,28 @@ Generated 2026-12-21 23:40:58. Assets are paired by name first, then by content.
      con = 37;
      alarm[4] = 30 * global.fps_scale;
  }
+```
+
+### ~ `gml_Object_obj_notebook_attackanim_Create_0` (changed)
+```diff
+--- vanilla/gml_Object_obj_notebook_attackanim_Create_0
++++ modded/gml_Object_obj_notebook_attackanim_Create_0
+@@ -3,6 +3,15 @@
+ image_yscale = 2;
+ timer = 0;
+ image_speed = 1 / global.fps_scale;
++var _nb_sl = (variable_global_exists("mp_slice_soul") && global.mp_slice_soul >= 0) ? global.mp_slice_soul : (variable_global_exists("soul_active_id") ? global.soul_active_id : 0);
++if (variable_global_exists("mp_slice_soul") && global.mp_slice_soul >= 0)
++{
++    global.mp_slice_soul = -1;
++}
++if (_nb_sl != 0)
++{
++    image_blend = merge_color(scr_mp_soul_color(_nb_sl), c_white, 0.3);
++}
+ bookspin = caster_load("music/sfx_bookspin.ogg");
+ caster_play(bookspin, 1, 0.9);
+ crit = 0;
 ```
 
 ### ~ `gml_Object_obj_outsideworld_event_Draw_0` (changed)
@@ -4586,7 +4704,7 @@ Generated 2026-12-21 23:40:58. Assets are paired by name first, then by content.
              _ow_kl = scr_keyname(global.key_left);
              _ow_kr = scr_keyname(global.key_right);
              _ow_kc = scr_keyname(global.key_confirm);
-@@ -1332,23 +1546,130 @@
+@@ -1332,23 +1546,131 @@
          {
              heart_y -= 1;
          }
@@ -4670,6 +4788,7 @@ Generated 2026-12-21 23:40:58. Assets are paired by name first, then by content.
 +                    else if (_gg2 > 0)
 +                    {
 +                        global.mp_bot_wstr[_ti] = _gg2;
++                        global.mp_bot_wid[_ti] = _gid;
 +                        snd_play(snd_item);
 +                        global.mp_toast = global.mp_p_name[_ti] + " " + _gnm + " kusandi! (+" + string(_gg2) + " SLD)";
 +                    }
@@ -4726,7 +4845,7 @@ Generated 2026-12-21 23:40:58. Assets are paired by name first, then by content.
              if (global.menucoord[5] == 0)
              {
                  global.menuno = 9;
-@@ -1415,6 +1736,23 @@
+@@ -1415,6 +1737,23 @@
                      script_execute(scr_itemshift, global.menucoord[1], 0);
                  }
              }
@@ -4750,7 +4869,7 @@ Generated 2026-12-21 23:40:58. Assets are paired by name first, then by content.
          }
          if (global.menuno == 3)
          {
-@@ -1449,12 +1787,12 @@
+@@ -1449,12 +1788,12 @@
                  script_execute(scr_writetext, 18, "x", 0, 0);
              }
          }
@@ -4765,7 +4884,7 @@ Generated 2026-12-21 23:40:58. Assets are paired by name first, then by content.
          {
              if (global.menucoord[0] == 666)
              {
-@@ -1539,6 +1877,12 @@
+@@ -1539,6 +1878,12 @@
                  global.menucoord[7] -= 1;
              }
          }
@@ -4778,7 +4897,7 @@ Generated 2026-12-21 23:40:58. Assets are paired by name first, then by content.
      }
      if (keyboard_check_pressed(vk_down))
      {
-@@ -1604,6 +1948,12 @@
+@@ -1604,6 +1949,12 @@
                  }
              }
          }
@@ -4791,7 +4910,7 @@ Generated 2026-12-21 23:40:58. Assets are paired by name first, then by content.
      }
      if (control_check_pressed(1) && buffer >= 0)
      {
-@@ -1617,16 +1967,22 @@
+@@ -1617,16 +1968,22 @@
          {
              global.menuno = 0;
          }
@@ -7402,7 +7521,7 @@ Generated 2026-12-21 23:40:58. Assets are paired by name first, then by content.
 @@ -1,4 +1,5 @@
 -window_set_caption("UNDERTALE");
 +global.mp_no_plural = 0;
-+window_set_caption("UNDERTALE: TÜRKÇE PLUS v3.1.3");
++window_set_caption("UNDERTALE: TÜRKÇE PLUS v3.1.4");
  if (room == room_fire_operatest)
  {
      window_set_caption("UNDERTALE Müzikali");
@@ -11173,6 +11292,253 @@ Generated 2026-12-21 23:40:58. Assets are paired by name first, then by content.
          for (i = 0; i < 8; i++)
 ```
 
+### ~ `gml_Object_obj_shoetargettest_Draw_0` (changed)
+```diff
+--- vanilla/gml_Object_obj_shoetargettest_Draw_0
++++ modded/gml_Object_obj_shoetargettest_Draw_0
+@@ -1,4 +1,144 @@
+ draw_sprite_ext(sprite_index, image_index, x, y, 1, 1, 0, c_white, image_alpha);
++if (fade == 0 && variable_global_exists("mp_bot_active") && global.mp_bot_active == 1 && variable_global_exists("mp_dr_bar_on"))
++{
++    var _bn = min(3, variable_global_exists("mp_peer_cnt") ? global.mp_peer_cnt : 0);
++    var _bfps = max(1, global.fps_scale);
++    var _tw = sprite_width;
++    var _th = sprite_height;
++    var _center_x = x + (_tw * 0.5);
++    for (var _bi = 0; _bi < _bn; _bi += 1)
++    {
++        if (array_length_1d(global.mp_dr_bar_on) > _bi && global.mp_dr_bar_on[_bi] > 0)
++        {
++            var _scol = scr_mp_soul_color(global.mp_p_soul[_bi]);
++            var _lane_h = floor(_th / max(2, _bn + 1));
++            var _ly1 = y + ((_bi + 1) * _lane_h);
++            var _ly2 = min((y + _th) - 4, (_ly1 + _lane_h) - 4);
++            if (global.mp_dr_bar_on[_bi] == 1)
++            {
++                global.mp_dr_bar_x[_bi] += (global.mp_dr_bar_dir[_bi] * global.mp_dr_bar_spd[_bi]) / _bfps;
++                var _bx = global.mp_dr_bar_x[_bi];
++                var _hit_now = (global.mp_dr_bar_dir[_bi] > 0 && _bx >= global.mp_dr_bar_stop[_bi]) || (global.mp_dr_bar_dir[_bi] < 0 && _bx <= global.mp_dr_bar_stop[_bi]);
++                if (_hit_now)
++                {
++                    global.mp_dr_bar_x[_bi] = global.mp_dr_bar_stop[_bi];
++                    global.mp_dr_bar_on[_bi] = 2;
++                    global.mp_dr_bar_fl[_bi] = floor(14 * _bfps);
++                    var _mt = clamp(global.mp_dr_bot_trg[_bi], 0, 2);
++                    if (global.monster[_mt] != 1 || !instance_exists(global.monsterinstance[_mt]))
++                    {
++                        _mt = -1;
++                        for (var _m2 = 0; _m2 < 3; _m2 += 1)
++                        {
++                            if (global.monster[_m2] == 1 && instance_exists(global.monsterinstance[_m2]))
++                            {
++                                _mt = _m2;
++                                break;
++                            }
++                        }
++                    }
++                    if (_mt >= 0)
++                    {
++                        var _bmons = global.monsterinstance[_mt];
++                        var _sv_trg = global.mytarget;
++                        global.mytarget = _mt;
++                        script_execute(scr_attackcalc);
++                        global.mytarget = _sv_trg;
++                        var _dist_c = abs(global.mp_dr_bar_x[_bi] - _center_x);
++                        var _mult = (_dist_c <= 14) ? 2.15 : max(1.1, ((_tw - _dist_c) / max(1, _tw)) * 2);
++                        var _bw_extra = (variable_global_exists("mp_bot_wstr") && array_length_1d(global.mp_bot_wstr) > _bi) ? global.mp_bot_wstr[_bi] : 0;
++                        var _sim_cnt2 = 1;
++                        for (var _ck = 0; _ck < _bn; _ck += 1)
++                        {
++                            if (array_length_1d(global.mp_dr_bar_on) > _ck && global.mp_dr_bar_on[_ck] > 0)
++                            {
++                                _sim_cnt2 += 1;
++                            }
++                        }
++                        var _cmult2 = (_sim_cnt2 >= 4) ? 1.55 : ((_sim_cnt2 == 3) ? 1.4 : ((_sim_cnt2 == 2) ? 1.25 : 1));
++                        var _bbase = max(1, damage + _bw_extra + random(2));
++                        var _bdmg = max(1, round(_bbase * _mult * (_cmult2 / max(1, _sim_cnt2))));
++                        if (!variable_global_exists("stretch"))
++                        {
++                            global.stretch = 1;
++                        }
++                        global.mp_slice_soul = global.mp_p_soul[_bi];
++                        global._mp_tmp_wd = 100;
++                        global._mp_tmp_ht = 100;
++                        with (_bmons)
++                        {
++                            global._mp_tmp_wd = wd;
++                            global._mp_tmp_ht = ht;
++                        }
++                        var _ofsx = (_bi == 0) ? -22 : ((_bi == 1) ? 22 : 0);
++                        var _bmx = _bmons.x + (global._mp_tmp_wd * 0.5) + _ofsx;
++                        var _bmy = _bmons.y + (global._mp_tmp_ht * 0.5);
++                        var _bwep = (variable_global_exists("mp_bot_wid") && array_length_1d(global.mp_bot_wid) > _bi && global.mp_bot_wid[_bi] > 0) ? global.mp_bot_wid[_bi] : global.weapon;
++                        if (_bwep == 14)
++                        {
++                            var _bfx1 = instance_create(_bmx - 8, _bmy - 6, obj_lightpunch);
++                            _bfx1.sprite_index = spr_regfist;
++                            global.mp_slice_soul = global.mp_p_soul[_bi];
++                            var _bfx2 = instance_create(_bmx, _bmy, obj_strongpunch);
++                            _bfx2.sprite_index = spr_hyperfist;
++                        }
++                        else if (_bwep == 25)
++                        {
++                            var _bfx3 = instance_create(_bmx, _bmy, obj_strongpunch);
++                            _bfx3.sprite_index = spr_hyperfoot;
++                        }
++                        else if (_bwep == 45)
++                        {
++                            instance_create(_bmx, _bmy, obj_notebook_attackanim);
++                        }
++                        else if (_bwep == 47)
++                        {
++                            instance_create(_bmx, _bmy, obj_frypan_impact);
++                        }
++                        else if (_bwep == 49)
++                        {
++                            instance_create(_bmx, _bmy, obj_gunshot_stab);
++                        }
++                        else
++                        {
++                            instance_create(_bmx - 5, _bmons.y - 5, obj_slice);
++                        }
++                        global.monsterhp[_mt] = max(0, global.monsterhp[_mt] - _bdmg);
++                        snd_play(snd_damage);
++                        global.mp_dr_combo_dmg += _bdmg;
++                        global.mp_dr_combo_cnt += 1;
++                        global.mp_toast = "CO-OP KOMBO x" + string(_cmult2) + "! Takim: -" + string(global.mp_dr_combo_dmg) + " HP";
++                        global.mp_toast_t = 110;
++                        if (_sim_cnt2 >= 2)
++                        {
++                            trophy_unlock("coop_combo");
++                        }
++                    }
++                }
++            }
++            else if (global.mp_dr_bar_fl[_bi] > 0)
++            {
++                global.mp_dr_bar_fl[_bi] -= 1;
++            }
++            var _dx = clamp(global.mp_dr_bar_x[_bi], x + 2, (x + _tw) - 10);
++            var _bcol = (global.mp_dr_bar_on[_bi] == 2 && (floor(global.mp_dr_bar_fl[_bi] / 2) % 2) == 0) ? 16777215 : _scol;
++            draw_set_alpha(0.28);
++            draw_set_color(_scol);
++            draw_rectangle(x + 4, _ly1, (x + _tw) - 4, _ly2, false);
++            draw_set_alpha(1);
++            draw_set_color(c_black);
++            draw_rectangle(_dx - 1, _ly1 - 1, _dx + 9, _ly2 + 1, false);
++            draw_set_color(_bcol);
++            draw_rectangle(_dx, _ly1, _dx + 8, _ly2, false);
++            var _sspr = scr_mp_soul_sprite(global.mp_p_soul[_bi]);
++            if (sprite_exists(_sspr))
++            {
++                draw_sprite_ext(_sspr, 0, x + 8, _ly1 + 2, 0.75, 0.75, 0, c_white, 1);
++            }
++            draw_set_color(c_white);
++        }
++    }
++}
+ if (fade == 1)
+ {
+     image_alpha -= (0.08 / global.fps_scale);
+@@ -26,6 +166,46 @@
+         damage = round(damage);
+         global.damage = damage;
+         global.damage += round(random(2));
++        var _sim_st = 1;
++        if (variable_global_exists("mp_state") && global.mp_state == 3 && variable_global_exists("mp_peer_cnt") && global.mp_peer_cnt > 0)
++        {
++            if (variable_global_exists("mp_bot_active") && global.mp_bot_active == 1 && variable_global_exists("mp_dr_bar_on"))
++            {
++                var _bcnt_st = min(3, array_length_1d(global.mp_dr_bar_on));
++                for (var _ci_st = 0; _ci_st < _bcnt_st; _ci_st += 1)
++                {
++                    if (global.mp_dr_bar_on[_ci_st] > 0)
++                    {
++                        _sim_st += 1;
++                    }
++                }
++            }
++            else if ((global.mp_is_host == 1 && variable_global_exists("mp_btl_turn_phase") && global.mp_btl_turn_phase == 2) || (global.mp_is_host == 0 && variable_global_exists("mp_dr_host_f") && global.mp_dr_host_f == 1))
++            {
++                var _rp_st = 0;
++                for (var _ri_st = 0; _ri_st < global.mp_peer_cnt; _ri_st += 1)
++                {
++                    if (global.mp_p_hp[_ri_st] > 0)
++                    {
++                        _rp_st += 1;
++                    }
++                }
++                _sim_st += max(1, _rp_st);
++            }
++        }
++        if (_sim_st >= 2)
++        {
++            var _tmult_st = (_sim_st >= 4) ? 1.55 : ((_sim_st == 3) ? 1.4 : 1.25);
++            global.damage = max(1, round(global.damage * (_tmult_st / _sim_st)));
++            if (!variable_global_exists("mp_dr_combo_dmg"))
++            {
++                global.mp_dr_combo_dmg = 0;
++            }
++            global.mp_dr_combo_dmg += global.damage;
++            global.mp_toast = "CO-OP KOMBO x" + string(_tmult_st) + "! Takim: -" + string(global.mp_dr_combo_dmg) + " HP";
++            global.mp_toast_t = 110;
++            trophy_unlock("coop_combo");
++        }
+         mons.takedamage = global.damage;
+         global.stretch = 2;
+         ht = 100;
+@@ -41,6 +221,8 @@
+             trgtest.ht = ht;
+             trgtest.wd = wd;
+         }
++        var _my_sl_st = variable_global_exists("soul_active_id") ? global.soul_active_id : 0;
++        global.mp_slice_soul = _my_sl_st;
+         if (global.weapon == 25)
+         {
+             instance_create(mons.x + (wd / 2), mons.y + (ht / 2), obj_strongpunch);
+@@ -51,7 +233,7 @@
+                     event_user(5);
+                 }
+             }
+-            global.damagetimer = 10;
++            global.damagetimer = 10 * global.fps_scale;
+         }
+         if (global.weapon == 49)
+         {
+@@ -63,7 +245,7 @@
+                     event_user(5);
+                 }
+             }
+-            global.damagetimer = 20;
++            global.damagetimer = 20 * global.fps_scale;
+         }
+         if (global.weapon == 47)
+         {
+@@ -75,7 +257,7 @@
+                     event_user(5);
+                 }
+             }
+-            global.damagetimer = 20;
++            global.damagetimer = 20 * global.fps_scale;
+         }
+         if (global.weapon == 45)
+         {
+@@ -87,7 +269,11 @@
+                     event_user(5);
+                 }
+             }
+-            global.damagetimer = 24;
++            global.damagetimer = 24 * global.fps_scale;
++        }
++        if (variable_global_exists("mp_state") && global.mp_state == 3 && (!variable_global_exists("mp_bot_active") || global.mp_bot_active == 0) && variable_global_exists("mp_fn_send_event") && global.mp_fn_send_event >= 0)
++        {
++            external_call(global.mp_fn_send_event, "BATTLE_ACT_ATK|" + string(global.mytarget) + "|" + string(floor(global.damage)) + "|" + string(_my_sl_st) + "|" + string(global.weapon));
+         }
+         global.hurtanim[global.mytarget] = 1;
+         fade = 1;
+```
+
 ### ~ `gml_Object_obj_slice_Create_0` (changed)
 ```diff
 --- vanilla/gml_Object_obj_slice_Create_0
@@ -11364,6 +11730,26 @@ Generated 2026-12-21 23:40:58. Assets are paired by name first, then by content.
 +image_index = (_any_on2 == 1) ? 1 : 0;
 ```
 
+### ~ `gml_Object_obj_strongpunch_Create_0` (changed)
+```diff
+--- vanilla/gml_Object_obj_strongpunch_Create_0
++++ modded/gml_Object_obj_strongpunch_Create_0
+@@ -5,4 +5,13 @@
+ {
+     sprite_index = spr_hyperfoot;
+ }
++var _sp_sl = (variable_global_exists("mp_slice_soul") && global.mp_slice_soul >= 0) ? global.mp_slice_soul : (variable_global_exists("soul_active_id") ? global.soul_active_id : 0);
++if (variable_global_exists("mp_slice_soul") && global.mp_slice_soul >= 0)
++{
++    global.mp_slice_soul = -1;
++}
++if (_sp_sl != 0)
++{
++    image_blend = merge_color(scr_mp_soul_color(_sp_sl), c_white, 0.3);
++}
+ crit = 0;
+```
+
 ### ~ `gml_Object_obj_switch_room_Step_0` (changed)
 ```diff
 --- vanilla/gml_Object_obj_switch_room_Step_0
@@ -11383,7 +11769,7 @@ Generated 2026-12-21 23:40:58. Assets are paired by name first, then by content.
 ```diff
 --- (none)
 +++ gml_Object_obj_target_Draw_0
-@@ -1,0 +1,109 @@
+@@ -1,0 +1,141 @@
 +draw_self();
 +if (fade == 0 && variable_global_exists("mp_bot_active") && global.mp_bot_active == 1 && variable_global_exists("mp_dr_bar_on"))
 +{
@@ -11450,13 +11836,45 @@ Generated 2026-12-21 23:40:58. Assets are paired by name first, then by content.
 +                        }
 +                        global.mp_slice_soul = global.mp_p_soul[_bi];
 +                        global._mp_tmp_wd = 100;
++                        global._mp_tmp_ht = 100;
 +                        with (_bmons)
 +                        {
 +                            global._mp_tmp_wd = wd;
++                            global._mp_tmp_ht = ht;
 +                        }
 +                        var _ofsx = (_bi == 0) ? -22 : ((_bi == 1) ? 22 : 0);
 +                        var _bmx = _bmons.x + (global._mp_tmp_wd * 0.5) + _ofsx;
-+                        instance_create(_bmx - 5, _bmons.y - 5, obj_slice);
++                        var _bmy = _bmons.y + (global._mp_tmp_ht * 0.5);
++                        var _bwep = (variable_global_exists("mp_bot_wid") && array_length_1d(global.mp_bot_wid) > _bi && global.mp_bot_wid[_bi] > 0) ? global.mp_bot_wid[_bi] : global.weapon;
++                        if (_bwep == 14)
++                        {
++                            var _bfx1 = instance_create(_bmx - 8, _bmy - 6, obj_lightpunch);
++                            _bfx1.sprite_index = spr_regfist;
++                            global.mp_slice_soul = global.mp_p_soul[_bi];
++                            var _bfx2 = instance_create(_bmx, _bmy, obj_strongpunch);
++                            _bfx2.sprite_index = spr_hyperfist;
++                        }
++                        else if (_bwep == 25)
++                        {
++                            var _bfx3 = instance_create(_bmx, _bmy, obj_strongpunch);
++                            _bfx3.sprite_index = spr_hyperfoot;
++                        }
++                        else if (_bwep == 45)
++                        {
++                            instance_create(_bmx, _bmy, obj_notebook_attackanim);
++                        }
++                        else if (_bwep == 47)
++                        {
++                            instance_create(_bmx, _bmy, obj_frypan_impact);
++                        }
++                        else if (_bwep == 49)
++                        {
++                            instance_create(_bmx, _bmy, obj_gunshot_stab);
++                        }
++                        else
++                        {
++                            instance_create(_bmx - 5, _bmons.y - 5, obj_slice);
++                        }
 +                        global.monsterhp[_mt] = max(0, global.monsterhp[_mt] - _bdmg);
 +                        snd_play(snd_damage);
 +                        global.mp_dr_combo_dmg += _bdmg;
@@ -11567,11 +11985,85 @@ Generated 2026-12-21 23:40:58. Assets are paired by name first, then by content.
          instance_create((mons.x + (wd / 2)) - 5, mons.y - 5, obj_slice);
 +        if (variable_global_exists("mp_state") && global.mp_state == 3 && (!variable_global_exists("mp_bot_active") || global.mp_bot_active == 0) && variable_global_exists("mp_fn_send_event") && global.mp_fn_send_event >= 0)
 +        {
-+            external_call(global.mp_fn_send_event, "BATTLE_ACT_ATK|" + string(global.mytarget) + "|" + string(floor(global.damage)) + "|" + string(_my_sl));
++            external_call(global.mp_fn_send_event, "BATTLE_ACT_ATK|" + string(global.mytarget) + "|" + string(floor(global.damage)) + "|" + string(_my_sl) + "|" + string(global.weapon));
 +        }
          global.hurtanim[global.mytarget] = 1;
          image_speed = 0.4 / global.fps_scale;
      }
+```
+
+### ~ `gml_Object_obj_targetchoicefist_Step_0` (changed)
+```diff
+--- vanilla/gml_Object_obj_targetchoicefist_Step_0
++++ modded/gml_Object_obj_targetchoicefist_Step_0
+@@ -46,7 +46,7 @@
+             instance_create(mons.x + (wd / 2), mons.y + (ht / 2), obj_strongpunch);
+         }
+     }
+-    if (punchtime == maxpunchtime || punches == maxpunches)
++    if (punchtime >= maxpunchtime || punches == maxpunches)
+     {
+         if (punches == 0)
+         {
+@@ -54,12 +54,57 @@
+         }
+         else
+         {
+-            global.damagetimer = 10;
++            global.damagetimer = 10 * global.fps_scale;
+             punchtime = maxpunchtime + 1;
+             global.damage = ceil(global.damage * (punches / maxpunches));
++            var _sim_f = 1;
++            if (variable_global_exists("mp_state") && global.mp_state == 3 && variable_global_exists("mp_peer_cnt") && global.mp_peer_cnt > 0)
++            {
++                if (variable_global_exists("mp_bot_active") && global.mp_bot_active == 1 && variable_global_exists("mp_dr_bar_on"))
++                {
++                    var _bcnt_f = min(3, array_length_1d(global.mp_dr_bar_on));
++                    for (var _ci_f = 0; _ci_f < _bcnt_f; _ci_f += 1)
++                    {
++                        if (global.mp_dr_bar_on[_ci_f] > 0)
++                        {
++                            _sim_f += 1;
++                        }
++                    }
++                }
++                else if ((global.mp_is_host == 1 && variable_global_exists("mp_btl_turn_phase") && global.mp_btl_turn_phase == 2) || (global.mp_is_host == 0 && variable_global_exists("mp_dr_host_f") && global.mp_dr_host_f == 1))
++                {
++                    var _rp_f = 0;
++                    for (var _ri_f = 0; _ri_f < global.mp_peer_cnt; _ri_f += 1)
++                    {
++                        if (global.mp_p_hp[_ri_f] > 0)
++                        {
++                            _rp_f += 1;
++                        }
++                    }
++                    _sim_f += max(1, _rp_f);
++                }
++            }
++            if (_sim_f >= 2)
++            {
++                var _tmult_f = (_sim_f >= 4) ? 1.55 : ((_sim_f == 3) ? 1.4 : 1.25);
++                global.damage = max(1, round(global.damage * (_tmult_f / _sim_f)));
++                if (!variable_global_exists("mp_dr_combo_dmg"))
++                {
++                    global.mp_dr_combo_dmg = 0;
++                }
++                global.mp_dr_combo_dmg += global.damage;
++                global.mp_toast = "CO-OP KOMBO x" + string(_tmult_f) + "! Takim: -" + string(global.mp_dr_combo_dmg) + " HP";
++                global.mp_toast_t = 110;
++                trophy_unlock("coop_combo");
++            }
++            var _my_sl_f = variable_global_exists("soul_active_id") ? global.soul_active_id : 0;
+             with (mons)
+             {
+                 takedamage = global.damage;
++            }
++            if (variable_global_exists("mp_state") && global.mp_state == 3 && (!variable_global_exists("mp_bot_active") || global.mp_bot_active == 0) && variable_global_exists("mp_fn_send_event") && global.mp_fn_send_event >= 0)
++            {
++                external_call(global.mp_fn_send_event, "BATTLE_ACT_ATK|" + string(global.mytarget) + "|" + string(floor(global.damage)) + "|" + string(_my_sl_f) + "|" + string(global.weapon));
+             }
+             global.hurtanim[global.mytarget] = 1;
+             if (instance_exists(obj_pressZ))
 ```
 
 ### ~ `gml_Object_obj_targetchoiceshoe_Step_0` (changed)
@@ -11631,7 +12123,7 @@ Generated 2026-12-21 23:40:58. Assets are paired by name first, then by content.
          instance_create((mons.x + (mons.sprite_width / 2)) - 5, mons.y - 5, obj_slice);
 +        if (variable_global_exists("mp_state") && global.mp_state == 3 && (!variable_global_exists("mp_bot_active") || global.mp_bot_active == 0) && variable_global_exists("mp_fn_send_event") && global.mp_fn_send_event >= 0)
 +        {
-+            external_call(global.mp_fn_send_event, "BATTLE_ACT_ATK|" + string(global.mytarget) + "|" + string(floor(global.damage)) + "|" + string(_my_sl));
++            external_call(global.mp_fn_send_event, "BATTLE_ACT_ATK|" + string(global.mytarget) + "|" + string(floor(global.damage)) + "|" + string(_my_sl) + "|" + string(global.weapon));
 +        }
          global.hurtanim[global.mytarget] = 1;
          image_speed = 0.4 / global.fps_scale;
@@ -11708,8 +12200,8 @@ Generated 2026-12-21 23:40:58. Assets are paired by name first, then by content.
  global.mod_name = "UNDERTALE: TÜRKÇE PLUS";
 -global.mod_version = "v1.5";
 -window_set_caption("UNDERTALE: TÜRKÇE PLUS v1.5");
-+global.mod_version = "v3.1.3";
-+window_set_caption("UNDERTALE: TÜRKÇE PLUS v3.1.3");
++global.mod_version = "v3.1.4";
++window_set_caption("UNDERTALE: TÜRKÇE PLUS v3.1.4");
 ```
 
 ### ~ `gml_Object_obj_time_Draw_77` (changed)
@@ -11808,7 +12300,7 @@ Generated 2026-12-21 23:40:58. Assets are paired by name first, then by content.
      _cc[_cn] = 65535;
      _cn++;
 -    _cl[_cn] = "Sürüm v1.5  |  60 FPS + SaveMod";
-+    _cl[_cn] = "Sürüm v3.1.3  |  60 FPS + SaveMod + Co-op";
++    _cl[_cn] = "Sürüm v3.1.4  |  60 FPS + SaveMod + Co-op";
      _cc[_cn] = 16776960;
      _cn++;
      _cl[_cn] = "";
@@ -12589,707 +13081,25 @@ Generated 2026-12-21 23:40:58. Assets are paired by name first, then by content.
 ```
 
 ### ~ `gml_Object_obj_time_Step_1` (changed)
-```diff
---- vanilla/gml_Object_obj_time_Step_1
-+++ modded/gml_Object_obj_time_Step_1
-@@ -78,7 +78,7 @@
-         {
-             snd_play(snd_mysterygo);
-         }
--        else if (global.ach_hud_id == 24 && audio_exists(snd_sparkle1))
-+        else if ((global.ach_hud_id == 24 || global.ach_hud_id == 37) && audio_exists(snd_sparkle1))
-         {
-             snd_play(snd_sparkle1);
-         }
-@@ -98,7 +98,7 @@
-     }
- }
- global.ach_chk_t += (1 / _afs);
--if (global.ach_chk_t >= 12)
-+if (global.ach_chk_t >= 30)
- {
-     global.ach_chk_t = 0;
-     if (room > room_intromenu && room != room_settings && room != room_savesettings && room != room_intromenu && room != room_introstory && room != room_introimage && (!variable_global_exists("purge_active") || global.purge_active == 0))
-@@ -207,10 +207,34 @@
-         {
-             trophy_unlock("end_pacifist");
-         }
--        if (file_exists("system_information_962") || file_exists("system_information_963"))
-+        if (global.ach_got[23] == 0 && (file_exists("system_information_962") || file_exists("system_information_963")))
-         {
-             trophy_unlock("end_genocide");
-         }
-+        if (variable_global_exists("mp_state") && global.mp_state == 3 && variable_global_exists("mp_peer_cnt") && global.mp_peer_cnt >= 1)
-+        {
-+            trophy_unlock("coop_start");
-+            if (variable_global_exists("mp_member_cnt") && global.mp_member_cnt >= 4)
-+            {
-+                trophy_unlock("coop_squad");
-+            }
-+            if (room == room_ruinsexit)
-+            {
-+                trophy_unlock("coop_ruins");
-+            }
-+            if (room == room_tundra1 || room == room_tundra2)
-+            {
-+                trophy_unlock("coop_tundra");
-+            }
-+            if (room == room_water1)
-+            {
-+                trophy_unlock("coop_water");
-+            }
-+            if (room == room_fire5 || room == room_fire_core_premett)
-+            {
-+                trophy_unlock("coop_core");
-+            }
-+        }
-     }
- }
- if (!variable_global_exists("btl_hint_t"))
-@@ -394,40 +418,25 @@
-             var _rsh = (variable_global_exists("opt_last_sh") && global.opt_last_sh >= 240) ? global.opt_last_sh : 480;
-             application_surface_enable(true);
-             application_surface_draw_enable(false);
--            display_reset(0, 0);
-+            display_reset(0, 1);
-             surface_resize(application_surface, _rsw, _rsh);
-         }
-         texture_set_interpolation(false);
-     }
- }
--if (keyboard_check_pressed(vk_f8) && window_get_width() > 0 && window_get_height() > 0)
-+if (keyboard_check_pressed(vk_f11) && window_get_width() > 0 && window_get_height() > 0)
- {
-     var _fsw = (variable_global_exists("opt_last_sw") && global.opt_last_sw >= 320) ? global.opt_last_sw : 640;
-     var _fsh = (variable_global_exists("opt_last_sh") && global.opt_last_sh >= 240) ? global.opt_last_sh : 480;
--    display_reset(0, 0);
-+    display_reset(0, 1);
-     application_surface_enable(true);
-     application_surface_draw_enable(false);
-     surface_resize(application_surface, _fsw, _fsh);
-     texture_set_interpolation(false);
--}
--if (!variable_global_exists("battle_settings_return"))
--{
--    global.battle_settings_return = 0;
--    global.btl_prev_ow_room = 0;
--}
--if (room == room_battle && global.battle_settings_return == 2)
--{
--    room_persistent = false;
--    room_set_persistent(room_battle, 0);
--    global.battle_settings_return = 0;
--}
--else if (room == room_battle && keyboard_check_pressed(vk_f6) && global.battle_settings_return == 0)
--{
--    global.gamein = 1;
--    global.battle_settings_return = 1;
--    global.btl_prev_ow_room = variable_global_exists("currentroom") ? global.currentroom : 0;
--    room_persistent = true;
--    room_goto(room_settings);
-+    if (variable_global_exists("fps_scale") && global.fps_scale > 0)
-+    {
-+        room_speed = 30 * global.fps_scale;
-+    }
- }
- if (!variable_global_exists("fasttext"))
- {
-@@ -462,39 +471,167 @@
-     global.rm_l = 0;
-     global.rm_r = 0;
- }
--if (room != room_settings)
-+if (!variable_global_exists("gp_active_id"))
- {
--    global.ut_typing = 0;
--    global.ut_rebinding = 0;
-+    global.gp_active_id = -1;
-+    global.gp_connected = 0;
-+    global.gp_scan_t = 0;
-+    global.gp_pause_btn = 32778;
- }
--if (global.godmode && variable_global_exists("hp") && variable_global_exists("maxhp") && global.hp > 0 && global.hp < global.maxhp)
-+if (global.gp_active_id >= 0 && !gamepad_is_connected(global.gp_active_id))
- {
--    global.hp = global.maxhp;
-+    global.gp_active_id = -1;
-+    global.gp_scan_t = 0;
- }
--if (global.ut_typing == 0 && global.ut_rebinding == 0)
-+if (global.gp_active_id < 0)
- {
--    var _gp0 = global.opt_gp_cache;
--    if (j_ch == 0)
-+    if (global.gp_scan_t <= 0)
-     {
--        if (global.opt_gp_timer <= 0)
-+        global.gp_scan_t = 60;
-+        for (var _gj = 0; _gj < 12; _gj++)
-         {
--            global.opt_gp_timer = 30;
--            global.opt_gp_cache = -1;
--            for (var _gj = 0; _gj < 4; _gj++)
-+            if (gamepad_is_connected(_gj))
-             {
--                if (gamepad_is_connected(_gj))
--                {
--                    global.opt_gp_cache = _gj;
--                    break;
--                }
-+                global.gp_active_id = _gj;
-+                gamepad_set_axis_deadzone(_gj, max(0.05, global.analog_sense));
-+                break;
-             }
--            _gp0 = global.opt_gp_cache;
-         }
--        else
-+    }
-+    else
-+    {
-+        global.gp_scan_t -= 1;
-+    }
-+}
-+global.opt_gp_cache = global.gp_active_id;
-+global.gp_connected = global.gp_active_id >= 0 || j_ch > 0;
-+if (!variable_global_exists("using_gamepad"))
-+{
-+    global.using_gamepad = 0;
-+    global.gp_prev_conn = 0;
-+}
-+if (global.gp_connected == 0)
-+{
-+    global.using_gamepad = 0;
-+}
-+else
-+{
-+    if (global.gp_prev_conn == 0)
-+    {
-+        global.using_gamepad = 1;
-+    }
-+    var _gp_act = 0;
-+    var _stick_th = max(0.38, global.analog_sense + 0.12);
-+    if (global.gp_active_id >= 0)
-+    {
-+        var _gi = global.gp_active_id;
-+        if (gamepad_button_check_pressed(_gi, gp_face1) || gamepad_button_check_pressed(_gi, gp_face2) || gamepad_button_check_pressed(_gi, gp_face3) || gamepad_button_check_pressed(_gi, gp_face4) || gamepad_button_check_pressed(_gi, gp_shoulderl) || gamepad_button_check_pressed(_gi, gp_shoulderr) || gamepad_button_check_pressed(_gi, gp_shoulderlb) || gamepad_button_check_pressed(_gi, gp_shoulderrb) || gamepad_button_check_pressed(_gi, gp_select) || gamepad_button_check_pressed(_gi, gp_start) || gamepad_button_check_pressed(_gi, gp_stickl) || gamepad_button_check_pressed(_gi, gp_stickr) || gamepad_button_check(_gi, gp_padu) || gamepad_button_check(_gi, gp_padd) || gamepad_button_check(_gi, gp_padl) || gamepad_button_check(_gi, gp_padr) || gamepad_button_check(_gi, global.gp_btn2) || abs(gamepad_axis_value(_gi, gp_axislh)) > _stick_th || abs(gamepad_axis_value(_gi, gp_axislv)) > _stick_th || abs(gamepad_axis_value(_gi, gp_axisrh)) > _stick_th || abs(gamepad_axis_value(_gi, gp_axisrv)) > _stick_th)
-         {
--            global.opt_gp_timer -= 1;
-+            _gp_act = 1;
-         }
-     }
-+    else if (j_ch > 0)
-+    {
-+        for (var _jb = 1; _jb <= 16; _jb += 1)
-+        {
-+            if (joystick_check_button(j_ch, _jb))
-+            {
-+                _gp_act = 1;
-+                break;
-+            }
-+        }
-+        if (!_gp_act)
-+        {
-+            var _jpov = joystick_pov(j_ch);
-+            if (abs(joystick_xpos(j_ch)) > _stick_th || abs(joystick_ypos(j_ch)) > _stick_th || (_jpov >= 0 && _jpov <= 360))
-+            {
-+                _gp_act = 1;
-+            }
-+        }
-+    }
-+    var _kb_act = 0;
-+    if (!_gp_act && keyboard_check_pressed(vk_anykey))
-+    {
-+        var _lk = keyboard_lastkey;
-+        var _synth_fs = (variable_global_exists("fs_hz") && global.fs_hz && (_lk == global.key_confirm || _lk == 90)) || (variable_global_exists("fs_hx") && global.fs_hx && (_lk == global.key_cancel || _lk == 88));
-+        var _synth_hs = h_skip && (_lk == 90 || _lk == 88);
-+        var _synth_dir = (global.rm_u && _lk == 38) || (global.rm_d && _lk == 40) || (global.rm_l && _lk == 37) || (global.rm_r && _lk == 39) || (j_fu && _lk == 38) || (j_fd && _lk == 40) || (j_fl && _lk == 37) || (j_fr && _lk == 39);
-+        if (_lk != 0 && !_synth_dir && !_synth_fs && !_synth_hs)
-+        {
-+            _kb_act = 1;
-+        }
-+    }
-+    if (_gp_act)
-+    {
-+        global.using_gamepad = 1;
-+    }
-+    else if (_kb_act)
-+    {
-+        global.using_gamepad = 0;
-+    }
-+}
-+global.gp_prev_conn = global.gp_connected;
-+var _gpb = 32778;
-+if (global.gp_btn0 == _gpb || global.gp_btn1 == _gpb || global.gp_btn2 == _gpb)
-+{
-+    _gpb = 32777;
-+    if (global.gp_btn0 == _gpb || global.gp_btn1 == _gpb || global.gp_btn2 == _gpb)
-+    {
-+        _gpb = -1;
-+    }
-+}
-+global.gp_pause_btn = _gpb;
-+if (!variable_global_exists("battle_settings_return"))
-+{
-+    global.battle_settings_return = 0;
-+    global.btl_prev_ow_room = 0;
-+}
-+if (room == room_battle && global.battle_settings_return == 2)
-+{
-+    room_persistent = false;
-+    room_set_persistent(room_battle, 0);
-+    global.battle_settings_return = 0;
-+}
-+else if (room == room_battle && (keyboard_check_pressed(vk_f6) || (global.gp_active_id >= 0 && global.gp_pause_btn >= 0 && gamepad_button_check_pressed(global.gp_active_id, global.gp_pause_btn))) && global.battle_settings_return == 0)
-+{
-+    global.gamein = 1;
-+    global.battle_settings_return = 1;
-+    global.btl_prev_ow_room = variable_global_exists("currentroom") ? global.currentroom : 0;
-+    room_persistent = true;
-+    room_goto(room_settings);
-+}
-+if (variable_global_exists("skin_return_room") && global.skin_return_room > 0 && room == global.skin_return_room)
-+{
-+    room_persistent = false;
-+    room_set_persistent(room, 0);
-+    global.skin_return_room = 0;
-+}
-+else if (global.gamein == 1 && global.interact == 0 && instance_exists(obj_mainchara) && room != room_battle && room != room_floweybattle && room != room_floweyx && room != room_intromenu && room != room_settings && room != room_savesettings && global.ut_typing == 0 && global.ut_rebinding == 0 && (!variable_global_exists("mp_chat_open") || global.mp_chat_open == 0) && (!variable_global_exists("mp_host_menu") || global.mp_host_menu == 0) && (!variable_global_exists("mp_btl_sync_state") || global.mp_btl_sync_state == 0) && keyboard_check_pressed(vk_f5))
-+{
-+    global.skin_return_room = room;
-+    global.menu_room_id = room;
-+    room_persistent = true;
-+    global.need0[room] = 1;
-+    global.open_skin_studio = 3;
-+    snd_play(snd_select);
-+    room_goto(room_settings);
-+}
-+if (room != room_settings && room != room_savesettings && (!variable_global_exists("mp_chat_open") || global.mp_chat_open == 0))
-+{
-+    global.ut_typing = 0;
-+    global.ut_rebinding = 0;
-+}
-+if (variable_global_exists("mp_dll_ready") && global.mp_dll_ready == 1)
-+{
-+    scr_mp_step();
-+}
-+if (global.godmode && variable_global_exists("hp") && variable_global_exists("maxhp") && global.hp > 0 && global.hp < global.maxhp)
-+{
-+    global.hp = global.maxhp;
-+}
-+if (global.ut_typing == 0 && global.ut_rebinding == 0)
-+{
-+    var _gp0 = global.gp_active_id;
-     var _vu = global.key_up != 38 && keyboard_check(global.key_up);
-     var _vd = global.key_down != 40 && keyboard_check(global.key_down);
-     var _vl = global.key_left != 37 && keyboard_check(global.key_left);
-@@ -522,6 +659,14 @@
-         {
-             _vr = 1;
-         }
-+        j_fu = 0;
-+        j_fd = 0;
-+        j_fl = 0;
-+        j_fr = 0;
-+        j_fu_p = 0;
-+        j_fd_p = 0;
-+        j_fl_p = 0;
-+        j_fr_p = 0;
-     }
-     if (_vu && !global.rm_u)
-     {
-@@ -636,18 +781,14 @@
- var _fs_in_bmenu = room == room_battle && variable_global_exists("mnfight") && variable_global_exists("myfight") && global.mnfight == 0 && global.myfight == 0;
- var _fs_ctrl_ok = global.key_up != 17 && global.key_down != 17 && global.key_left != 17 && global.key_right != 17 && global.key_confirm != 17 && global.key_cancel != 17;
- var _fs_menu_held = keyboard_check(global.key_menu) || (_fs_ctrl_ok && 0);
--if (variable_global_exists("gp_btn2"))
-+if (global.gp_active_id >= 0)
- {
--    for (var _fgi = 0; _fgi < 4; _fgi++)
-+    if (gamepad_button_check(global.gp_active_id, global.gp_btn2))
-     {
--        if (gamepad_is_connected(_fgi) && gamepad_button_check(_fgi, global.gp_btn2))
--        {
--            _fs_menu_held = 1;
--            break;
--        }
-+        _fs_menu_held = 1;
-     }
- }
--if (j_ch > 0 && joystick_check_button(j_ch, global.button2))
-+else if (j_ch > 0 && joystick_check_button(j_ch, global.button2))
- {
-     _fs_menu_held = 1;
- }
-@@ -766,25 +907,17 @@
-     global.tickphase = 0;
-     global.tick30 = 1;
-     room_speed = 30 * global.fps_scale;
--    if (variable_global_exists("mus_base_vol"))
--    {
--        var _mk0 = ds_map_find_first(global.mus_base_vol);
--        var _msz0 = ds_map_size(global.mus_base_vol);
--        for (var _mi0 = 0; _mi0 < _msz0; _mi0++)
--        {
--            if (audio_exists(_mk0))
--            {
--                audio_sound_gain(_mk0, ds_map_find_value(global.mus_base_vol, _mk0) * global.music_vol, 0);
--            }
--            _mk0 = ds_map_find_next(global.mus_base_vol, _mk0);
--        }
--    }
-+    scr_audio_apply_vol();
-     var sb_i = ini_read_real("General", "sb", -1);
-     var b0_i = ini_read_real("joypad1", "b0", -1);
-     var b1_i = ini_read_real("joypad1", "b1", -1);
-     var b2_i = ini_read_real("joypad1", "b2", -1);
-     var as_i = ini_read_real("joypad1", "as", -1);
-     var jd_i = ini_read_real("joypad1", "jd", -1);
-+    var _boot_sk_dir = ini_read_string("CustomSkin", "dir", "");
-+    var _boot_sk_name = ini_read_string("CustomSkin", "name", "");
-+    var _boot_soul_id = floor(ini_read_real("CustomSoul", "id", 0));
-+    var _boot_soul_png = ini_read_string("CustomSoul", "png", "");
-     for (i = 0; i < 8; i++)
-     {
-         global.dock_item[i] = ini_read_string("Dock", "Dock_item" + string(i), "");
-@@ -799,10 +932,7 @@
-         global.saview = "list";
-         ini_write_string("General", "view", "list");
-     }
--    if (string_length(lang) > 0)
--    {
--        global.language = lang;
--    }
-+    global.language = "en";
-     global.drawer = drawer;
-     if (sb_i >= 0)
-     {
-@@ -829,6 +959,16 @@
-         global.joy_dir = jd_i;
-     }
-     ossafe_ini_close();
-+    if (_boot_sk_dir != "")
-+    {
-+        scr_skin_apply(_boot_sk_dir, _boot_sk_name);
-+    }
-+    if (_boot_soul_id != 0 || _boot_soul_png != "")
-+    {
-+        scr_soul_apply(_boot_soul_id, _boot_soul_png);
-+    }
-+    global.skin_boot_loaded = 1;
-+    scr_mp_init();
-     scr_enable_screen_border(global.screen_border_id > 0);
-     if (global.screen_border_id > 0 && !window_get_fullscreen() && window_get_width() < 960)
-     {
-@@ -843,6 +983,7 @@
-         }
-         global.joy_dir = 0;
-     }
-+    scr_mp_restore_sp_slot();
-     ossafe_ini_open("undertale.ini");
-     fskip = ini_read_real("FFFFF", "E", -1);
-     ftime = ini_read_real("FFFFF", "F", -1);
-@@ -887,7 +1028,7 @@
- {
-     time += (1 / global.fps_scale);
- }
--if (global.osflavor <= 2)
-+if (global.osflavor <= 2 && global.gp_active_id < 0)
- {
-     if (jt == 0)
-     {
-@@ -903,7 +1044,7 @@
-             }
-         }
-     }
--    if (jt == 4)
-+    else if (jt == 30)
-     {
-         if (j_ch != 1)
-         {
-@@ -918,13 +1059,13 @@
-         }
-     }
-     jt += 1;
--    if (jt >= 8)
-+    if (jt >= 60)
-     {
-         jt = 0;
-     }
- }
- control_update();
--if (j_ch > 0)
-+if (j_ch > 0 && global.gp_active_id < 0)
- {
-     j_fr_p = j_fr;
-     j_fl_p = j_fl;
-@@ -1158,19 +1299,19 @@
- {
-     if (try_up)
-     {
--        up = keyboard_check_direct(vk_up);
-+        up = keyboard_check_direct(vk_up) || global.rm_u || j_fu;
-     }
-     if (try_down)
-     {
--        down = keyboard_check_direct(vk_down);
-+        down = keyboard_check_direct(vk_down) || global.rm_d || j_fd;
-     }
-     if (try_left)
-     {
--        left = keyboard_check_direct(vk_left);
-+        left = keyboard_check_direct(vk_left) || global.rm_l || j_fl;
-     }
-     if (try_right)
-     {
--        right = keyboard_check_direct(vk_right);
-+        right = keyboard_check_direct(vk_right) || global.rm_r || j_fr;
-     }
- }
- else
-@@ -1241,19 +1382,20 @@
-         }
-     }
- }
--if (global.debug == 1)
-+if (global.debug == 1 && (!variable_global_exists("ut_typing") || global.ut_typing == 0) && keyboard_check(vk_control))
- {
-     if (keyboard_check_pressed(ord("F")))
-     {
-         room_speed = 200;
-     }
--}
--if (global.debug == 1)
--{
-     if (keyboard_check_pressed(ord("W")))
-     {
-         room_speed = 10;
-     }
-+}
-+if (global.debug == 0 && (room_speed == 200 || room_speed == 10))
-+{
-+    room_speed = 30 * global.fps_scale;
- }
- if (keyboard_check_pressed(vk_f1))
- {
-```
+(+224/-82 lines; full diff omitted)
 
 ### ~ `gml_Object_obj_titleimage_Draw_0` (changed)
-```diff
---- vanilla/gml_Object_obj_titleimage_Draw_0
-+++ modded/gml_Object_obj_titleimage_Draw_0
-@@ -14,7 +14,17 @@
-     }
-     else
-     {
--        draw_text(120, 180, scr_gettext("title_press_button_pc"));
-+        var _tprompt = scr_gettext("title_press_button_pc");
-+        if (variable_global_exists("using_gamepad") && global.using_gamepad == 1)
-+        {
-+            var _tgp = (variable_global_exists("gp_active_id") && global.gp_active_id >= 0 && variable_global_exists("gp_btn0")) ? scr_gpname(global.gp_btn0) : ("TUŞ " + string(global.button0));
-+            _tprompt = "[" + _tgp + " TUŞUNA BASIN]";
-+        }
-+        else if (variable_global_exists("key_confirm") && global.key_confirm != 90)
-+        {
-+            _tprompt = "[" + scr_keyname(global.key_confirm) + " TUŞUNA BASIN]";
-+        }
-+        scr_drawtext_centered(160, 180, _tprompt);
-     }
- }
- if (global.osflavor >= 4)
-```
+(+11/-1 lines; full diff omitted)
 
 ### ~ `gml_Object_obj_torhandhold1_Create_0` (changed)
-```diff
---- vanilla/gml_Object_obj_torhandhold1_Create_0
-+++ modded/gml_Object_obj_torhandhold1_Create_0
-@@ -1,10 +1,29 @@
- scr_depth(0, 0, 0, 0, 0);
- global.plot = 7.5;
- image_speed = 0;
--dsprite = spr_toriel_handhold_d;
--usprite = spr_toriel_handhold_u;
--lsprite = spr_toriel_l;
--rsprite = spr_toriel_handhold_r;
-+var _hfr_th = scr_has_frisk_skin();
-+var _cskin = _hfr_th != 1;
-+cskin_mode = _cskin;
-+if (_hfr_th == 0)
-+{
-+    dsprite = spr_toriel_d;
-+    usprite = spr_toriel_u;
-+    lsprite = spr_toriel_l;
-+    rsprite = spr_toriel_r;
-+    sprite_index = spr_toriel_r;
-+    x += 12;
-+}
-+else
-+{
-+    dsprite = spr_toriel_handhold_d;
-+    usprite = spr_toriel_handhold_u;
-+    lsprite = spr_toriel_l;
-+    rsprite = spr_toriel_handhold_r;
-+    if (_hfr_th == 2)
-+    {
-+        x += 12;
-+    }
-+}
- dtsprite = spr_toriel_dt;
- utsprite = spr_toriel_ut;
- ltsprite = spr_toriel_lt;
-@@ -12,14 +31,35 @@
- myinteract = 0;
- facing = 0;
- direction = 0;
--obj_mainchara.visible = false;
--obj_mainchara.y = y + 28;
-+cskin_sx = x;
-+cskin_sy = y;
-+cskin_mc_sx = obj_mainchara.x;
-+cskin_mc_sy = obj_mainchara.y;
-+if (_cskin)
-+{
-+    obj_mainchara.visible = true;
-+    global.facing = 1;
-+    obj_mainchara.sprite_index = obj_mainchara.rsprite;
-+    obj_mainchara.image_speed = 0.15 / global.fps_scale;
-+}
-+else
-+{
-+    obj_mainchara.visible = false;
-+    obj_mainchara.y = y + 28;
-+}
- path_start(path_torielwalk5_2, 1 / global.fps_scale, path_action_stop, 0);
- global.phasing = 1;
- obj_spiketile2.solid = 0;
--with (obj_mainchara)
-+if (!_cskin)
- {
--    path_start(path_torielwalk5_2, 1 / global.fps_scale, path_action_stop, 0);
-+    with (obj_mainchara)
-+    {
-+        path_start(path_torielwalk5_2, 1 / global.fps_scale, path_action_stop, 0);
-+    }
-+}
-+if (variable_global_exists("mp_state") && global.mp_state == 3 && (!variable_global_exists("mp_bot_active") || global.mp_bot_active == 0) && variable_global_exists("mp_fn_send_event") && global.mp_fn_send_event >= 0)
-+{
-+    external_call(global.mp_fn_send_event, "CS_TORHAND|" + string(room));
- }
- global.interact = 6;
- conversation = 0;
-```
+(+48/-8 lines; full diff omitted)
 
 ### ~ `gml_Object_obj_torhandhold1_Step_2` (changed)
-```diff
---- vanilla/gml_Object_obj_torhandhold1_Step_2
-+++ modded/gml_Object_obj_torhandhold1_Step_2
-@@ -1,14 +1,55 @@
-+if (conversation == 0 && path_position < 1 && variable_instance_exists(id, "cskin_mode") && cskin_mode == 1)
-+{
-+    var _plen = max(1, path_get_length(path_torielwalk5_2));
-+    var _lag_u = 18 / _plen;
-+    var _p0x = path_get_x(path_torielwalk5_2, 0);
-+    var _p0y = path_get_y(path_torielwalk5_2, 0);
-+    var _nx = obj_mainchara.x;
-+    var _ny = obj_mainchara.y;
-+    if (path_position <= _lag_u)
-+    {
-+        var _t0 = clamp(path_position / max(0.0001, _lag_u), 0, 1);
-+        _nx = lerp(cskin_mc_sx, cskin_sx + 6, _t0);
-+        _ny = lerp(cskin_mc_sy, cskin_sy + 22, _t0);
-+    }
-+    else
-+    {
-+        var _lp = clamp(path_position - _lag_u, 0, 1);
-+        _nx = cskin_sx + (path_get_x(path_torielwalk5_2, _lp) - _p0x) + 6;
-+        _ny = cskin_sy + (path_get_y(path_torielwalk5_2, _lp) - _p0y) + 22;
-+    }
-+    var _mdx = _nx - obj_mainchara.x;
-+    var _mdy = _ny - obj_mainchara.y;
-+    obj_mainchara.x = _nx;
-+    obj_mainchara.y = _ny;
-+    obj_mainchara.visible = true;
-+    obj_mainchara.image_speed = 0.15 / global.fps_scale;
-+    if (abs(_mdx) > 0.05 || abs(_mdy) > 0.05)
-+    {
-+        if (abs(_mdx) >= abs(_mdy))
-+        {
-+            global.facing = (_mdx >= 0) ? 1 : 3;
-+        }
-+        else
-+        {
-+            global.facing = (_mdy >= 0) ? 0 : 2;
-+        }
-+    }
-+}
- if (path_position == 1 && conversation == 0)
- {
-     with (obj_mainchara)
-     {
-         path_end();
-+        image_speed = 0;
-+        image_index = 0;
-     }
-     path_end();
-     global.phasing = 0;
-     obj_spiketile2.solid = 1;
-     obj_mainchara.visible = true;
--    tor = instance_create(x + 12, y, obj_toroverworld4);
-+    var _tox = (variable_instance_exists(id, "cskin_mode") && cskin_mode == 1) ? x : (x + 12);
-+    tor = instance_create(_tox, y, obj_toroverworld4);
-     alarm[0] = 2 * global.fps_scale;
-     with (tor)
-     {
-@@ -25,7 +66,7 @@
- {
-     with (tor)
-     {
--        path_start(path_walkright, 3, path_action_stop, 0);
-+        path_start(path_walkright, 3 / global.fps_scale, path_action_stop, 0);
-     }
-     global.interact = 0;
-     instance_destroy();
-```
+(+43/-2 lines; full diff omitted)
 
 ### ~ `gml_Object_obj_torieltrigger10_Step_0` (changed)
-```diff
---- vanilla/gml_Object_obj_torieltrigger10_Step_0
-+++ modded/gml_Object_obj_torieltrigger10_Step_0
-@@ -1,5 +1,5 @@
- dingus += (1 / global.fps_scale);
--if (global.plot == 22 && dingus == 2)
-+if (global.plot == 22 && dingus >= 2 && conversation == 0 && !instance_exists(obj_toroverworld3))
- {
-     instance_create(370, 90, obj_toroverworld3);
- }
-```
+(+1/-1 lines; full diff omitted)
 
 ### ~ `gml_Object_obj_torieltrigger11_Step_0` (changed)
-```diff
---- vanilla/gml_Object_obj_torieltrigger11_Step_0
-+++ modded/gml_Object_obj_torieltrigger11_Step_0
-@@ -1,5 +1,5 @@
- dingus += (1 / global.fps_scale);
--if (global.plot == 23 && dingus == 2)
-+if (global.plot == 23 && dingus >= 2 && conversation == 0 && !instance_exists(obj_toroverworld3))
- {
-     instance_create(140, 90, obj_toroverworld3);
-     obj_toroverworld3.facing = 2;
-```
+(+1/-1 lines; full diff omitted)
 
 ### ~ `gml_Object_obj_torieltrigger12_Alarm_2` (changed)
-```diff
---- vanilla/gml_Object_obj_torieltrigger12_Alarm_2
-+++ modded/gml_Object_obj_torieltrigger12_Alarm_2
-@@ -1,3 +1,8 @@
-+if (instance_exists(obj_battler))
-+{
-+    alarm[2] = 4;
-+    exit;
-+}
- global.border = 0;
- with (obj_pbflame)
- {
-```
+(+5/-0 lines; full diff omitted)
 
 ### ~ `gml_Object_obj_torieltrigger12_Alarm_3` (changed)
 (+7/-4 lines; full diff omitted)
@@ -13378,7 +13188,7 @@ Generated 2026-12-21 23:40:58. Assets are paired by name first, then by content.
 (+252/-0 lines; full diff omitted)
 
 ### + `gml_Script_scr_mp_init` (added)
-(+273/-0 lines; full diff omitted)
+(+274/-0 lines; full diff omitted)
 
 ### + `gml_Script_scr_mp_is_major_boss` (added)
 (+7/-0 lines; full diff omitted)
@@ -13402,7 +13212,7 @@ Generated 2026-12-21 23:40:58. Assets are paired by name first, then by content.
 (+47/-0 lines; full diff omitted)
 
 ### + `gml_Script_scr_mp_step` (added)
-(+2910/-0 lines; full diff omitted)
+(+2951/-0 lines; full diff omitted)
 
 ### ~ `gml_Script_scr_msgup` (changed)
 (+1/-1 lines; full diff omitted)
@@ -13755,7 +13565,7 @@ Generated 2026-12-21 23:40:58. Assets are paired by name first, then by content.
 ## string
 
 ### ~ `(string table)` (changed)
-- 3215 new distinct strings, 0 no longer present
+- 3252 new distinct strings, 0 no longer present
 - + gp_active_id
 - + gp_connected
 - + gp_scan_t
