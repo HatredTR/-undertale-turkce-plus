@@ -1,0 +1,41 @@
+var _id = floor(argument0);
+switch (_id)
+{
+    case 3:
+        return 1;
+    case 13:
+        return 3;
+    case 14:
+        return 5;
+    case 25:
+        return 7;
+    case 45:
+        return 2;
+    case 47:
+        return 10;
+    case 49:
+        return 12;
+    case 51:
+        return 15;
+    case 52:
+        return 99;
+    case 12:
+        return -3;
+    case 15:
+        return -7;
+    case 24:
+        return -10;
+    case 44:
+        return -5;
+    case 46:
+        return -11;
+    case 48:
+        return -12;
+    case 50:
+        return -15;
+    case 53:
+        return -99;
+    case 64:
+        return -20;
+}
+return 0;

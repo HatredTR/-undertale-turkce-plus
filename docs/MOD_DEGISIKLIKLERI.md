@@ -3,13 +3,13 @@
 Regenerated after every save. Change history: the numbered folders next to this file.
 
 
-Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
+Generated 2026-12-21 16:48:31. Assets are paired by name first, then by content.
 
 | type | added | removed | changed |
 |---|---:|---:|---:|
-| code | 23 | 1 | 95 |
+| code | 25 | 1 | 98 |
 | object | 0 | 0 | 7 |
-| script | 16 | 0 | 0 |
+| script | 18 | 0 | 0 |
 | sprite | 10 | 0 | 0 |
 | string | 0 | 0 | 1 |
 | texture_page | 20 | 0 | 0 |
@@ -35,7 +35,7 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
 ```diff
 --- vanilla/gml_Object_obj_anybt_Create_0
 +++ modded/gml_Object_obj_anybt_Create_0
-@@ -2,3 +2,25 @@
+@@ -2,3 +2,51 @@
  on = 0;
  type = 0;
  image_speed = 0;
@@ -44,7 +44,33 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
 +    global.mp_final_t = 0;
 +    global.mp_final_remote = 0;
 +    var _fb = variable_global_exists("mp_bot_active") && global.mp_bot_active == 1;
-+    if (_fb)
++    var _fdm = variable_global_exists("mp_decider_mode") ? global.mp_decider_mode : 0;
++    var _fds = variable_global_exists("mp_decider_sid") ? string(global.mp_decider_sid) : "";
++    if (_fdm == 1)
++    {
++        global.mp_final_decider = 0;
++    }
++    else if (_fdm == 2 && _fds != "")
++    {
++        if (_fb)
++        {
++            global.mp_final_decider = (_fds == "HOST") ? 0 : 1;
++        }
++        else
++        {
++            var _is_p_fd = 0;
++            for (var _fdi = 0; _fdi < global.mp_peer_cnt; _fdi += 1)
++            {
++                if (string(global.mp_p_sid[_fdi]) == _fds)
++                {
++                    _is_p_fd = 1;
++                    break;
++                }
++            }
++            global.mp_final_decider = (global.mp_is_host == 1) ? (_is_p_fd ? 1 : 0) : (_is_p_fd ? 0 : 1);
++        }
++    }
++    else if (_fb)
 +    {
 +        global.mp_final_decider = choose(0, 1);
 +    }
@@ -192,17 +218,18 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
 ```diff
 --- vanilla/gml_Object_obj_asriel_overworldanim_Step_0
 +++ modded/gml_Object_obj_asriel_overworldanim_Step_0
-@@ -194,13 +194,15 @@
+@@ -194,13 +194,16 @@
      mc.depth = depth - 1;
      con = 29;
  }
-+var _cskin_as = variable_global_exists("skin_active_name") && global.skin_active_name != "";
++var _hfr_as = scr_has_frisk_skin();
++var _cskin_as = _hfr_as == 0;
  if (con == 29)
  {
      mc.x -= 1 / global.fps_scale;
      mc.image_index += 0.1 / global.fps_scale;
 -    if (mc.x <= (x + 2))
-+    var _as_stopx = _cskin_as ? (x + 18) : (x + 2);
++    var _as_stopx = (_hfr_as == 1) ? (x + 2) : ((_hfr_as == 2) ? (x + 28) : (x + 18));
 +    if (mc.x <= _as_stopx)
      {
 -        mc.x = x + 2;
@@ -210,14 +237,29 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
          con = 30;
          alarm[4] = 20 * global.fps_scale;
      }
-@@ -208,48 +210,100 @@
+@@ -208,48 +211,108 @@
  if (con == 31)
  {
      mc.image_index = 0;
 -    mc.visible = false;
 -    image_index = 0;
 -    sprite_index = spr_asriel_hug;
-+    if (_cskin_as)
++    if (_hfr_as == 1)
++    {
++        mc.visible = false;
++        image_index = 0;
++        sprite_index = spr_asriel_hug;
++        cskin_hug = 0;
++    }
++    else if (_hfr_as == 2)
++    {
++        mc.visible = true;
++        mc.sprite_index = spr_maincharal;
++        image_index = 0;
++        sprite_index = spr_asriel_hug;
++        cskin_hug = 0;
++    }
++    else
 +    {
 +        mc.visible = true;
 +        mc.sprite_index = spr_maincharal;
@@ -225,13 +267,6 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
 +        sprite_index = spr_asriel_rsad;
 +        cskin_hug = 1;
 +        hug_t = 0;
-+    }
-+    else
-+    {
-+        mc.visible = false;
-+        image_index = 0;
-+        sprite_index = spr_asriel_hug;
-+        cskin_hug = 0;
 +    }
      con = 32;
  }
@@ -330,7 +365,7 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
      {
          con = 38.1;
          global.msc = 0;
-@@ -271,14 +325,20 @@
+@@ -271,14 +334,20 @@
  {
      con = 39;
      hug_rev = 11;
@@ -1478,21 +1513,48 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
 ```diff
 --- vanilla/gml_Object_obj_battler_Alarm_3
 +++ modded/gml_Object_obj_battler_Alarm_3
-@@ -1,3 +1,25 @@
+@@ -1,3 +1,52 @@
 +if (variable_global_exists("mp_state") && global.mp_state == 3 && variable_global_exists("mp_peer_cnt") && global.mp_peer_cnt > 0)
 +{
 +    if (!variable_global_exists("mp_btl_sync_state") || global.mp_btl_sync_state == 0)
 +    {
-+        global.mp_btl_sync_state = 1;
++        var _is_boss = scr_mp_is_major_boss(global.battlegroup);
 +        global.mp_btl_sync_bg = global.battlegroup;
 +        global.mp_btl_sync_target_rm = 306;
 +        global.mp_btl_sync_t = 0;
++        global.mp_btl_is_boss = _is_boss;
++        global.mp_btl_ready_cnt = 0;
++        global.mp_btl_ready_sids = "|";
 +        if (variable_global_exists("mp_dll_ready") && global.mp_dll_ready == 1 && variable_global_exists("mp_fn_send_event") && global.mp_fn_send_event >= 0)
 +        {
-+            external_call(global.mp_fn_send_event, "BATTLE_PREP|" + string(global.battlegroup) + "|" + string(room));
++            external_call(global.mp_fn_send_event, "BATTLE_PREP|" + string(global.battlegroup) + "|" + string(room) + "|" + string(_is_boss));
 +        }
-+        alarm[3] = 2;
-+        exit;
++        var _need_p = 0;
++        if (_is_boss == 1)
++        {
++            _need_p = global.mp_peer_cnt;
++        }
++        else if (variable_global_exists("mp_bot_active") && global.mp_bot_active == 1)
++        {
++            _need_p = 1;
++        }
++        else
++        {
++            for (var _sri = 0; _sri < global.mp_peer_cnt; _sri += 1)
++            {
++                if (global.mp_p_room[_sri] == room)
++                {
++                    _need_p += 1;
++                }
++            }
++        }
++        if (_need_p > 0)
++        {
++            global.mp_btl_need_cnt = _need_p;
++            global.mp_btl_sync_state = 1;
++            alarm[3] = 2;
++            exit;
++        }
 +    }
 +    if (global.mp_btl_sync_state == 1)
 +    {
@@ -1531,7 +1593,7 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
 ```diff
 --- vanilla/gml_Object_obj_battlerflowey_Alarm_3
 +++ modded/gml_Object_obj_battlerflowey_Alarm_3
-@@ -1,3 +1,34 @@
+@@ -1,3 +1,38 @@
 +if (room == room_area1_2 && variable_global_exists("mp_state") && global.mp_state == 3 && variable_global_exists("mp_peer_cnt") && global.mp_peer_cnt > 0)
 +{
 +    if (!variable_global_exists("mp_btl_sync_state") || global.mp_btl_sync_state == 0)
@@ -1540,9 +1602,13 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
 +        global.mp_btl_sync_bg = -1;
 +        global.mp_btl_sync_target_rm = 307;
 +        global.mp_btl_sync_t = 0;
++        global.mp_btl_is_boss = 1;
++        global.mp_btl_need_cnt = global.mp_peer_cnt;
++        global.mp_btl_ready_cnt = 0;
++        global.mp_btl_ready_sids = "|";
 +        if (variable_global_exists("mp_dll_ready") && global.mp_dll_ready == 1 && global.mp_steam_ok == 1 && variable_global_exists("mp_fn_send_event") && global.mp_fn_send_event >= 0)
 +        {
-+            external_call(global.mp_fn_send_event, "BATTLE_PREP_ROOM|" + string(307) + "|" + string(room));
++            external_call(global.mp_fn_send_event, "BATTLE_PREP_ROOM|" + string(307) + "|" + string(room) + "|1");
 +        }
 +        if (instance_exists(obj_floweytrigger) && obj_floweytrigger.alarm[2] > 0)
 +        {
@@ -1593,21 +1659,48 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
 ```diff
 --- vanilla/gml_Object_obj_battlerquick_Alarm_3
 +++ modded/gml_Object_obj_battlerquick_Alarm_3
-@@ -1,3 +1,25 @@
+@@ -1,3 +1,52 @@
 +if (myroom == room_battle && variable_global_exists("mp_state") && global.mp_state == 3 && variable_global_exists("mp_peer_cnt") && global.mp_peer_cnt > 0)
 +{
 +    if (!variable_global_exists("mp_btl_sync_state") || global.mp_btl_sync_state == 0)
 +    {
-+        global.mp_btl_sync_state = 1;
++        var _is_boss2 = scr_mp_is_major_boss(global.battlegroup);
 +        global.mp_btl_sync_bg = global.battlegroup;
 +        global.mp_btl_sync_target_rm = 306;
 +        global.mp_btl_sync_t = 0;
++        global.mp_btl_is_boss = _is_boss2;
++        global.mp_btl_ready_cnt = 0;
++        global.mp_btl_ready_sids = "|";
 +        if (variable_global_exists("mp_dll_ready") && global.mp_dll_ready == 1 && variable_global_exists("mp_fn_send_event") && global.mp_fn_send_event >= 0)
 +        {
-+            external_call(global.mp_fn_send_event, "BATTLE_PREP|" + string(global.battlegroup) + "|" + string(room));
++            external_call(global.mp_fn_send_event, "BATTLE_PREP|" + string(global.battlegroup) + "|" + string(room) + "|" + string(_is_boss2));
 +        }
-+        alarm[3] = 2;
-+        exit;
++        var _need_p2 = 0;
++        if (_is_boss2 == 1)
++        {
++            _need_p2 = global.mp_peer_cnt;
++        }
++        else if (variable_global_exists("mp_bot_active") && global.mp_bot_active == 1)
++        {
++            _need_p2 = 1;
++        }
++        else
++        {
++            for (var _sri2 = 0; _sri2 < global.mp_peer_cnt; _sri2 += 1)
++            {
++                if (global.mp_p_room[_sri2] == room)
++                {
++                    _need_p2 += 1;
++                }
++            }
++        }
++        if (_need_p2 > 0)
++        {
++            global.mp_btl_need_cnt = _need_p2;
++            global.mp_btl_sync_state = 1;
++            alarm[3] = 2;
++            exit;
++        }
 +    }
 +    if (global.mp_btl_sync_state == 1)
 +    {
@@ -1646,21 +1739,48 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
 ```diff
 --- vanilla/gml_Object_obj_battlerstory_Alarm_3
 +++ modded/gml_Object_obj_battlerstory_Alarm_3
-@@ -1,3 +1,25 @@
+@@ -1,3 +1,52 @@
 +if (myroom == room_battle && variable_global_exists("mp_state") && global.mp_state == 3 && variable_global_exists("mp_peer_cnt") && global.mp_peer_cnt > 0)
 +{
 +    if (!variable_global_exists("mp_btl_sync_state") || global.mp_btl_sync_state == 0)
 +    {
-+        global.mp_btl_sync_state = 1;
++        var _is_boss3 = scr_mp_is_major_boss(global.battlegroup);
 +        global.mp_btl_sync_bg = global.battlegroup;
 +        global.mp_btl_sync_target_rm = 306;
 +        global.mp_btl_sync_t = 0;
++        global.mp_btl_is_boss = _is_boss3;
++        global.mp_btl_ready_cnt = 0;
++        global.mp_btl_ready_sids = "|";
 +        if (variable_global_exists("mp_dll_ready") && global.mp_dll_ready == 1 && variable_global_exists("mp_fn_send_event") && global.mp_fn_send_event >= 0)
 +        {
-+            external_call(global.mp_fn_send_event, "BATTLE_PREP|" + string(global.battlegroup) + "|" + string(room));
++            external_call(global.mp_fn_send_event, "BATTLE_PREP|" + string(global.battlegroup) + "|" + string(room) + "|" + string(_is_boss3));
 +        }
-+        alarm[3] = 2;
-+        exit;
++        var _need_p3 = 0;
++        if (_is_boss3 == 1)
++        {
++            _need_p3 = global.mp_peer_cnt;
++        }
++        else if (variable_global_exists("mp_bot_active") && global.mp_bot_active == 1)
++        {
++            _need_p3 = 1;
++        }
++        else
++        {
++            for (var _sri3 = 0; _sri3 < global.mp_peer_cnt; _sri3 += 1)
++            {
++                if (global.mp_p_room[_sri3] == room)
++                {
++                    _need_p3 += 1;
++                }
++            }
++        }
++        if (_need_p3 > 0)
++        {
++            global.mp_btl_need_cnt = _need_p3;
++            global.mp_btl_sync_state = 1;
++            alarm[3] = 2;
++            exit;
++        }
 +    }
 +    if (global.mp_btl_sync_state == 1)
 +    {
@@ -1741,7 +1861,7 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
 ```diff
 --- vanilla/gml_Object_obj_choicer_Create_0
 +++ modded/gml_Object_obj_choicer_Create_0
-@@ -20,3 +20,24 @@
+@@ -20,3 +20,53 @@
  mychoice = 0;
  global.choice = -1;
  choiced = 0;
@@ -1749,20 +1869,49 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
 +mp_choice_t = 0;
 +if (variable_global_exists("mp_state") && global.mp_state == 3 && variable_global_exists("mp_peer_cnt") && global.mp_peer_cnt > 0)
 +{
-+    if (!variable_global_exists("mp_choice_turn"))
-+    {
-+        global.mp_choice_turn = 0;
-+    }
-+    var _c_own = global.mp_choice_turn;
-+    global.mp_choice_turn = 1 - global.mp_choice_turn;
++    var _dm = variable_global_exists("mp_decider_mode") ? global.mp_decider_mode : 0;
++    var _dsid = variable_global_exists("mp_decider_sid") ? string(global.mp_decider_sid) : "";
 +    var _c_bot = variable_global_exists("mp_bot_active") && global.mp_bot_active == 1;
-+    if (_c_bot)
++    if (_dm == 1)
 +    {
-+        mp_my_choice = (_c_own == 0) ? 1 : 0;
++        mp_my_choice = (global.mp_is_host == 1) ? 1 : 0;
++    }
++    else if (_dm == 2 && _dsid != "")
++    {
++        if (_c_bot)
++        {
++            mp_my_choice = (_dsid == "HOST") ? 1 : 0;
++        }
++        else
++        {
++            var _is_peer_dec = 0;
++            for (var _di = 0; _di < global.mp_peer_cnt; _di += 1)
++            {
++                if (string(global.mp_p_sid[_di]) == _dsid)
++                {
++                    _is_peer_dec = 1;
++                    break;
++                }
++            }
++            mp_my_choice = (_is_peer_dec == 0) ? 1 : 0;
++        }
 +    }
 +    else
 +    {
-+        mp_my_choice = ((global.mp_is_host == 1 && _c_own == 0) || (global.mp_is_host == 0 && _c_own == 1)) ? 1 : 0;
++        if (!variable_global_exists("mp_choice_turn"))
++        {
++            global.mp_choice_turn = 0;
++        }
++        var _c_own = global.mp_choice_turn;
++        global.mp_choice_turn = 1 - global.mp_choice_turn;
++        if (_c_bot)
++        {
++            mp_my_choice = (_c_own == 0) ? 1 : 0;
++        }
++        else
++        {
++            mp_my_choice = ((global.mp_is_host == 1 && _c_own == 0) || (global.mp_is_host == 0 && _c_own == 1)) ? 1 : 0;
++        }
 +    }
 +    global.mp_active_choice_mine = mp_my_choice;
 +}
@@ -1879,6 +2028,27 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
  ch = choose(0, 1, 2, 3);
  global.msc = 0;
  global.typer = 666;
+```
+
+### ~ `gml_Object_obj_grillbynpc_sansdate_Step_0` (changed)
+```diff
+--- vanilla/gml_Object_obj_grillbynpc_sansdate_Step_0
++++ modded/gml_Object_obj_grillbynpc_sansdate_Step_0
+@@ -320,6 +320,14 @@
+     food2 = scr_marker(208, 72, foodimg);
+     food1.depth = 190000;
+     food2.depth = 190000;
++    if (variable_global_exists("mp_state") && global.mp_state == 3 && variable_global_exists("mp_peer_cnt") && global.mp_peer_cnt > 0)
++    {
++        for (var _dfi = 0; _dfi < min(5, global.mp_peer_cnt); _dfi += 1)
++        {
++            var _xfood = scr_marker(162 - (_dfi * 20), 72, foodimg);
++            _xfood.depth = 190000;
++        }
++    }
+     con = 36;
+     alarm[2] = 45 * global.fps_scale;
+     grillby.hspeed = 0;
 ```
 
 ### + `gml_Object_obj_heart_Draw_0` (added)
@@ -3264,7 +3434,7 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
 ```diff
 --- (none)
 +++ gml_Object_obj_mainchara_fake_Draw_0
-@@ -1,0 +1,101 @@
+@@ -1,0 +1,134 @@
 +draw_self();
 +if (variable_global_exists("mp_state") && global.mp_state == 3)
 +{
@@ -3273,10 +3443,28 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
 +    draw_set_halign(fa_center);
 +    draw_set_valign(fa_top);
 +    scr_setfont(fnt_small);
++    var _hug_hide_done = 0;
++    var _in_frisk_hug = scr_has_frisk_skin() == 2 && ((instance_exists(obj_asriel_overworldanim) && obj_asriel_overworldanim.sprite_index == spr_asriel_hug) || (instance_exists(obj_toroverworld3) && (obj_toroverworld3.sprite_index == spr_toriel_hug || obj_toroverworld3.sprite_index == spr_toriel_hug2 || obj_toroverworld3.sprite_index == spr_toriel_hug3)));
++    var _in_grillby_seat = room == room_tundra_grillby && instance_exists(obj_grillbynpc_sansdate) && obj_grillbynpc_sansdate.con >= 17 && obj_grillbynpc_sansdate.con < 71;
++    var _in_mtt_seat = room == room_fire_restaurant && instance_exists(obj_sansdate3) && obj_sansdate3.con >= 20 && obj_sansdate3.con < 58 && instance_exists(obj_mainchara);
++    var _p_alp = 1;
++    if (_in_grillby_seat && obj_grillbynpc_sansdate.con >= 51 && obj_grillbynpc_sansdate.con <= 55)
++    {
++        _p_alp = 0.45;
++    }
 +    for (var _mi = 0; _mi < global.mp_peer_cnt; _mi += 1)
 +    {
 +        if (global.mp_p_room[_mi] == room)
 +        {
++            if (_in_frisk_hug && !_hug_hide_done)
++            {
++                var _is_pf = (variable_global_exists("mp_bot_active") && global.mp_bot_active == 1) ? (variable_global_exists("mp_bot_skin") && global.mp_bot_skin == 0) : (variable_global_exists("mp_p_sown") && array_length_1d(global.mp_p_sown) > (_mi * 4) && global.mp_p_sown[_mi * 4] == 0);
++                if (_is_pf)
++                {
++                    _hug_hide_done = 1;
++                    continue;
++                }
++            }
 +            var _fc = global.mp_p_face[_mi];
 +            var _didx = 0;
 +            if (_fc == 1)
@@ -3291,13 +3479,28 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
 +            {
 +                _didx = 3;
 +            }
-+            var _pspr = global.mp_p_spr[(_mi * 4) + _didx];
 +            var _px = floor(global.mp_p_x[_mi]);
 +            var _py = floor(global.mp_p_y[_mi]);
++            var _pfr = floor(global.mp_p_frame[_mi]);
++            if (_in_grillby_seat)
++            {
++                _px = 156 - (_mi * 20);
++                _py = 73;
++                _didx = 1;
++                _pfr = 0;
++            }
++            else if (_in_mtt_seat)
++            {
++                _px = floor(obj_mainchara.x) + 14 + (floor(_mi / 2) * 18);
++                _py = floor(obj_mainchara.y) + (((_mi % 2) == 0) ? -14 : 14);
++                _didx = 3;
++                _pfr = 0;
++            }
++            var _pspr = global.mp_p_spr[(_mi * 4) + _didx];
 +            if (sprite_exists(_pspr))
 +            {
 +                var _pnum = max(1, sprite_get_number(_pspr));
-+                draw_sprite_ext(_pspr, floor(global.mp_p_frame[_mi]) % _pnum, _px, _py, 1, 1, 0, c_white, 1);
++                draw_sprite_ext(_pspr, _pfr % _pnum, _px, _py, 1, 1, 0, c_white, _p_alp);
 +            }
 +            var _cx = _px + 10;
 +            var _ny = _py - 11;
@@ -3397,33 +3600,41 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
 ```diff
 --- vanilla/gml_Object_obj_outsideworld_event_Draw_0
 +++ modded/gml_Object_obj_outsideworld_event_Draw_0
-@@ -235,9 +235,18 @@
+@@ -235,9 +235,26 @@
  }
  if (con == 101 && instance_exists(OBJ_WRITER) == 0)
  {
 -    tor.x -= 16 / global.fps_scale;
 -    tor.sprite_index = spr_toriel_handhold_r;
 -    mc.visible = false;
-+    if (variable_global_exists("skin_active_name") && global.skin_active_name != "")
-+    {
-+        tor.sprite_index = spr_toriel_r;
-+        mc.visible = true;
-+        mc.sprite_index = spr_maincharar;
-+    }
-+    else
++    var _hfr_ow = scr_has_frisk_skin();
++    if (_hfr_ow == 1)
 +    {
 +        tor.x -= 16 / global.fps_scale;
 +        tor.sprite_index = spr_toriel_handhold_r;
 +        mc.visible = false;
 +    }
++    else if (_hfr_ow == 2)
++    {
++        tor.x -= 16 / global.fps_scale;
++        tor.sprite_index = spr_toriel_handhold_r;
++        mc.visible = true;
++        mc.sprite_index = spr_maincharar;
++    }
++    else
++    {
++        tor.sprite_index = spr_toriel_r;
++        mc.visible = true;
++        mc.sprite_index = spr_maincharar;
++    }
      con = 102;
      alarm[4] = 40 * global.fps_scale;
  }
-@@ -251,6 +260,12 @@
+@@ -251,6 +268,12 @@
  {
      tor.x += 2 / global.fps_scale;
      tor.image_speed = 0.125 / global.fps_scale;
-+    if (variable_global_exists("skin_active_name") && global.skin_active_name != "")
++    if (scr_has_frisk_skin() != 1)
 +    {
 +        mc.x += 2 / global.fps_scale;
 +        mc.sprite_index = spr_maincharar;
@@ -4479,6 +4690,34 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
          l_buffer = 1;
 ```
 
+### ~ `gml_Object_obj_sans_prefinaldate_Alarm_2` (changed)
+```diff
+--- vanilla/gml_Object_obj_sans_prefinaldate_Alarm_2
++++ modded/gml_Object_obj_sans_prefinaldate_Alarm_2
+@@ -1,3 +1,7 @@
++if (variable_global_exists("mp_state") && global.mp_state == 3 && (!variable_global_exists("mp_bot_active") || global.mp_bot_active == 0) && variable_global_exists("mp_fn_send_event") && global.mp_fn_send_event >= 0)
++{
++    external_call(global.mp_fn_send_event, "SANS_DINNER|mtt");
++}
+ global.entrance = 23;
+ instance_create(0, 0, obj_persistentfader);
+ room_goto(room_fire_restaurant);
+```
+
+### ~ `gml_Object_obj_sans_sentry2_Alarm_2` (changed)
+```diff
+--- vanilla/gml_Object_obj_sans_sentry2_Alarm_2
++++ modded/gml_Object_obj_sans_sentry2_Alarm_2
+@@ -1,3 +1,7 @@
++if (variable_global_exists("mp_state") && global.mp_state == 3 && (!variable_global_exists("mp_bot_active") || global.mp_bot_active == 0) && variable_global_exists("mp_fn_send_event") && global.mp_fn_send_event >= 0)
++{
++    external_call(global.mp_fn_send_event, "SANS_DINNER|grillby");
++}
+ global.entrance = 23;
+ instance_create(0, 0, obj_persistentfader);
+ room_goto(room_tundra_grillby);
+```
+
 ### ~ `gml_Object_obj_savemanager_Create_0` (changed)
 ```diff
 --- vanilla/gml_Object_obj_savemanager_Create_0
@@ -4577,7 +4816,7 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
          {
              var _dup = 0;
              for (var _di = 0; _di < dr_count; _di++)
-@@ -174,13 +188,989 @@
+@@ -174,13 +188,1033 @@
  var _bk = 0;
  if (dr_buf <= 0)
  {
@@ -5415,7 +5654,7 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
 +    {
 +        mp_hp_sel = 0;
 +    }
-+    var _hp_tot = 4 + global.mp_peer_cnt;
++    var _hp_tot = 5 + global.mp_peer_cnt;
 +    if (mp_hp_sel >= _hp_tot)
 +    {
 +        mp_hp_sel = max(0, _hp_tot - 1);
@@ -5439,9 +5678,9 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
 +        snd_play(snd_squeak);
 +        dr_buf = 4;
 +    }
-+    if (keyboard_check_pressed(ord("H")) && mp_hp_sel >= 4 && (!variable_global_exists("mp_bot_active") || global.mp_bot_active == 0))
++    if (keyboard_check_pressed(ord("H")) && mp_hp_sel >= 5 && (!variable_global_exists("mp_bot_active") || global.mp_bot_active == 0))
 +    {
-+        var _tpi5 = mp_hp_sel - 4;
++        var _tpi5 = mp_hp_sel - 5;
 +        if (_tpi5 >= 0 && _tpi5 < global.mp_peer_cnt && variable_global_exists("mp_fn_set_lobby_owner") && global.mp_fn_set_lobby_owner >= 0)
 +        {
 +            external_call(global.mp_fn_set_lobby_owner, global.mp_p_sid[_tpi5]);
@@ -5480,7 +5719,41 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
 +            }
 +            snd_play(snd_select);
 +        }
-+        else if (_ok && mp_hp_sel == 2)
++        else if (mp_hp_sel == 2)
++        {
++            var _dc_cnt = 2 + global.mp_peer_cnt;
++            if (!variable_global_exists("mp_decider_idx"))
++            {
++                global.mp_decider_idx = 0;
++            }
++            var _dc_d = _lt ? -1 : 1;
++            global.mp_decider_idx = (global.mp_decider_idx + _dc_d + _dc_cnt) % _dc_cnt;
++            if (global.mp_decider_idx == 0)
++            {
++                global.mp_decider_mode = 0;
++                global.mp_decider_sid = "";
++                global.mp_decider_name = "";
++            }
++            else if (global.mp_decider_idx == 1)
++            {
++                global.mp_decider_mode = 1;
++                global.mp_decider_sid = "HOST";
++                global.mp_decider_name = "HOST";
++            }
++            else
++            {
++                var _dpi = global.mp_decider_idx - 2;
++                global.mp_decider_mode = 2;
++                global.mp_decider_sid = string(global.mp_p_sid[_dpi]);
++                global.mp_decider_name = global.mp_p_name[_dpi];
++            }
++            if ((!variable_global_exists("mp_bot_active") || global.mp_bot_active == 0) && variable_global_exists("mp_fn_send_event") && global.mp_fn_send_event >= 0)
++            {
++                external_call(global.mp_fn_send_event, "HOST_DECIDER|" + string(global.mp_decider_mode) + "|" + global.mp_decider_sid + "|" + global.mp_decider_name);
++            }
++            snd_play(snd_select);
++        }
++        else if (_ok && mp_hp_sel == 3)
 +        {
 +            if (global.mp_steam_ok == 1 && variable_global_exists("mp_fn_open_invite") && global.mp_fn_open_invite >= 0)
 +            {
@@ -5490,7 +5763,7 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
 +            }
 +            snd_play(snd_select);
 +        }
-+        else if (_ok && mp_hp_sel == 3)
++        else if (_ok && mp_hp_sel == 4)
 +        {
 +            mp_sub = 1;
 +            mp_fr_need = 1;
@@ -5498,9 +5771,9 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
 +            dr_buf = 6;
 +            exit;
 +        }
-+        else if (_ok && mp_hp_sel >= 4)
++        else if (_ok && mp_hp_sel >= 5)
 +        {
-+            var _kpi5 = mp_hp_sel - 4;
++            var _kpi5 = mp_hp_sel - 5;
 +            if (_kpi5 >= 0 && _kpi5 < global.mp_peer_cnt)
 +            {
 +                var _knm5 = global.mp_p_name[_kpi5];
@@ -5535,25 +5808,35 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
 +    scr_drawtext_centered(160, 30, "HOST YÖNETİMİ");
 +    var _hp_lck = (variable_global_exists("mp_lobby_locked") && global.mp_lobby_locked == 1) ? "< KİLİTLİ >" : "< AÇIK >";
 +    var _hp_vis = (global.mp_lobby_type == 2) ? "< HERKESE AÇIK >" : ((global.mp_lobby_type == 1) ? "< ARKADAŞLAR >" : "< ÖZEL >");
++    var _hp_dec = "< RASTGELE >";
++    if (variable_global_exists("mp_decider_mode") && global.mp_decider_mode == 1)
++    {
++        _hp_dec = "< SADECE HOST >";
++    }
++    else if (variable_global_exists("mp_decider_mode") && global.mp_decider_mode == 2 && variable_global_exists("mp_decider_name") && global.mp_decider_name != "")
++    {
++        _hp_dec = "< " + global.mp_decider_name + " >";
++    }
 +    var _hpl;
 +    _hpl[0] = "Lobi Kilidi: " + _hp_lck;
 +    _hpl[1] = "Lobi Türü: " + _hp_vis;
-+    _hpl[2] = "Steam Davet Penceresini Aç";
-+    _hpl[3] = "Steam Arkadaş Listesi";
++    _hpl[2] = "Karar Yetkisi: " + _hp_dec;
++    _hpl[3] = "Steam Davet Penceresini Aç";
++    _hpl[4] = "Steam Arkadaş Listesi";
 +    for (var _hpi5 = 0; _hpi5 < global.mp_peer_cnt; _hpi5 += 1)
 +    {
-+        _hpl[4 + _hpi5] = "OYUNCUYU AT: " + global.mp_p_name[_hpi5];
++        _hpl[5 + _hpi5] = "OYUNCUYU AT: " + global.mp_p_name[_hpi5];
 +    }
-+    var _hps = (_hp_tot <= 7) ? 20 : 16;
++    var _hps = (_hp_tot <= 7) ? 20 : 15;
 +    for (var _hi5 = 0; _hi5 < _hp_tot; _hi5 += 1)
 +    {
-+        var _hy5 = 56 + (_hi5 * _hps);
++        var _hy5 = 54 + (_hi5 * _hps);
 +        var _hs5 = mp_hp_sel == _hi5;
 +        if (_hs5)
 +        {
 +            draw_sprite(spr_heartsmall, 0, 28, _hy5 + 3);
 +        }
-+        draw_set_color(_hs5 ? c_yellow : ((_hi5 >= 4) ? make_color_rgb(255, 130, 110) : c_white));
++        draw_set_color(_hs5 ? c_yellow : ((_hi5 >= 5) ? make_color_rgb(255, 130, 110) : ((_hi5 == 2) ? c_aqua : c_white)));
 +        var _hsc5 = min((_hp_tot <= 7) ? 0.78 : 0.66, 250 / max(1, string_width(_hpl[_hi5])));
 +        draw_text_transformed(40, _hy5, _hpl[_hi5], _hsc5, _hsc5, 0);
 +    }
@@ -5571,7 +5854,7 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
  if (dr_mode >= 10)
  {
      if (_lt || _rt)
-@@ -207,6 +1197,16 @@
+@@ -207,6 +1241,16 @@
          }
          else if (dr_mode == 10)
          {
@@ -5588,7 +5871,7 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
              var _tname = dr_slots[dr_target];
              var _thas = dr_has[dr_target];
              var _tuns = dr_unsaved[dr_target];
-@@ -341,6 +1341,14 @@
+@@ -341,6 +1385,14 @@
                  }
                  global.savename = _tname;
                  ossafe_ini_open("config.ini");
@@ -5603,7 +5886,7 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
                  ini_write_string("MultiSave", "ActiveSlot", _tname);
                  ossafe_ini_close();
              }
-@@ -390,6 +1398,14 @@
+@@ -390,6 +1442,14 @@
                  }
                  global.savename = _tname;
                  ossafe_ini_open("config.ini");
@@ -5618,7 +5901,7 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
                  ini_write_string("MultiSave", "ActiveSlot", _tname);
                  ossafe_ini_close();
                  global.dr_target_slot = _tname;
-@@ -531,6 +1547,30 @@
+@@ -531,6 +1591,30 @@
      }
      else
      {
@@ -5649,7 +5932,7 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
          room_goto(room_intromenu);
          exit;
      }
-@@ -614,14 +1654,46 @@
+@@ -614,14 +1698,46 @@
  }
  else
  {
@@ -5697,7 +5980,7 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
              else
              {
                  dr_area = 2;
-@@ -643,8 +1715,13 @@
+@@ -643,8 +1759,13 @@
      }
      if (_dn)
      {
@@ -5712,7 +5995,7 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
              if (dr_sel < (dr_count - 1))
              {
                  dr_sel += 1;
-@@ -658,42 +1735,63 @@
+@@ -658,42 +1779,63 @@
          else if (dr_area == 1)
          {
              dr_area = 2;
@@ -5783,7 +6066,7 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
              snd_play(snd_squeak);
              dr_buf = 4;
          }
-@@ -706,17 +1804,277 @@
+@@ -706,17 +1848,277 @@
      {
          dr_scroll = dr_sel - 2;
      }
@@ -6067,7 +6350,7 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
          else if (dr_area == 1)
          {
              if (dr_btn == 0)
-@@ -735,12 +2093,13 @@
+@@ -735,12 +2137,13 @@
              }
              else if (dr_btn == 2)
              {
@@ -6083,7 +6366,7 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
                  }
                  directory_create(_cand);
                  dr_sel = dr_count;
-@@ -761,8 +2120,39 @@
+@@ -761,8 +2164,39 @@
                  room_goto(room_settings);
                  exit;
              }
@@ -6123,7 +6406,7 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
                  snd_play(snd_squeak);
                  room_goto(room_intromenu);
                  exit;
-@@ -773,9 +2163,9 @@
+@@ -773,9 +2207,9 @@
  draw_set_alpha(1);
  draw_set_halign(fa_left);
  draw_set_valign(fa_top);
@@ -6135,7 +6418,7 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
  for (var _st = 0; _st < 10; _st++)
  {
      var _sx = ((_st * 37) + 19) % 312;
-@@ -783,8 +2173,8 @@
+@@ -783,8 +2217,8 @@
      draw_rectangle(_sx, _sy, _sx + 1, _sy + 1, false);
  }
  scr_setfont(fnt_maintext);
@@ -6146,7 +6429,7 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
  if (dr_mode == 1)
  {
      _hdr = "KOPYALANACAK KAYDI SEÇ";
-@@ -801,12 +2191,142 @@
+@@ -801,12 +2235,142 @@
      _hcol = 255;
  }
  draw_set_color(_hcol);
@@ -6293,7 +6576,7 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
  for (var _vi = 0; _vi < 3; _vi++)
  {
      var _idx = dr_scroll + _vi;
-@@ -814,19 +2334,19 @@
+@@ -814,19 +2378,19 @@
      {
          break;
      }
@@ -6318,7 +6601,7 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
      }
      if (_is_src)
      {
-@@ -841,7 +2361,7 @@
+@@ -841,7 +2405,7 @@
      draw_rectangle(_cx1 + 1, _cy + 1, _cx2 - 1, _cy2 - 1, true);
      if (_is_sel)
      {
@@ -6327,7 +6610,7 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
      }
      scr_setfont(fnt_maintext);
      var _num = "[" + string(_idx + 1) + "] ";
-@@ -854,8 +2374,8 @@
+@@ -854,8 +2418,8 @@
          {
              _nm = string_copy(_nm, 1, 9);
          }
@@ -6338,7 +6621,7 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
          var _tm = dr_time[_idx];
          var _mn = floor(_tm / 1800);
          var _sc = floor(((_tm / 1800) - _mn) * 60);
-@@ -865,28 +2385,28 @@
+@@ -865,28 +2429,28 @@
          }
          var _scs = (_sc < 10) ? ("0" + string(_sc)) : string(_sc);
          var _ts = string(_mn) + ":" + _scs;
@@ -6374,7 +6657,7 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
      }
  }
  scr_setfont(fnt_small);
-@@ -918,21 +2438,39 @@
+@@ -918,21 +2482,39 @@
      }
      draw_text(_r1x[_b1], 175, _r1lbl[_b1]);
  }
@@ -6424,7 +6707,7 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
  }
  scr_setfont(fnt_small);
  if (dr_msg_t > 0)
-@@ -945,12 +2483,22 @@
+@@ -945,12 +2527,22 @@
      draw_set_color(c_gray);
      var _dkc = "Z";
      var _dkx = "X";
@@ -6528,15 +6811,16 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
  finish = 0;
  cr_scroll = 0;
  cr_auto = 1;
-@@ -366,6 +396,7 @@
+@@ -366,6 +396,8 @@
  ach_rst_mode = 0;
  ach_rst_sel = 0;
  se_return_main = 0;
 +se_return_coop = 0;
++se_return_game = 0;
  if (variable_global_exists("open_achievements") && global.open_achievements == 1)
  {
      global.open_achievements = 0;
-@@ -373,6 +404,75 @@
+@@ -373,6 +405,79 @@
      custom_menu = 21;
      ach_sel = 0;
      ach_scroll = 0;
@@ -6549,7 +6833,11 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
 +{
 +    var _oss = global.open_skin_studio;
 +    global.open_skin_studio = 0;
-+    if (_oss == 2)
++    if (_oss == 3)
++    {
++        se_return_game = 1;
++    }
++    else if (_oss == 2)
 +    {
 +        se_return_coop = 1;
 +    }
@@ -6813,7 +7101,26 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
                  }
              }
              else
-@@ -2045,7 +2085,7 @@
+@@ -1431,14 +1471,16 @@
+                                 if (_pid == 0)
+                                 {
+                                     global.gold = 100;
+-                                    global.plot = 22;
++                                    global.plot = 24;
++                                    global.flag[45] = 0;
+                                 }
+                                 else if (_pid == 1)
+                                 {
+                                     global.lv = 7;
+                                     global.kills = 20;
+                                     global.gold = 350;
+-                                    global.plot = 22;
++                                    global.plot = 24;
++                                    global.flag[45] = 0;
+                                     global.flag[202] = 20;
+                                     global.item[0] = 11;
+                                     global.item[1] = 7;
+@@ -2045,7 +2087,7 @@
          }
          scr_setfont(fnt_small);
          draw_set_color(c_gray);
@@ -6822,7 +7129,7 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
      }
      else if (custom_menu == 16)
      {
-@@ -2112,9 +2152,10 @@
+@@ -2112,9 +2154,10 @@
          scr_setfont(fnt_small);
          draw_set_color(c_gray);
          draw_set_color(c_aqua);
@@ -6835,7 +7142,7 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
          draw_text(16, 224, _hkc + ": SEC   " + _hkx + ": GERI");
      }
      else if (custom_menu == 17)
-@@ -2239,7 +2280,9 @@
+@@ -2239,7 +2282,9 @@
                          ossafe_ini_close();
                          ossafe_savedata_save();
                          keyboard_clear(_picked);
@@ -6846,7 +7153,7 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
                          se_wait_key = -1;
                          global.ut_rebinding = 0;
                          se_buf = 8;
-@@ -2359,52 +2402,71 @@
+@@ -2359,52 +2404,71 @@
      }
      else if (custom_menu == 18)
      {
@@ -6942,7 +7249,7 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
                              se_msg = "Kontrolcü tuşu atandı: " + scr_gpname(_btn_c);
                              se_msg_t = 120;
                              break;
-@@ -2417,25 +2479,33 @@
+@@ -2417,25 +2481,33 @@
                      {
                          if (joystick_check_button(obj_time.j_ch, _jb))
                          {
@@ -6986,7 +7293,7 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
                              se_buf = 12;
                              se_msg = "Joystick tuşu atandı: " + string(_jb);
                              se_msg_t = 120;
-@@ -2447,6 +2517,7 @@
+@@ -2447,6 +2519,7 @@
          }
          else
          {
@@ -6994,7 +7301,7 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
              if (_up)
              {
                  se_sel = (se_sel + 5) % 6;
-@@ -2457,6 +2528,7 @@
+@@ -2457,6 +2530,7 @@
              }
              if (_bk || (se_sel == 0 && _ok))
              {
@@ -7002,7 +7309,7 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
                  custom_menu = 16;
                  se_sel = 2;
                  se_buf = 5;
-@@ -2467,6 +2539,8 @@
+@@ -2467,6 +2541,8 @@
                  if (_has_pad)
                  {
                      se_wait_gp = se_sel - 1;
@@ -7011,7 +7318,7 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
                      se_buf = 10;
                  }
                  else
-@@ -2477,14 +2551,27 @@
+@@ -2477,14 +2553,27 @@
              }
              else if (se_sel == 4)
              {
@@ -7039,7 +7346,7 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
              }
              else if (se_sel == 5 && _ok)
              {
-@@ -2571,7 +2658,8 @@
+@@ -2571,7 +2660,8 @@
          if (se_wait_gp >= 0)
          {
              draw_set_color(c_lime);
@@ -7049,7 +7356,7 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
          }
          else if (se_msg_t > 0)
          {
-@@ -2579,18 +2667,18 @@
+@@ -2579,18 +2669,18 @@
              draw_text(16, 206, se_msg);
          }
          draw_set_color(c_gray);
@@ -7071,7 +7378,7 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
              snd_play(snd_squeak);
          }
          if (_bk || (se_sel == 0 && _ok))
-@@ -2621,29 +2709,37 @@
+@@ -2621,29 +2711,37 @@
          }
          if (se_sel == 3 && _ok)
          {
@@ -7122,7 +7429,7 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
          draw_set_color(c_yellow);
          draw_rectangle(24, _sy1 + 5, 36, _sy1 + 7, false);
          draw_rectangle(29, _sy1, 31, _sy1 + 12, false);
-@@ -2653,7 +2749,7 @@
+@@ -2653,7 +2751,7 @@
              draw_sprite(spr_heartsmall, 0, 10, _sy1 + 3);
          }
          draw_text(48, _sy1, "EMEĞİ GEÇENLER (CREDITS)");
@@ -7131,7 +7438,7 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
          var _lx = 22;
          var _ly = _sy2 + 1;
          if (se_sel == 2)
-@@ -2672,9 +2768,9 @@
+@@ -2672,9 +2770,9 @@
          draw_text(50, _sy2 - 1, "YouTube: @HatredTr");
          scr_setfont(fnt_small);
          draw_set_color(c_ltgray);
@@ -7143,7 +7450,7 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
          var _mx = 22;
          var _my = _sy3 + 2;
          if (se_sel == 3)
-@@ -2686,10 +2782,27 @@
+@@ -2686,10 +2784,27 @@
          draw_line(_mx, _my, _mx + 10, _my + 7);
          draw_line(_mx + 21, _my, _mx + 11, _my + 7);
          draw_set_color((se_sel == 3) ? c_yellow : c_white);
@@ -7173,7 +7480,7 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
          if (se_msg_t > 0)
          {
              draw_set_color(c_lime);
-@@ -2701,12 +2814,14 @@
+@@ -2701,12 +2816,14 @@
      else if (custom_menu == 20)
      {
          var _sp_f = 1 / global.fps_scale;
@@ -7190,7 +7497,7 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
          {
              cr_scroll -= (2.5 * _sp_f);
              cr_auto = 0;
-@@ -2736,7 +2851,7 @@
+@@ -2736,7 +2853,7 @@
          var _cc;
          _cc[_cn] = 65535;
          _cn++;
@@ -7199,7 +7506,7 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
          _cc[_cn] = 16776960;
          _cn++;
          _cl[_cn] = "";
-@@ -2757,6 +2872,33 @@
+@@ -2757,6 +2874,33 @@
          _cl[_cn] = "";
          _cc[_cn] = 16777215;
          _cn++;
@@ -7233,7 +7540,7 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
          _cl[_cn] = "- 60 FPS MODU -";
          _cc[_cn] = 65535;
          _cn++;
-@@ -2862,6 +3004,17 @@
+@@ -2862,6 +3006,17 @@
          {
              trophy_init();
          }
@@ -7251,7 +7558,7 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
          if (ach_rst_mode == 1)
          {
              if (_lt || _rt)
-@@ -2885,13 +3038,14 @@
+@@ -2885,13 +3040,14 @@
                  }
                  ossafe_ini_close();
                  global.ach_unlocked_cnt = 0;
@@ -7267,7 +7574,7 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
                  se_msg_t = 120;
              }
          }
-@@ -2914,13 +3068,23 @@
+@@ -2914,13 +3070,23 @@
                  se_buf = 5;
                  exit;
              }
@@ -7292,7 +7599,7 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
              if (_up)
              {
                  if (ach_sel > 0)
-@@ -2929,13 +3093,13 @@
+@@ -2929,13 +3095,13 @@
                  }
                  else
                  {
@@ -7308,7 +7615,7 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
                  {
                      ach_sel += 1;
                  }
-@@ -2945,46 +3109,37 @@
+@@ -2945,46 +3111,37 @@
                  }
                  snd_play(snd_squeak);
              }
@@ -7364,7 +7671,7 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
                      se_msg_t = 90;
                  }
              }
-@@ -2997,9 +3152,6 @@
+@@ -2997,9 +3154,6 @@
          {
              ach_scroll = ach_sel - 3;
          }
@@ -7374,7 +7681,7 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
          var _ucnt = 0;
          for (var _ui = 0; _ui < global.ach_normal_count; _ui += 1)
          {
-@@ -3009,22 +3161,38 @@
+@@ -3009,22 +3163,38 @@
              }
          }
          global.ach_unlocked_cnt = _ucnt;
@@ -7423,7 +7730,7 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
              ossafe_fill_rectangle(14, 24, 14 + _pw, 29);
          }
          draw_set_color(c_white);
-@@ -3032,19 +3200,21 @@
+@@ -3032,19 +3202,21 @@
          var _flk = 0.5 + (0.5 * sin(current_time / 70));
          for (var _vi = 0; _vi < 4; _vi += 1)
          {
@@ -7448,7 +7755,7 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
              var _rcol = make_color_rgb(205, 127, 50);
              var _rtxt = "BRONZ";
              if (_rk == 1)
-@@ -3059,15 +3229,15 @@
+@@ -3059,15 +3231,15 @@
              }
              else if (_rk == 3)
              {
@@ -7467,7 +7774,7 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
              ossafe_fill_rectangle(_cx1, _cy, _cx2, _cy2);
              if (_is_fire && _got)
              {
-@@ -3079,7 +3249,7 @@
+@@ -3079,7 +3251,7 @@
                      ossafe_fill_rectangle(_fx, _cy - _fh, _fx + 2, _cy);
                  }
              }
@@ -7476,7 +7783,7 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
              draw_set_color(_brd);
              draw_rectangle(_cx1, _cy, _cx2, _cy2, true);
              if (_sel || (_is_fire && _got))
-@@ -3123,7 +3293,7 @@
+@@ -3123,7 +3295,7 @@
              var _nm = (_is_fire && !_got) ? "??? (GİZLİ BAŞARIM)" : global.ach_name[_idx];
              var _ncol = _sel ? (_is_fire ? make_color_rgb(255, 210, 70) : 65535) : (_got ? (_is_fire ? make_color_rgb(255, 120, 60) : 16777215) : 8421504);
              draw_set_color(_ncol);
@@ -7485,7 +7792,7 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
              draw_text_transformed(_tx0, _cy + 4, _nm, _nsc, _nsc, 0);
              if (_is_fire && _got)
              {
-@@ -3145,7 +3315,7 @@
+@@ -3145,7 +3317,7 @@
              draw_set_halign(fa_right);
              draw_set_color(_got ? _rcol : c_gray);
              _rt = _got ? _rtxt : "KİLİTLİ";
@@ -7494,7 +7801,7 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
              draw_set_halign(fa_left);
          }
          scr_setfont(fnt_small);
-@@ -3154,7 +3324,7 @@
+@@ -3154,7 +3326,7 @@
          {
              draw_text(306, 36, "^");
          }
@@ -7503,7 +7810,7 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
          {
              draw_text(306, 198, "v");
          }
-@@ -3166,7 +3336,7 @@
+@@ -3166,7 +3338,7 @@
          else
          {
              draw_set_color(c_gray);
@@ -7512,7 +7819,7 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
              var _ahw = string_width(_ah);
              var _ahsc = (_ahw > 304) ? (304 / _ahw) : 1;
              draw_set_halign(fa_center);
-@@ -3200,6 +3370,2298 @@
+@@ -3200,6 +3372,2312 @@
              draw_text(188, 134, "Sıfırla");
          }
      }
@@ -8021,6 +8328,13 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
 +            sk_prev_idx = -1;
 +            sk_xd_err = "";
 +            snd_play(snd_squeak);
++            if (se_return_game == 1 && variable_global_exists("skin_return_room") && global.skin_return_room > 0)
++            {
++                se_return_game = 0;
++                room_goto(global.skin_return_room);
++                draw_set_color(c_white);
++                exit;
++            }
 +            if (se_return_coop == 1)
 +            {
 +                se_return_coop = 0;
@@ -8703,6 +9017,13 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
 +            sl_prev_owned = 0;
 +            sl_prev_idx = -1;
 +            snd_play(snd_squeak);
++            if (se_return_game == 1 && variable_global_exists("skin_return_room") && global.skin_return_room > 0)
++            {
++                se_return_game = 0;
++                room_goto(global.skin_return_room);
++                draw_set_color(c_white);
++                exit;
++            }
 +            if (se_return_coop == 1)
 +            {
 +                se_return_coop = 0;
@@ -9811,7 +10132,7 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
      draw_set_color(c_white);
      exit;
  }
-@@ -3281,44 +5743,48 @@
+@@ -3281,44 +5759,48 @@
      var menu_drw = 6;
      if (global.osflavor <= 2)
      {
@@ -9872,7 +10193,7 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
              if (!(global.osflavor >= 4 && menu >= 2 && menu <= menu_drw))
              {
                  menu_engage = 1;
-@@ -3326,40 +5792,6 @@
+@@ -3326,40 +5808,6 @@
                  buffer = 4;
              }
          }
@@ -9913,7 +10234,7 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
          if (menu == menu_drw)
          {
              if ((global.osflavor <= 2 && menu_engage == 1) || keyboard_check_pressed(vk_right))
-@@ -3428,22 +5860,34 @@
+@@ -3428,22 +5876,34 @@
                  menu_engage = 0;
              }
          }
@@ -9953,7 +10274,7 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
          }
          if (global.osflavor <= 2 && menu == _ach_idx)
          {
-@@ -3514,11 +5958,11 @@
+@@ -3514,11 +5974,11 @@
      draw_set_color(c_white);
      scr_setfont(fnt_maintext);
      scr_drawtext_centered_scaled(160, 10, scr_gettext("settings_title"), 2, 2);
@@ -9967,7 +10288,7 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
      draw_set_halign(fa_left);
      scr_setfont(fnt_maintext);
      draw_set_color(c_white);
-@@ -3530,17 +5974,7 @@
+@@ -3530,17 +5990,7 @@
      {
          draw_set_color(c_yellow);
      }
@@ -9986,7 +10307,7 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
      if (global.osflavor >= 4)
      {
          draw_set_color(c_white);
-@@ -3714,6 +6148,8 @@
+@@ -3714,6 +6164,8 @@
      }
      else
      {
@@ -9995,7 +10316,7 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
          if (menu != menu_drw)
          {
              draw_set_color(c_white);
-@@ -3722,7 +6158,7 @@
+@@ -3722,7 +6174,7 @@
          {
              draw_set_color(c_yellow);
          }
@@ -10004,7 +10325,7 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
          if (menu != (menu_drw + 1))
          {
              draw_set_color(c_white);
-@@ -3731,18 +6167,17 @@
+@@ -3731,18 +6183,17 @@
          {
              draw_set_color(c_yellow);
          }
@@ -10030,7 +10351,7 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
          {
              draw_set_color(c_yellow);
          }
-@@ -3750,8 +6185,8 @@
+@@ -3750,8 +6201,8 @@
          {
              draw_set_color(c_white);
          }
@@ -10041,7 +10362,7 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
          {
              draw_set_color(c_yellow);
          }
-@@ -3759,10 +6194,10 @@
+@@ -3759,10 +6210,10 @@
          {
              draw_set_color(c_white);
          }
@@ -10054,7 +10375,7 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
              {
                  draw_set_color(c_yellow);
              }
-@@ -3770,14 +6205,14 @@
+@@ -3770,14 +6221,14 @@
              {
                  draw_set_color(c_white);
              }
@@ -10072,7 +10393,7 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
          if (menu == _ach_d_idx)
          {
              draw_set_color(c_yellow);
-@@ -3786,9 +6221,10 @@
+@@ -3786,9 +6237,10 @@
          {
              draw_set_color(c_white);
          }
@@ -10086,7 +10407,7 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
          if (menu == _ab_idx)
          {
              draw_set_color(c_yellow);
-@@ -3797,19 +6233,25 @@
+@@ -3797,19 +6249,25 @@
          {
              draw_set_color(c_white);
          }
@@ -10123,7 +10444,7 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
      }
      if (intro == 1)
      {
-@@ -3829,21 +6271,6 @@
+@@ -3829,21 +6287,6 @@
              buffer = 5;
              intro = -1;
          }
@@ -10867,7 +11188,7 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
      var _hsc = min(0.46, _maxw / max(1, string_width(_hdr))) * _asc;
      draw_text_transformed(_tx0, _cy + (3 * _asc), _hdr, _hsc, _hsc, 0);
      draw_set_color(_is_fire ? make_color_rgb(255, 225, 160) : c_white);
-@@ -358,3 +443,578 @@
+@@ -358,3 +443,661 @@
      draw_set_halign(fa_left);
      draw_set_valign(fa_top);
  }
@@ -10958,11 +11279,34 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
 +        var _start_x = 320 - (_tot_w * 0.5);
 +        var _cy1 = 6;
 +        var _cy2 = 32;
++        var _top_bub = 0;
++        if (room == room_battle && !_dock_box)
++        {
++            if (instance_exists(OBJ_WRITER))
++            {
++                with (OBJ_WRITER)
++                {
++                    if (y < 96)
++                    {
++                        _top_bub = 1;
++                    }
++                }
++            }
++            if (!_top_bub && (instance_exists(OBJ_BLCON) || instance_exists(obj_blconsm) || instance_exists(obj_blconwdflowey) || instance_exists(obj_blconwideslave)))
++            {
++                _top_bub = 1;
++            }
++        }
 +        if (_dock_box)
 +        {
 +            _start_x = ((obj_lborder.x + obj_rborder.x) * 0.5) - (_tot_w * 0.5);
 +            _cy2 = obj_uborder.y;
 +            _cy1 = _cy2 - _card_h;
++        }
++        else if (_top_bub == 1)
++        {
++            _cy1 = 354;
++            _cy2 = 380;
 +        }
 +        var _act_turn_ci = -1;
 +        if (room == room_battle && !_bc_won2 && variable_global_exists("mnfight") && global.mnfight == 0)
@@ -11245,8 +11589,54 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
 +            }
 +        }
 +        draw_set_color(c_ltgray);
-+        var _hud_hnt = (global.mp_is_host == 1) ? "[T]SOH [F7]ISN [F10]HST" : "[T]SOH  [F7]ISIN";
-+        draw_text_transformed(_hx1 + (3 * _mp_usc), _hy2 - (5.5 * _mp_usc), _hud_hnt, _mp_usc * ((global.mp_is_host == 1) ? 0.38 : 0.44), _mp_usc * 0.44, 0);
++        draw_text_transformed(_hx1 + (3 * _mp_usc), _hy2 - (5.5 * _mp_usc), "[T]SOH [F7]ISN [F5]SKN", _mp_usc * 0.38, _mp_usc * 0.44, 0);
++        if (global.mp_is_host == 1)
++        {
++            var _hbx1 = _hx1;
++            var _hbx2 = _hx2;
++            var _hby1 = _hy2 + (2 * _mp_usc);
++            var _hby2 = _hy2 + (12 * _mp_usc);
++            draw_set_alpha(0.88);
++            draw_set_color(make_color_rgb(44, 20, 4));
++            ossafe_fill_rectangle(_hbx1, _hby1, _hbx2, _hby2);
++            draw_set_alpha(1);
++            draw_set_color(make_color_rgb(255, 175, 55));
++            draw_rectangle(_hbx1, _hby1, _hbx2, _hby2, true);
++            draw_set_halign(fa_center);
++            draw_set_color(c_yellow);
++            draw_text_transformed((_hbx1 + _hbx2) * 0.5, _hby1 + (2.2 * _mp_usc), "[F10] HOST PANEL", _mp_usc * 0.48, _mp_usc * 0.5, 0);
++            draw_set_halign(fa_left);
++            if (mouse_check_button_pressed(mb_left) && global.gamein == 1 && global.interact == 0 && global.mp_chat_open == 0 && global.mp_btl_sync_state == 0 && (!variable_global_exists("mp_host_menu") || global.mp_host_menu == 0))
++            {
++                var _hm_mx = window_mouse_get_x();
++                var _hm_my = window_mouse_get_y();
++                if (_hm_mx >= _hbx1 && _hm_mx <= _hbx2 && _hm_my >= _hby1 && _hm_my <= _hby2)
++                {
++                    global.mp_host_menu = 1;
++                    global.mp_host_sel = 0;
++                    global.interact = 1;
++                    snd_play(snd_select);
++                }
++            }
++        }
++        if (variable_global_exists("mp_boss_wait_t") && global.mp_boss_wait_t > 0 && variable_global_exists("mp_boss_wait_room") && global.mp_boss_wait_room > 0 && room != global.mp_boss_wait_room)
++        {
++            var _bwx1 = xx + (18 * _mp_usc);
++            var _bwx2 = xx + (246 * _mp_usc);
++            var _bwy1 = yy + (4 * _mp_usc);
++            var _bwy2 = yy + (20 * _mp_usc);
++            draw_set_alpha(0.92);
++            draw_set_color(make_color_rgb(55, 16, 4));
++            ossafe_fill_rectangle(_bwx1, _bwy1, _bwx2, _bwy2);
++            draw_set_alpha(1);
++            draw_set_color(make_color_rgb(255, 190, 60));
++            draw_rectangle(_bwx1, _bwy1, _bwx2, _bwy2, true);
++            scr_setfont(fnt_maintext);
++            draw_set_halign(fa_center);
++            draw_set_color(c_yellow);
++            draw_text_transformed((_bwx1 + _bwx2) * 0.5, _bwy1 + (3 * _mp_usc), "BÜYÜK BOSS! HERKES GEREKLİ - [F7]: BOSS ODASINA GİT", _mp_usc * 0.44, _mp_usc * 0.48, 0);
++            draw_set_halign(fa_left);
++        }
 +        draw_set_alpha(1);
 +    }
 +    if (variable_global_exists("mp_host_menu") && global.mp_host_menu == 1)
@@ -11270,26 +11660,36 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
 +        draw_set_halign(fa_left);
 +        var _hvis = (variable_global_exists("mp_lobby_type") && global.mp_lobby_type == 2) ? "HERKESE AÇIK" : ((variable_global_exists("mp_lobby_type") && global.mp_lobby_type == 1) ? "ARKADAŞLAR" : "ÖZEL");
 +        var _hlck = (variable_global_exists("mp_lobby_locked") && global.mp_lobby_locked == 1) ? "KİLİTLİ" : "AÇIK";
++        var _hdec = "RASTGELE";
++        if (variable_global_exists("mp_decider_mode") && global.mp_decider_mode == 1)
++        {
++            _hdec = "SADECE HOST";
++        }
++        else if (variable_global_exists("mp_decider_mode") && global.mp_decider_mode == 2 && variable_global_exists("mp_decider_name") && global.mp_decider_name != "")
++        {
++            _hdec = global.mp_decider_name;
++        }
 +        var _hopts;
 +        _hopts[0] = "Herkesi Yanıma Çek (Işınla)";
 +        _hopts[1] = "Tüm Takımı İyileştir (Tam Can)";
 +        _hopts[2] = "Lobi Kilidi: " + _hlck;
 +        _hopts[3] = "Lobi Türü: " + _hvis;
-+        var _htot_r = 4 + global.mp_peer_cnt;
++        _hopts[4] = "Karar Yetkisi: " + _hdec;
++        var _htot_r = 5 + global.mp_peer_cnt;
 +        for (var _hpj = 0; _hpj < global.mp_peer_cnt; _hpj += 1)
 +        {
-+            _hopts[4 + _hpj] = "AT (KICK): " + global.mp_p_name[_hpj] + " (" + string(floor(global.mp_p_hp[_hpj])) + "/" + string(floor(global.mp_p_mhp[_hpj])) + ")";
++            _hopts[5 + _hpj] = "AT (KICK): " + global.mp_p_name[_hpj] + " (" + string(floor(global.mp_p_hp[_hpj])) + "/" + string(floor(global.mp_p_mhp[_hpj])) + ")";
 +        }
-+        var _hrstep = (_htot_r <= 7) ? 18 : 15;
++        var _hrstep = (_htot_r <= 7) ? 18 : 14;
 +        for (var _hri2 = 0; _hri2 < _htot_r; _hri2 += 1)
 +        {
-+            var _hry = _hpy1 + ((28 + (_hri2 * _hrstep)) * _mp_usc);
++            var _hry = _hpy1 + ((26 + (_hri2 * _hrstep)) * _mp_usc);
 +            var _hsel2 = global.mp_host_sel == _hri2;
 +            if (_hsel2)
 +            {
 +                draw_sprite_ext(spr_heartsmall, 0, _hpx1 + (8 * _mp_usc), _hry + (3 * _mp_usc), _mp_usc, _mp_usc, 0, c_white, 1);
 +            }
-+            var _hrc = _hsel2 ? 65535 : ((_hri2 >= 4) ? make_color_rgb(255, 130, 110) : 16777215);
++            var _hrc = _hsel2 ? 65535 : ((_hri2 >= 5) ? make_color_rgb(255, 130, 110) : ((_hri2 == 4) ? 16776960 : 16777215));
 +            draw_set_color(_hrc);
 +            var _hrsc = min((_htot_r <= 7) ? 0.65 : 0.56, 224 / max(1, string_width(_hopts[_hri2]))) * _mp_usc;
 +            draw_text_transformed(_hpx1 + (20 * _mp_usc), _hry, _hopts[_hri2], _hrsc, _hrsc, 0);
@@ -11319,13 +11719,17 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
 +        scr_setfont(fnt_maintext);
 +        if (global.mp_btl_sync_state == 1)
 +        {
-+            draw_set_color(c_yellow);
-+            draw_text_transformed(xx + (160 * _mp_usc), _wy1 + (8 * _mp_usc), "SAVAŞ BAŞLIYOR!", _mp_usc * 0.85, _mp_usc * 0.85, 0);
++            var _wb_boss = variable_global_exists("mp_btl_is_boss") && global.mp_btl_is_boss == 1;
++            var _wb_rdy = 1 + (variable_global_exists("mp_btl_ready_cnt") ? global.mp_btl_ready_cnt : 0);
++            var _wb_ned = 1 + (variable_global_exists("mp_btl_need_cnt") ? max(1, global.mp_btl_need_cnt) : 1);
++            draw_set_color(_wb_boss ? make_color_rgb(255, 165, 55) : c_yellow);
++            draw_text_transformed(xx + (160 * _mp_usc), _wy1 + (8 * _mp_usc), _wb_boss ? "BÜYÜK BOSS SAVAŞI!" : "SAVAŞ BAŞLIYOR!", _mp_usc * 0.82, _mp_usc * 0.82, 0);
 +            draw_set_color(c_white);
-+            draw_text_transformed(xx + (160 * _mp_usc), _wy1 + (28 * _mp_usc), "DİĞER OYUNCU BEKLENİYOR" + _dots, _mp_usc * 0.56, _mp_usc * 0.56, 0);
++            var _wb_sub = _wb_boss ? ("TÜM OYUNCULAR GEREKLİ (" + string(_wb_rdy) + "/" + string(_wb_ned) + ")" + _dots) : ("DİĞER OYUNCU BEKLENİYOR (" + string(_wb_rdy) + "/" + string(_wb_ned) + ")" + _dots);
++            draw_text_transformed(xx + (160 * _mp_usc), _wy1 + (28 * _mp_usc), _wb_sub, _mp_usc * 0.52, _mp_usc * 0.52, 0);
 +            draw_set_color(c_gray);
-+            var _skp = (variable_global_exists("using_gamepad") && global.using_gamepad == 1) ? "[B/DAİRE]: Tek başla" : "[ESC/İPTAL]: Tek başla";
-+            draw_text_transformed(xx + (160 * _mp_usc), _wy1 + (45 * _mp_usc), _skp, _mp_usc * 0.5, _mp_usc * 0.5, 0);
++            var _skp = _wb_boss ? ((global.mp_is_host == 1) ? "[Z]: Herkesi Çağır   [ESC]: Zorla" : "Herkesin odaya gelmesi bekleniyor...") : ((variable_global_exists("using_gamepad") && global.using_gamepad == 1) ? "[B/DAİRE]: Tek başla" : "[ESC/İPTAL]: Tek başla");
++            draw_text_transformed(xx + (160 * _mp_usc), _wy1 + (45 * _mp_usc), _skp, _mp_usc * 0.46, _mp_usc * 0.48, 0);
 +        }
 +        else
 +        {
@@ -11532,7 +11936,7 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
  if (!variable_global_exists("fasttext"))
  {
      global.fasttext = 0;
-@@ -462,39 +467,151 @@
+@@ -462,39 +467,167 @@
      global.rm_l = 0;
      global.rm_r = 0;
  }
@@ -11685,6 +12089,22 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
 +    room_persistent = true;
 +    room_goto(room_settings);
 +}
++if (variable_global_exists("skin_return_room") && global.skin_return_room > 0 && room == global.skin_return_room)
++{
++    room_persistent = false;
++    room_set_persistent(room, 0);
++    global.skin_return_room = 0;
++}
++else if (global.gamein == 1 && global.interact == 0 && instance_exists(obj_mainchara) && room != room_battle && room != room_floweybattle && room != room_floweyx && room != room_intromenu && room != room_settings && room != room_savesettings && global.ut_typing == 0 && global.ut_rebinding == 0 && (!variable_global_exists("mp_chat_open") || global.mp_chat_open == 0) && (!variable_global_exists("mp_host_menu") || global.mp_host_menu == 0) && (!variable_global_exists("mp_btl_sync_state") || global.mp_btl_sync_state == 0) && keyboard_check_pressed(vk_f5))
++{
++    global.skin_return_room = room;
++    global.menu_room_id = room;
++    room_persistent = true;
++    global.need0[room] = 1;
++    global.open_skin_studio = 3;
++    snd_play(snd_select);
++    room_goto(room_settings);
++}
 +if (room != room_settings && room != room_savesettings && (!variable_global_exists("mp_chat_open") || global.mp_chat_open == 0))
 +{
 +    global.ut_typing = 0;
@@ -11704,7 +12124,7 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
      var _vu = global.key_up != 38 && keyboard_check(global.key_up);
      var _vd = global.key_down != 40 && keyboard_check(global.key_down);
      var _vl = global.key_left != 37 && keyboard_check(global.key_left);
-@@ -522,6 +639,14 @@
+@@ -522,6 +655,14 @@
          {
              _vr = 1;
          }
@@ -11719,7 +12139,7 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
      }
      if (_vu && !global.rm_u)
      {
-@@ -636,18 +761,14 @@
+@@ -636,18 +777,14 @@
  var _fs_in_bmenu = room == room_battle && variable_global_exists("mnfight") && variable_global_exists("myfight") && global.mnfight == 0 && global.myfight == 0;
  var _fs_ctrl_ok = global.key_up != 17 && global.key_down != 17 && global.key_left != 17 && global.key_right != 17 && global.key_confirm != 17 && global.key_cancel != 17;
  var _fs_menu_held = keyboard_check(global.key_menu) || (_fs_ctrl_ok && 0);
@@ -11742,7 +12162,7 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
  {
      _fs_menu_held = 1;
  }
-@@ -766,25 +887,17 @@
+@@ -766,25 +903,17 @@
      global.tickphase = 0;
      global.tick30 = 1;
      room_speed = 30 * global.fps_scale;
@@ -11773,7 +12193,7 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
      for (i = 0; i < 8; i++)
      {
          global.dock_item[i] = ini_read_string("Dock", "Dock_item" + string(i), "");
-@@ -799,10 +912,7 @@
+@@ -799,10 +928,7 @@
          global.saview = "list";
          ini_write_string("General", "view", "list");
      }
@@ -11785,7 +12205,7 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
      global.drawer = drawer;
      if (sb_i >= 0)
      {
-@@ -829,6 +939,16 @@
+@@ -829,6 +955,16 @@
          global.joy_dir = jd_i;
      }
      ossafe_ini_close();
@@ -11802,7 +12222,7 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
      scr_enable_screen_border(global.screen_border_id > 0);
      if (global.screen_border_id > 0 && !window_get_fullscreen() && window_get_width() < 960)
      {
-@@ -843,6 +963,7 @@
+@@ -843,6 +979,7 @@
          }
          global.joy_dir = 0;
      }
@@ -11810,7 +12230,7 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
      ossafe_ini_open("undertale.ini");
      fskip = ini_read_real("FFFFF", "E", -1);
      ftime = ini_read_real("FFFFF", "F", -1);
-@@ -887,7 +1008,7 @@
+@@ -887,7 +1024,7 @@
  {
      time += (1 / global.fps_scale);
  }
@@ -11819,7 +12239,7 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
  {
      if (jt == 0)
      {
-@@ -903,7 +1024,7 @@
+@@ -903,7 +1040,7 @@
              }
          }
      }
@@ -11828,7 +12248,7 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
      {
          if (j_ch != 1)
          {
-@@ -918,13 +1039,13 @@
+@@ -918,13 +1055,13 @@
          }
      }
      jt += 1;
@@ -11844,7 +12264,7 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
  {
      j_fr_p = j_fr;
      j_fl_p = j_fl;
-@@ -1158,19 +1279,19 @@
+@@ -1158,19 +1295,19 @@
  {
      if (try_up)
      {
@@ -11868,7 +12288,7 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
      }
  }
  else
-@@ -1241,19 +1362,20 @@
+@@ -1241,19 +1378,20 @@
          }
      }
  }
@@ -11924,7 +12344,7 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
 ```diff
 --- vanilla/gml_Object_obj_torhandhold1_Create_0
 +++ modded/gml_Object_obj_torhandhold1_Create_0
-@@ -1,10 +1,24 @@
+@@ -1,10 +1,29 @@
  scr_depth(0, 0, 0, 0, 0);
  global.plot = 7.5;
  image_speed = 0;
@@ -11932,9 +12352,10 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
 -usprite = spr_toriel_handhold_u;
 -lsprite = spr_toriel_l;
 -rsprite = spr_toriel_handhold_r;
-+var _cskin = variable_global_exists("skin_active_name") && global.skin_active_name != "";
++var _hfr_th = scr_has_frisk_skin();
++var _cskin = _hfr_th != 1;
 +cskin_mode = _cskin;
-+if (_cskin)
++if (_hfr_th == 0)
 +{
 +    dsprite = spr_toriel_d;
 +    usprite = spr_toriel_u;
@@ -11949,11 +12370,15 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
 +    usprite = spr_toriel_handhold_u;
 +    lsprite = spr_toriel_l;
 +    rsprite = spr_toriel_handhold_r;
++    if (_hfr_th == 2)
++    {
++        x += 12;
++    }
 +}
  dtsprite = spr_toriel_dt;
  utsprite = spr_toriel_ut;
  ltsprite = spr_toriel_lt;
-@@ -12,14 +26,35 @@
+@@ -12,14 +31,35 @@
  myinteract = 0;
  facing = 0;
  direction = 0;
@@ -12076,7 +12501,7 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
 -obj_toroverworld3.image_speed = 0.2 / global.fps_scale;
 -obj_toroverworld3.sprite_index = spr_toriel_hug3;
 -obj_toroverworld3.dsprite = spr_toriel_hug3;
-+if (!variable_global_exists("skin_active_name") || global.skin_active_name == "")
++if (scr_has_frisk_skin() > 0)
 +{
 +    obj_toroverworld3.image_index = 0;
 +    obj_toroverworld3.image_speed = 0.2 / global.fps_scale;
@@ -12090,7 +12515,14 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
 ```diff
 --- vanilla/gml_Object_obj_torieltrigger12_Step_0
 +++ modded/gml_Object_obj_torieltrigger12_Step_0
-@@ -18,12 +18,25 @@
+@@ -1,5 +1,5 @@
+ dingus += (1 / global.fps_scale);
+-if (global.plot == 24 && dingus == 2)
++if (global.plot == 24 && dingus >= 2 && dingus < 3 && !instance_exists(obj_toroverworld3))
+ {
+     instance_create(140, 50, obj_toroverworld3);
+     obj_toroverworld3.facing = 2;
+@@ -18,12 +18,30 @@
  }
  if (conversation == 6 && instance_exists(obj_dialoguer) == 0)
  {
@@ -12100,7 +12532,8 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
 -    obj_toroverworld3.sprite_index = spr_toriel_hug;
 -    obj_mainchara.visible = false;
 -    obj_toroverworld3.image_speed = 0.2 / global.fps_scale;
-+    if (variable_global_exists("skin_active_name") && global.skin_active_name != "")
++    var _hfr12 = scr_has_frisk_skin();
++    if (_hfr12 == 0)
 +    {
 +        obj_toroverworld3.y += 8;
 +        obj_toroverworld3.image_index = 0;
@@ -12116,7 +12549,11 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
 +        obj_toroverworld3.image_index = 0;
 +        obj_toroverworld3.dsprite = spr_toriel_hug;
 +        obj_toroverworld3.sprite_index = spr_toriel_hug;
-+        obj_mainchara.visible = false;
++        obj_mainchara.visible = _hfr12 == 2;
++        if (_hfr12 == 2)
++        {
++            global.facing = 2;
++        }
 +        obj_toroverworld3.image_speed = 0.2 / global.fps_scale;
 +    }
      alarm[3] = 120 * global.fps_scale;
@@ -12130,7 +12567,7 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
 +++ modded/gml_Object_obj_torieltrigger7_Alarm_2
 @@ -1,4 +1,7 @@
 -obj_toroverworld3.x += 19;
-+if (!variable_global_exists("skin_active_name") || global.skin_active_name == "")
++if (scr_has_frisk_skin() == 1)
 +{
 +    obj_toroverworld3.x += 19;
 +    obj_mainchara.x += 8;
@@ -12145,7 +12582,7 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
 --- vanilla/gml_Object_obj_torieltrigger7_Step_0
 +++ modded/gml_Object_obj_torieltrigger7_Step_0
 @@ -1,14 +1,27 @@
-+var _cskin7 = variable_global_exists("skin_active_name") && global.skin_active_name != "";
++var _cskin7 = scr_has_frisk_skin() != 1;
  if (conversation == 1 && instance_exists(obj_dialoguer) == 0)
  {
      conversation = 2;
@@ -12249,7 +12686,7 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
 -    obj_mainchara.visible = false;
 -    obj_toroverworld3.sprite_index = spr_toriel_handhold_l;
 -    obj_toroverworld3.lsprite = spr_toriel_handhold_l;
-+    if (variable_global_exists("skin_active_name") && global.skin_active_name != "")
++    if (scr_has_frisk_skin() != 1)
 +    {
 +        obj_mainchara.visible = true;
 +        global.facing = 3;
@@ -12941,6 +13378,40 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
  {
 ```
 
+### + `gml_Script_scr_has_frisk_skin` (added)
+```diff
+--- (none)
++++ gml_Script_scr_has_frisk_skin
+@@ -1,0 +1,27 @@
++var _loc_frisk = !variable_global_exists("skin_active_dir") || global.skin_active_dir == "";
++if (_loc_frisk)
++{
++    return 1;
++}
++if (variable_global_exists("mp_state") && global.mp_state == 3 && variable_global_exists("mp_peer_cnt") && global.mp_peer_cnt > 0)
++{
++    if (variable_global_exists("mp_bot_active") && global.mp_bot_active == 1)
++    {
++        if (variable_global_exists("mp_bot_skin") && global.mp_bot_skin == 0)
++        {
++            return 2;
++        }
++        return 0;
++    }
++    for (var _fi = 0; _fi < global.mp_peer_cnt; _fi += 1)
++    {
++        if (variable_global_exists("mp_p_sown") && array_length_1d(global.mp_p_sown) > (_fi * 4))
++        {
++            if (global.mp_p_sown[_fi * 4] == 0)
++            {
++                return 2;
++            }
++        }
++    }
++}
++return 0;
+```
+
 ### ~ `gml_Script_scr_load` (changed)
 ```diff
 --- vanilla/gml_Script_scr_load
@@ -12990,646 +13461,25 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
 ```
 
 ### + `gml_Script_scr_mp_bot_ow_update` (added)
-```diff
---- (none)
-+++ gml_Script_scr_mp_bot_ow_update
-@@ -1,0 +1,188 @@
-+if (!variable_global_exists("mp_bot_active") || global.mp_bot_active != 1)
-+{
-+    exit;
-+}
-+if (room == room_battle || room == room_floweybattle || room == room_floweyx)
-+{
-+    exit;
-+}
-+if (variable_global_exists("mp_bot_ow_frame") && global.mp_bot_ow_frame == global.mp_bot_t)
-+{
-+    exit;
-+}
-+global.mp_bot_ow_frame = global.mp_bot_t;
-+var _bpl = instance_exists(obj_mainchara) ? 1576 : (instance_exists(obj_mainchara_fake) ? 1583 : -4);
-+if (_bpl == -4 || !instance_exists(_bpl))
-+{
-+    exit;
-+}
-+var _bfps = max(1, global.fps_scale);
-+var _bn = clamp(floor(global.mp_bot_cnt), 1, 3);
-+var _rm_changed = global.mp_bot_last_rm != room || global.mp_bot_tr_len == 0 || array_length_1d(global.mp_bot_tx) < 220;
-+if (_rm_changed)
-+{
-+    global.mp_bot_last_rm = room;
-+    global.mp_bot_anc_x = _bpl.x;
-+    global.mp_bot_anc_y = _bpl.y;
-+    global.mp_bot_tr_len = 1;
-+    var _iofx = -1;
-+    var _iofy = 0;
-+    if (global.facing == 0)
-+    {
-+        _iofx = 0;
-+        _iofy = -1;
-+    }
-+    else if (global.facing == 2)
-+    {
-+        _iofx = 0;
-+        _iofy = 1;
-+    }
-+    else if (global.facing == 3)
-+    {
-+        _iofx = 1;
-+        _iofy = 0;
-+    }
-+    for (var _ti = 0; _ti < 220; _ti += 1)
-+    {
-+        var _istp = min(92, _ti * 0.45);
-+        global.mp_bot_tx[_ti] = _bpl.x + (_iofx * _istp);
-+        global.mp_bot_ty[_ti] = _bpl.y + (_iofy * _istp);
-+        global.mp_bot_tfc[_ti] = global.facing;
-+        global.mp_bot_tfr[_ti] = 0;
-+    }
-+}
-+else if (point_distance(_bpl.x, _bpl.y, global.mp_bot_tx[0], global.mp_bot_ty[0]) >= 0.2)
-+{
-+    for (var _ti = 219; _ti >= 1; _ti -= 1)
-+    {
-+        global.mp_bot_tx[_ti] = global.mp_bot_tx[_ti - 1];
-+        global.mp_bot_ty[_ti] = global.mp_bot_ty[_ti - 1];
-+        global.mp_bot_tfc[_ti] = global.mp_bot_tfc[_ti - 1];
-+        global.mp_bot_tfr[_ti] = global.mp_bot_tfr[_ti - 1];
-+    }
-+    global.mp_bot_tx[0] = _bpl.x;
-+    global.mp_bot_ty[0] = _bpl.y;
-+    global.mp_bot_tfc[0] = global.facing;
-+    global.mp_bot_tfr[0] = floor(_bpl.image_index);
-+}
-+for (var _bi = 0; _bi < _bn; _bi += 1)
-+{
-+    global.mp_p_btl[_bi] = 0;
-+    global.mp_p_room[_bi] = room;
-+    if (global.mp_bot_move == 0)
-+    {
-+        if (!variable_global_exists("mp_bot_anim") || array_length_1d(global.mp_bot_anim) <= _bi)
-+        {
-+            global.mp_bot_anim[_bi] = 0;
-+        }
-+        if (!variable_global_exists("mp_bot_still") || array_length_1d(global.mp_bot_still) <= _bi)
-+        {
-+            global.mp_bot_still[_bi] = 99;
-+        }
-+        var _want_d = 26 + (_bi * 24);
-+        var _acc_d = 0;
-+        var _ftx = global.mp_bot_tx[219];
-+        var _fty = global.mp_bot_ty[219];
-+        var _ftfc = global.mp_bot_tfc[219];
-+        for (var _ti2 = 1; _ti2 < 220; _ti2 += 1)
-+        {
-+            var _seg_d = point_distance(global.mp_bot_tx[_ti2 - 1], global.mp_bot_ty[_ti2 - 1], global.mp_bot_tx[_ti2], global.mp_bot_ty[_ti2]);
-+            if ((_acc_d + _seg_d) >= _want_d && _seg_d > 0.001)
-+            {
-+                var _frac = (_want_d - _acc_d) / _seg_d;
-+                _ftx = lerp(global.mp_bot_tx[_ti2 - 1], global.mp_bot_tx[_ti2], _frac);
-+                _fty = lerp(global.mp_bot_ty[_ti2 - 1], global.mp_bot_ty[_ti2], _frac);
-+                _ftfc = global.mp_bot_tfc[_ti2];
-+                break;
-+            }
-+            _acc_d += _seg_d;
-+        }
-+        var _fdist = point_distance(global.mp_p_x[_bi], global.mp_p_y[_bi], _ftx, _fty);
-+        var _wspd = 3.2 / _bfps;
-+        if (_rm_changed || _fdist > 110)
-+        {
-+            global.mp_p_x[_bi] = _ftx;
-+            global.mp_p_y[_bi] = _fty;
-+            global.mp_bot_anim[_bi] = 0;
-+            global.mp_bot_still[_bi] = 99;
-+            global.mp_p_frame[_bi] = 0;
-+            global.mp_p_face[_bi] = _ftfc;
-+        }
-+        else if (_fdist > 0.25)
-+        {
-+            var _dxw = _ftx - global.mp_p_x[_bi];
-+            var _dyw = _fty - global.mp_p_y[_bi];
-+            var _step = min(_fdist, _wspd);
-+            global.mp_p_x[_bi] += (_dxw / _fdist) * _step;
-+            global.mp_p_y[_bi] += (_dyw / _fdist) * _step;
-+            if (_fdist >= 0.35)
-+            {
-+                if (abs(_dxw) > (abs(_dyw) + 0.1))
-+                {
-+                    global.mp_p_face[_bi] = (_dxw > 0) ? 1 : 3;
-+                }
-+                else if (abs(_dyw) > (abs(_dxw) + 0.1))
-+                {
-+                    global.mp_p_face[_bi] = (_dyw > 0) ? 0 : 2;
-+                }
-+            }
-+            global.mp_bot_anim[_bi] += 0.2 / _bfps;
-+            if (global.mp_bot_anim[_bi] >= 4)
-+            {
-+                global.mp_bot_anim[_bi] -= 4;
-+            }
-+            global.mp_p_frame[_bi] = floor(global.mp_bot_anim[_bi]) % 4;
-+            global.mp_bot_still[_bi] = 0;
-+        }
-+        else
-+        {
-+            global.mp_p_x[_bi] = _ftx;
-+            global.mp_p_y[_bi] = _fty;
-+            global.mp_bot_still[_bi] += 1;
-+            if (global.mp_bot_still[_bi] >= floor(3 * _bfps))
-+            {
-+                global.mp_bot_anim[_bi] = 0;
-+                global.mp_p_frame[_bi] = 0;
-+                global.mp_p_face[_bi] = _ftfc;
-+            }
-+        }
-+    }
-+    else if (global.mp_bot_move == 1)
-+    {
-+        global.mp_p_x[_bi] = global.mp_bot_anc_x + ((_bi + 1) * 24);
-+        global.mp_p_y[_bi] = global.mp_bot_anc_y;
-+        global.mp_p_face[_bi] = 0;
-+        global.mp_p_frame[_bi] = 0;
-+    }
-+    else
-+    {
-+        var _cyc = (floor(global.mp_bot_t / _bfps) + (_bi * 40)) % 160;
-+        var _bx0 = global.mp_bot_anc_x + 22 + (_bi * 18);
-+        var _by0 = global.mp_bot_anc_y - 12;
-+        if (_cyc < 40)
-+        {
-+            global.mp_p_x[_bi] = _bx0 + (_cyc * 0.9);
-+            global.mp_p_y[_bi] = _by0;
-+            global.mp_p_face[_bi] = 1;
-+        }
-+        else if (_cyc < 80)
-+        {
-+            global.mp_p_x[_bi] = _bx0 + 36;
-+            global.mp_p_y[_bi] = _by0 + ((_cyc - 40) * 0.9);
-+            global.mp_p_face[_bi] = 0;
-+        }
-+        else if (_cyc < 120)
-+        {
-+            global.mp_p_x[_bi] = (_bx0 + 36) - ((_cyc - 80) * 0.9);
-+            global.mp_p_y[_bi] = _by0 + 36;
-+            global.mp_p_face[_bi] = 3;
-+        }
-+        else
-+        {
-+            global.mp_p_x[_bi] = _bx0;
-+            global.mp_p_y[_bi] = (_by0 + 36) - ((_cyc - 120) * 0.9);
-+            global.mp_p_face[_bi] = 2;
-+        }
-+        global.mp_p_frame[_bi] = floor(global.mp_bot_t / (5 * _bfps)) % 4;
-+    }
-+}
-```
+(+189/-0 lines; full diff omitted)
 
 ### + `gml_Script_scr_mp_draw_peers` (added)
-```diff
---- (none)
-+++ gml_Script_scr_mp_draw_peers
-@@ -1,0 +1,188 @@
-+if (!variable_global_exists("mp_state") || global.mp_state != 3 || !instance_exists(obj_mainchara))
-+{
-+    exit;
-+}
-+var _pass = (argument_count > 0) ? argument[0] : -1;
-+if (_pass <= 0)
-+{
-+    scr_mp_bot_ow_update();
-+}
-+var _pc = global.mp_peer_cnt;
-+if (_pc <= 0)
-+{
-+    if (_pass != 0 && global.mp_local_chat != "" && global.mp_local_chat_t > 0)
-+    {
-+        draw_set_alpha(1);
-+        draw_set_halign(fa_center);
-+        draw_set_valign(fa_top);
-+        scr_setfont(fnt_maintext);
-+        var _lcx0 = floor(obj_mainchara.x + 10.5);
-+        var _lby20 = floor(obj_mainchara.y) - 6;
-+        var _lcm0 = global.mp_local_chat;
-+        var _lcmw0 = max(1, string_width(_lcm0));
-+        var _lcw0 = min(145, (_lcmw0 * 0.5) + 8);
-+        draw_set_alpha(0.88);
-+        draw_set_color(c_black);
-+        draw_rectangle(_lcx0 - (_lcw0 * 0.5), _lby20 - 13, _lcx0 + (_lcw0 * 0.5), _lby20, false);
-+        draw_set_alpha(1);
-+        draw_set_color(make_color_rgb(255, 175, 65));
-+        draw_rectangle(_lcx0 - (_lcw0 * 0.5), _lby20 - 13, _lcx0 + (_lcw0 * 0.5), _lby20, true);
-+        draw_set_color(c_white);
-+        draw_text_transformed(_lcx0, _lby20 - 11, _lcm0, min(0.5, (_lcw0 - 6) / _lcmw0), 0.5, 0);
-+        draw_set_halign(fa_left);
-+    }
-+    exit;
-+}
-+var _ocnt = 0;
-+var _myy = floor(obj_mainchara.y);
-+var _ord;
-+for (var _oi = 0; _oi < _pc; _oi += 1)
-+{
-+    if (global.mp_p_room[_oi] == room)
-+    {
-+        var _oy = floor(global.mp_p_y[_oi]);
-+        if (_pass == -1 || (_pass == 0 && _oy < _myy) || (_pass == 1 && _oy >= _myy))
-+        {
-+            _ord[_ocnt] = _oi;
-+            _ocnt += 1;
-+        }
-+    }
-+}
-+for (var _s1 = 0; _s1 < (_ocnt - 1); _s1 += 1)
-+{
-+    var _s2 = _s1 + 1;
-+    while (_s2 < _ocnt)
-+    {
-+        if (global.mp_p_y[_ord[_s2]] < global.mp_p_y[_ord[_s1]])
-+        {
-+            var _swp = _ord[_s1];
-+            _ord[_s1] = _ord[_s2];
-+            _ord[_s2] = _swp;
-+        }
-+        _s2 += 1;
-+    }
-+}
-+draw_set_alpha(1);
-+draw_set_halign(fa_center);
-+draw_set_valign(fa_top);
-+for (var _k = 0; _k < _ocnt; _k += 1)
-+{
-+    var _mi = _ord[_k];
-+    var _fc = global.mp_p_face[_mi];
-+    var _didx = 0;
-+    if (_fc == 1)
-+    {
-+        _didx = 2;
-+    }
-+    else if (_fc == 2)
-+    {
-+        _didx = 1;
-+    }
-+    else if (_fc == 3)
-+    {
-+        _didx = 3;
-+    }
-+    var _pspr = global.mp_p_spr[(_mi * 4) + _didx];
-+    var _px = floor(global.mp_p_x[_mi]);
-+    var _py = floor(global.mp_p_y[_mi]);
-+    var _palp = (global.mp_p_btl[_mi] == 1) ? 0.55 : 1;
-+    if (sprite_exists(_pspr))
-+    {
-+        var _pnum = max(1, sprite_get_number(_pspr));
-+        draw_sprite_ext(_pspr, floor(global.mp_p_frame[_mi]) % _pnum, _px, _py, 1, 1, 0, c_white, _palp);
-+    }
-+}
-+if (_pass != 0)
-+{
-+    scr_setfont(fnt_small);
-+    for (var _ni = 0; _ni < _pc; _ni += 1)
-+    {
-+        if (global.mp_p_room[_ni] != room)
-+        {
-+            continue;
-+        }
-+        var _px2 = floor(global.mp_p_x[_ni]);
-+        var _py2 = floor(global.mp_p_y[_ni]);
-+        var _cx = _px2 + 10;
-+        var _ny = _py2 - 9;
-+        for (var _pj = 0; _pj < _ni; _pj += 1)
-+        {
-+            if (global.mp_p_room[_pj] == room && abs(global.mp_p_x[_pj] - _px2) < 34 && abs(global.mp_p_y[_pj] - _py2) < 10)
-+            {
-+                _ny -= 9;
-+            }
-+        }
-+        var _pn = global.mp_p_name[_ni];
-+        if (string_length(_pn) > 10)
-+        {
-+            _pn = string_copy(_pn, 1, 10);
-+        }
-+        var _nsc = 0.78;
-+        var _nw = string_width(_pn) * _nsc;
-+        var _sspr = scr_mp_soul_sprite(global.mp_p_soul[_ni]);
-+        if (sprite_exists(_sspr))
-+        {
-+            draw_sprite_ext(_sspr, 0, _cx - (_nw * 0.5) - 8, _ny - 1, 0.44, 0.44, 0, c_white, 1);
-+        }
-+        draw_set_color(c_black);
-+        draw_text_transformed(_cx - 1, _ny, _pn, _nsc, _nsc, 0);
-+        draw_text_transformed(_cx + 1, _ny, _pn, _nsc, _nsc, 0);
-+        draw_text_transformed(_cx, _ny - 1, _pn, _nsc, _nsc, 0);
-+        draw_text_transformed(_cx, _ny + 1, _pn, _nsc, _nsc, 0);
-+        draw_set_color(make_color_rgb(255, 195, 110));
-+        draw_text_transformed(_cx, _ny, _pn, _nsc, _nsc, 0);
-+        var _top_y = _ny - 2;
-+        if (global.mp_p_btl[_ni] == 1)
-+        {
-+            draw_set_color(c_black);
-+            draw_text_transformed(_cx + 1, _ny - 8, "[SAVASTA]", 0.75, 0.75, 0);
-+            draw_set_color(c_yellow);
-+            draw_text_transformed(_cx, _ny - 9, "[SAVASTA]", 0.75, 0.75, 0);
-+            _top_y = _ny - 11;
-+        }
-+        if (global.mp_p_chat[_ni] != "")
-+        {
-+            scr_setfont(fnt_maintext);
-+            var _cm = global.mp_p_chat[_ni];
-+            var _cmw = max(1, string_width(_cm));
-+            var _cw = min(145, (_cmw * 0.5) + 8);
-+            var _bx1 = _cx - (_cw * 0.5);
-+            var _bx2 = _cx + (_cw * 0.5);
-+            var _by2 = _top_y - 2;
-+            var _by1 = _by2 - 13;
-+            draw_set_alpha(0.88);
-+            draw_set_color(c_black);
-+            draw_rectangle(_bx1, _by1, _bx2, _by2, false);
-+            draw_set_alpha(1);
-+            draw_set_color(c_white);
-+            draw_rectangle(_bx1, _by1, _bx2, _by2, true);
-+            var _cmsc = min(0.5, (_cw - 6) / _cmw);
-+            draw_text_transformed(_cx, _by1 + 2, _cm, _cmsc, 0.5, 0);
-+            scr_setfont(fnt_small);
-+        }
-+    }
-+    if (global.mp_local_chat != "" && global.mp_local_chat_t > 0)
-+    {
-+        scr_setfont(fnt_maintext);
-+        var _lcx = floor(obj_mainchara.x + 10.5);
-+        var _lby2 = floor(obj_mainchara.y) - 6;
-+        var _lcm = global.mp_local_chat;
-+        var _lcmw = max(1, string_width(_lcm));
-+        var _lcw = min(145, (_lcmw * 0.5) + 8);
-+        var _lbx1 = _lcx - (_lcw * 0.5);
-+        var _lbx2 = _lcx + (_lcw * 0.5);
-+        var _lby1 = _lby2 - 13;
-+        draw_set_alpha(0.88);
-+        draw_set_color(c_black);
-+        draw_rectangle(_lbx1, _lby1, _lbx2, _lby2, false);
-+        draw_set_alpha(1);
-+        draw_set_color(make_color_rgb(255, 175, 65));
-+        draw_rectangle(_lbx1, _lby1, _lbx2, _lby2, true);
-+        draw_set_color(c_white);
-+        var _lcmsc = min(0.5, (_lcw - 6) / _lcmw);
-+        draw_text_transformed(_lcx, _lby1 + 2, _lcm, _lcmsc, 0.5, 0);
-+    }
-+}
-+draw_set_halign(fa_left);
-+draw_set_color(c_white);
-+scr_setfont(fnt_maintext);
-```
+(+189/-0 lines; full diff omitted)
 
 ### + `gml_Script_scr_mp_init` (added)
-```diff
---- (none)
-+++ gml_Script_scr_mp_init
-@@ -1,0 +1,191 @@
-+scr_skin_init();
-+if (!variable_global_exists("mp_dll_ready"))
-+{
-+    global.mp_dll_ready = 0;
-+    global.mp_steam_ok = 0;
-+    global.mp_my_name = "";
-+    global.mp_state = 0;
-+    global.mp_lobby_id = "0";
-+    global.mp_lobby_max = 6;
-+    global.mp_lobby_type = 2;
-+    global.mp_lobby_locked = 0;
-+    global.mp_host_menu = 0;
-+    global.mp_host_sel = 0;
-+    global.mp_is_host = 0;
-+    global.mp_member_cnt = 0;
-+    global.mp_status_msg = "";
-+    global.mp_peer_cnt = 0;
-+    global.mp_toast = "";
-+    global.mp_toast_t = 0;
-+    global.mp_chat_open = 0;
-+    global.mp_chat_str = "";
-+    global.mp_local_chat = "";
-+    global.mp_local_chat_t = 0;
-+    global.mp_btl_sync_state = 0;
-+    global.mp_btl_sync_bg = 0;
-+    global.mp_btl_sync_t = 0;
-+    global.mp_warp_pending = 0;
-+    global.mp_warp_room = -1;
-+    global.mp_warp_x = 0;
-+    global.mp_warp_y = 0;
-+}
-+if (!variable_global_exists("mp_bot_cnt"))
-+{
-+    global.mp_bot_cnt = 0;
-+    global.mp_bot_active = 0;
-+    global.mp_bot_move = 0;
-+    global.mp_bot_soul = 1;
-+    global.mp_bot_skin = 1;
-+    global.mp_bot_sync = 0;
-+    global.mp_bot_role = 0;
-+    global.mp_bot_chat = 1;
-+    global.mp_bot_t = 0;
-+    global.mp_bot_reply_t = 0;
-+    global.mp_bot_chat_msg = "";
-+    global.mp_bot_chat_timer = 0;
-+    global.mp_bot_last_rm = -1;
-+    global.mp_bot_anc_x = 160;
-+    global.mp_bot_anc_y = 140;
-+    global.mp_bot_tr_len = 0;
-+    for (var _bti = 0; _bti < 48; _bti += 1)
-+    {
-+        global.mp_bot_tx[_bti] = 0;
-+        global.mp_bot_ty[_bti] = 0;
-+        global.mp_bot_tfc[_bti] = 0;
-+        global.mp_bot_tfr[_bti] = 0;
-+    }
-+    for (var _bgi = 0; _bgi < 8; _bgi += 1)
-+    {
-+        global.mp_bot_wstr[_bgi] = 0;
-+        global.mp_bot_adef[_bgi] = 0;
-+    }
-+}
-+var _sep = "\";
-+if (string_pos("/", game_save_id) > 0 && string_pos("\", game_save_id) == 0)
-+{
-+    _sep = "/";
-+}
-+var _cdir = game_save_id + "skins" + _sep + "_mp_cache";
-+if (!directory_exists(_cdir))
-+{
-+    directory_create(_cdir);
-+}
-+if (global.mp_dll_ready == 1)
-+{
-+    if (global.mp_steam_ok == 0)
-+    {
-+        global.mp_steam_ok = external_call(global.mp_fn_init, _cdir);
-+        if (global.mp_steam_ok == 1)
-+        {
-+            global.mp_my_name = external_call(global.mp_fn_my_name);
-+            external_call(global.mp_fn_set_skin, global.skin_active_dir);
-+        }
-+    }
-+    return global.mp_steam_ok;
-+}
-+var _dp = working_directory + "ut_steam_mp.dll";
-+if (!file_exists(_dp))
-+{
-+    _dp = game_save_id + "ut_steam_mp.dll";
-+}
-+if (!file_exists(_dp))
-+{
-+    global.mp_dll_ready = -1;
-+    global.mp_steam_ok = 0;
-+    global.mp_status_msg = "ut_steam_mp.dll bulunamadi!";
-+    return 0;
-+}
-+global.mp_fn_init = external_define(_dp, "mp_init", dll_cdecl, ty_real, 1, ty_string);
-+if (global.mp_fn_init < 0)
-+{
-+    global.mp_dll_ready = -1;
-+    global.mp_steam_ok = 0;
-+    global.mp_status_msg = "ut_steam_mp.dll yuklenemedi!";
-+    return 0;
-+}
-+global.mp_fn_my_name = external_define(_dp, "mp_my_name", dll_cdecl, ty_string, 0);
-+global.mp_fn_create_lobby = external_define(_dp, "mp_create_lobby", dll_cdecl, ty_real, 1, ty_real);
-+global.mp_fn_create_lobby_ex = external_define(_dp, "mp_create_lobby_ex", dll_cdecl, ty_real, 3, ty_real, ty_real, ty_string);
-+global.mp_fn_get_lobby_max = external_define(_dp, "mp_get_lobby_max", dll_cdecl, ty_real, 0);
-+global.mp_fn_request_lobbies = external_define(_dp, "mp_request_lobbies", dll_cdecl, ty_real, 0);
-+global.mp_fn_get_lobbies_list = external_define(_dp, "mp_get_lobbies_list", dll_cdecl, ty_string, 0);
-+global.mp_fn_set_lobby_joinable = external_define(_dp, "mp_set_lobby_joinable", dll_cdecl, ty_real, 1, ty_real);
-+global.mp_fn_set_lobby_type = external_define(_dp, "mp_set_lobby_type", dll_cdecl, ty_real, 1, ty_real);
-+global.mp_fn_set_lobby_owner = external_define(_dp, "mp_set_lobby_owner", dll_cdecl, ty_real, 1, ty_string);
-+global.mp_fn_join_lobby = external_define(_dp, "mp_join_lobby", dll_cdecl, ty_real, 1, ty_string);
-+global.mp_fn_leave_lobby = external_define(_dp, "mp_leave_lobby", dll_cdecl, ty_real, 0);
-+global.mp_fn_open_invite = external_define(_dp, "mp_open_invite_overlay", dll_cdecl, ty_real, 0);
-+global.mp_fn_invite_friend = external_define(_dp, "mp_invite_friend", dll_cdecl, ty_real, 1, ty_string);
-+global.mp_fn_pending_invite = external_define(_dp, "mp_get_pending_invite", dll_cdecl, ty_string, 0);
-+global.mp_fn_get_state = external_define(_dp, "mp_get_state", dll_cdecl, ty_string, 0);
-+global.mp_fn_get_friends = external_define(_dp, "mp_get_friends_list", dll_cdecl, ty_string, 0);
-+global.mp_fn_set_skin = external_define(_dp, "mp_set_local_skin", dll_cdecl, ty_real, 1, ty_string);
-+global.mp_fn_send_state = external_define(_dp, "mp_send_state", dll_cdecl, ty_real, 1, ty_string);
-+global.mp_fn_send_chat = external_define(_dp, "mp_send_chat", dll_cdecl, ty_real, 1, ty_string);
-+global.mp_fn_poll = external_define(_dp, "mp_poll", dll_cdecl, ty_real, 0);
-+global.mp_fn_get_peer = external_define(_dp, "mp_get_peer", dll_cdecl, ty_string, 1, ty_real);
-+global.mp_fn_send_event = external_define(_dp, "mp_send_event", dll_cdecl, ty_real, 1, ty_string);
-+global.mp_fn_pop_event = external_define(_dp, "mp_pop_event", dll_cdecl, ty_string, 0);
-+global.mp_fn_bug_pick = external_define(_dp, "mp_bug_pick_file", dll_cdecl, ty_string, 0);
-+global.mp_fn_bug_send = external_define(_dp, "mp_bug_send", dll_cdecl, ty_real, 4, ty_string, ty_string, ty_string, ty_string);
-+global.mp_fn_bug_poll = external_define(_dp, "mp_bug_poll", dll_cdecl, ty_string, 0);
-+global.mp_fn_bug_reset = external_define(_dp, "mp_bug_reset", dll_cdecl, ty_real, 0);
-+global.mp_fn_upd_check = external_define(_dp, "mp_upd_check", dll_cdecl, ty_real, 1, ty_string);
-+global.mp_fn_upd_poll = external_define(_dp, "mp_upd_poll", dll_cdecl, ty_string, 0);
-+global.mp_fn_upd_start = external_define(_dp, "mp_upd_start", dll_cdecl, ty_real, 1, ty_string);
-+global.mp_fn_upd_url = external_define(_dp, "mp_upd_get_url", dll_cdecl, ty_string, 0);
-+if (!variable_global_exists("upd_avail"))
-+{
-+    global.upd_avail = 0;
-+    global.upd_ver = "";
-+    global.upd_notes = "";
-+    global.upd_has_xd = 0;
-+    global.upd_url = "https://github.com/HatredTR/-undertale-turkce-plus/releases";
-+    global.upd_boot_checked = 0;
-+    global.upd_poll_t = 0;
-+}
-+if (global.upd_boot_checked == 0)
-+{
-+    var _uv_cur = variable_global_exists("mod_version") ? global.mod_version : "v3.0";
-+    external_call(global.mp_fn_upd_check, _uv_cur);
-+}
-+for (var _i = 0; _i < 8; _i += 1)
-+{
-+    global.mp_p_sid[_i] = "";
-+    global.mp_p_name[_i] = "";
-+    global.mp_p_room[_i] = -1;
-+    global.mp_p_tx[_i] = 0;
-+    global.mp_p_ty[_i] = 0;
-+    global.mp_p_x[_i] = 0;
-+    global.mp_p_y[_i] = 0;
-+    global.mp_p_face[_i] = 0;
-+    global.mp_p_frame[_i] = 0;
-+    global.mp_p_btl[_i] = 0;
-+    global.mp_p_hp[_i] = 20;
-+    global.mp_p_mhp[_i] = 20;
-+    global.mp_p_lv[_i] = 1;
-+    global.mp_p_soul[_i] = 0;
-+    global.mp_p_srev[_i] = 0;
-+    global.mp_p_loaded_rev[_i] = -1;
-+    global.mp_p_chat[_i] = "";
-+    global.mp_p_cage[_i] = 99999;
-+    for (var _d = 0; _d < 4; _d += 1)
-+    {
-+        global.mp_p_spr[(_i * 4) + _d] = global.skin_orig[_d];
-+        global.mp_p_sown[(_i * 4) + _d] = 0;
-+    }
-+}
-+global.mp_peer_cnt = 0;
-+global.mp_dll_ready = 1;
-+global.mp_steam_ok = external_call(global.mp_fn_init, _cdir);
-+if (global.mp_steam_ok == 1)
-+{
-+    global.mp_my_name = external_call(global.mp_fn_my_name);
-+    external_call(global.mp_fn_set_skin, global.skin_active_dir);
-+}
-+else
-+{
-+    global.mp_my_name = "";
-+    global.mp_status_msg = "Steam bagli degil! Oyunu Steam'den ac.";
-+}
-+return global.mp_steam_ok;
-```
+(+208/-0 lines; full diff omitted)
+
+### + `gml_Script_scr_mp_is_major_boss` (added)
+(+7/-0 lines; full diff omitted)
 
 ### + `gml_Script_scr_mp_item_gear` (added)
-```diff
---- (none)
-+++ gml_Script_scr_mp_item_gear
-@@ -1,0 +1,41 @@
-+var _id = floor(argument0);
-+switch (_id)
-+{
-+    case 3:
-+        return 1;
-+    case 13:
-+        return 3;
-+    case 14:
-+        return 5;
-+    case 25:
-+        return 7;
-+    case 45:
-+        return 2;
-+    case 47:
-+        return 10;
-+    case 49:
-+        return 12;
-+    case 51:
-+        return 15;
-+    case 52:
-+        return 99;
-+    case 12:
-+        return -3;
-+    case 15:
-+        return -7;
-+    case 24:
-+        return -10;
-+    case 44:
-+        return -5;
-+    case 46:
-+        return -11;
-+    case 48:
-+        return -12;
-+    case 50:
-+        return -15;
-+    case 53:
-+        return -99;
-+    case 64:
-+        return -20;
-+}
-+return 0;
-```
+(+42/-0 lines; full diff omitted)
 
 ### + `gml_Script_scr_mp_item_heal` (added)
 (+78/-0 lines; full diff omitted)
 
 ### + `gml_Script_scr_mp_plural_tr` (added)
-(+312/-0 lines; full diff omitted)
+(+429/-0 lines; full diff omitted)
 
 ### + `gml_Script_scr_mp_restore_sp_slot` (added)
 (+205/-0 lines; full diff omitted)
@@ -13641,7 +13491,7 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
 (+47/-0 lines; full diff omitted)
 
 ### + `gml_Script_scr_mp_step` (added)
-(+2061/-0 lines; full diff omitted)
+(+2282/-0 lines; full diff omitted)
 
 ### ~ `gml_Script_scr_msgup` (changed)
 (+1/-1 lines; full diff omitted)
@@ -13862,11 +13712,15 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
 
 ### + `scr_audio_is_sfx` (added)
 
+### + `scr_has_frisk_skin` (added)
+
 ### + `scr_mp_bot_ow_update` (added)
 
 ### + `scr_mp_draw_peers` (added)
 
 ### + `scr_mp_init` (added)
+
+### + `scr_mp_is_major_boss` (added)
 
 ### + `scr_mp_item_gear` (added)
 
@@ -13915,7 +13769,7 @@ Generated 2026-12-21 08:04:26. Assets are paired by name first, then by content.
 ## string
 
 ### ~ `(string table)` (changed)
-- 2521 new distinct strings, 0 no longer present
+- 2781 new distinct strings, 0 no longer present
 - + gp_active_id
 - + gp_connected
 - + gp_scan_t

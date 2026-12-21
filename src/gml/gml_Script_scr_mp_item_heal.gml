@@ -1,0 +1,77 @@
+var _id = floor(argument0);
+switch (_id)
+{
+    case 1:
+        return 10;
+    case 2:
+        return 15;
+    case 4:
+        return 10;
+    case 5:
+        return 1;
+    case 6:
+        return 8;
+    case 7:
+        return 12;
+    case 8:
+        return 5;
+    case 9:
+        return 16;
+    case 10:
+        return 24;
+    case 11:
+        return 99;
+    case 16:
+        return 45;
+    case 17:
+        return 15;
+    case 18:
+        return 28;
+    case 19:
+        return 11;
+    case 20:
+        return 11;
+    case 21:
+        return 22;
+    case 22:
+        return 2;
+    case 23:
+        return 34;
+    case 28:
+        return 20;
+    case 35:
+        return 21;
+    case 36:
+        return (global.seriousbattle == 1) ? 90 : 15;
+    case 37:
+        return 18;
+    case 38:
+        return 20;
+    case 39:
+        return 21;
+    case 40:
+        return 27;
+    case 41:
+        return 10;
+    case 42:
+        return 14;
+    case 43:
+        return 40;
+    case 55:
+        return 17;
+    case 58:
+        return 13;
+    case 59:
+        return 17;
+    case 60:
+        return 60;
+    case 61:
+        return 17;
+    case 62:
+        return 65;
+    case 220:
+        return 30;
+    case 221:
+        return 15;
+}
+return 0;
