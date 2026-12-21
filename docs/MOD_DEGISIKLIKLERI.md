@@ -3,11 +3,11 @@
 Regenerated after every save. Change history: the numbered folders next to this file.
 
 
-Generated 2026-12-21 17:54:14. Assets are paired by name first, then by content.
+Generated 2026-12-21 18:24:42. Assets are paired by name first, then by content.
 
 | type | added | removed | changed |
 |---|---:|---:|---:|
-| code | 25 | 1 | 100 |
+| code | 25 | 1 | 102 |
 | object | 0 | 0 | 7 |
 | script | 18 | 0 | 0 |
 | sprite | 10 | 0 | 0 |
@@ -1188,7 +1188,7 @@ Generated 2026-12-21 17:54:14. Assets are paired by name first, then by content.
                      control_clear(0);
                  }
                  if (global.bmenuno == 10)
-@@ -261,21 +802,166 @@
+@@ -261,37 +802,196 @@
                          global.bmenucoord[2] = 0;
                      }
                  }
@@ -1360,8 +1360,48 @@ Generated 2026-12-21 17:54:14. Assets are paired by name first, then by content.
 +                }
                  if (global.bmenuno == 4)
                  {
-                     OBJ_WRITER.halt = 3;
-@@ -399,6 +1085,51 @@
+-                    OBJ_WRITER.halt = 3;
+-                    global.mercyuse = global.bmenucoord[4];
+-                    if (global.mercyuse == 1)
++                    if (global.bmenucoord[4] == 1 && _mp_coop && !_mp_is_bot && global.mp_is_host == 0)
+                     {
+-                        script_execute(scr_runaway);
+-                        global.talked = 90;
++                        snd_play(snd_squeak);
++                        global.mp_toast = "Sadece Host savastan kacabilir!";
++                        global.mp_toast_t = 120;
++                        control_clear(0);
+                     }
+-                    if (runaway == 0)
++                    else
+                     {
+-                        snd_play(snd_select);
++                        OBJ_WRITER.halt = 3;
++                        global.mercyuse = global.bmenucoord[4];
++                        if (global.mercyuse == 1)
++                        {
++                            script_execute(scr_runaway);
++                            global.talked = 90;
++                            if (runaway == 1 && _mp_coop && !_mp_is_bot && global.mp_is_host == 1 && variable_global_exists("mp_fn_send_event") && global.mp_fn_send_event >= 0)
++                            {
++                                external_call(global.mp_fn_send_event, "HOST_FLEE|1");
++                            }
++                        }
++                        if (runaway == 0)
++                        {
++                            snd_play(snd_select);
++                        }
++                        global.myfight = 4;
++                        obj_heart.x = -200;
++                        control_clear(0);
+                     }
+-                    global.myfight = 4;
+-                    obj_heart.x = -200;
+-                    control_clear(0);
+                 }
+             }
+         }
+@@ -399,6 +1099,51 @@
          obj_heart.x = global.idealborder[0] + 32;
          obj_heart.y = scr_battlemenu_cursor_y(global.bmenucoord[4]);
      }
@@ -1413,7 +1453,7 @@ Generated 2026-12-21 17:54:14. Assets are paired by name first, then by content.
  }
  if (active == 1)
  {
-@@ -432,6 +1163,26 @@
+@@ -432,6 +1177,26 @@
          global.mnfight = 0;
          global.turn += 1;
          global.mercyuse = -1;
@@ -1440,7 +1480,7 @@ Generated 2026-12-21 17:54:14. Assets are paired by name first, then by content.
      }
  }
  if (global.myfight == 3)
-@@ -468,15 +1219,82 @@
+@@ -468,15 +1233,82 @@
          obj_heart.x = -200;
          if (instance_exists(OBJ_WRITER) == 0)
          {
@@ -10809,6 +10849,21 @@ Generated 2026-12-21 17:54:14. Assets are paired by name first, then by content.
 +image_index = (_any_on2 == 1) ? 1 : 0;
 ```
 
+### ~ `gml_Object_obj_switch_room_Step_0` (changed)
+```diff
+--- vanilla/gml_Object_obj_switch_room_Step_0
++++ modded/gml_Object_obj_switch_room_Step_0
+@@ -10,4 +10,8 @@
+     }
+     myinteract = 0;
+     snd_play(snd_switchpull_n);
++    if (variable_global_exists("mp_state") && global.mp_state == 3 && variable_global_exists("mp_peer_cnt") && global.mp_peer_cnt > 0 && (!variable_global_exists("mp_bot_active") || global.mp_bot_active == 0) && variable_global_exists("mp_fn_send_event") && global.mp_fn_send_event >= 0)
++    {
++        external_call(global.mp_fn_send_event, "ROOM_SW|" + string(room) + "|" + string(round(x)) + "|" + string(round(y)) + "|" + string(on));
++    }
+ }
+```
+
 ### + `gml_Object_obj_target_Draw_0` (added)
 ```diff
 --- (none)
@@ -11279,7 +11334,7 @@ Generated 2026-12-21 17:54:14. Assets are paired by name first, then by content.
      var _hsc = min(0.46, _maxw / max(1, string_width(_hdr))) * _asc;
      draw_text_transformed(_tx0, _cy + (3 * _asc), _hdr, _hsc, _hsc, 0);
      draw_set_color(_is_fire ? make_color_rgb(255, 225, 160) : c_white);
-@@ -358,3 +443,661 @@
+@@ -358,3 +443,679 @@
      draw_set_halign(fa_left);
      draw_set_valign(fa_top);
  }
@@ -11709,6 +11764,24 @@ Generated 2026-12-21 17:54:14. Assets are paired by name first, then by content.
 +                    snd_play(snd_select);
 +                }
 +            }
++        }
++        if (variable_global_exists("mp_dlg_locked_me") && global.mp_dlg_locked_me == 1)
++        {
++            var _dlx1 = xx + (40 * _mp_usc);
++            var _dlx2 = xx + (244 * _mp_usc);
++            var _dly1 = yy + (4 * _mp_usc);
++            var _dly2 = yy + (19 * _mp_usc);
++            draw_set_alpha(0.88);
++            draw_set_color(make_color_rgb(16, 22, 38));
++            ossafe_fill_rectangle(_dlx1, _dly1, _dlx2, _dly2);
++            draw_set_alpha(1);
++            draw_set_color(c_aqua);
++            draw_rectangle(_dlx1, _dly1, _dlx2, _dly2, true);
++            scr_setfont(fnt_maintext);
++            draw_set_halign(fa_center);
++            draw_set_color(c_yellow);
++            draw_text_transformed((_dlx1 + _dlx2) * 0.5, _dly1 + (2.5 * _mp_usc), "ARKADAŞIN METNİ OKUYOR... (BEKLENİYOR)", _mp_usc * 0.45, _mp_usc * 0.48, 0);
++            draw_set_halign(fa_left);
 +        }
 +        if (variable_global_exists("mp_boss_wait_t") && global.mp_boss_wait_t > 0 && variable_global_exists("mp_boss_wait_room") && global.mp_boss_wait_room > 0 && room != global.mp_boss_wait_room)
 +        {
@@ -12889,6 +12962,21 @@ Generated 2026-12-21 17:54:14. Assets are paired by name first, then by content.
  }
 ```
 
+### ~ `gml_Object_obj_wallswitchcut1_Step_0` (changed)
+```diff
+--- vanilla/gml_Object_obj_wallswitchcut1_Step_0
++++ modded/gml_Object_obj_wallswitchcut1_Step_0
+@@ -3,4 +3,8 @@
+     on = 2;
+     image_index = 1;
+     snd_play(snd_noise);
++    if (variable_global_exists("mp_state") && global.mp_state == 3 && global.mp_peer_cnt > 0 && (!variable_global_exists("mp_bot_active") || global.mp_bot_active == 0) && variable_global_exists("mp_fn_send_event") && global.mp_fn_send_event >= 0)
++    {
++        external_call(global.mp_fn_send_event, "ROOM_SW2|" + string(room) + "|wallswitch");
++    }
+ }
+```
+
 ### ~ `gml_Script_caster_free` (changed)
 ```diff
 --- vanilla/gml_Script_caster_free
@@ -13332,142 +13420,10 @@ Generated 2026-12-21 17:54:14. Assets are paired by name first, then by content.
 ```
 
 ### ~ `gml_Script_scr_gettext` (changed)
-```diff
---- vanilla/gml_Script_scr_gettext
-+++ modded/gml_Script_scr_gettext
-@@ -1,25 +1,75 @@
- var text_id = argument[0];
--if (variable_global_exists("key_confirm"))
-+var _gp_on = variable_global_exists("using_gamepad") && global.using_gamepad == 1;
-+if (_gp_on)
- {
-+    var _gp_id = variable_global_exists("gp_active_id") ? global.gp_active_id : -1;
-+    var _gb0 = (_gp_id >= 0 && variable_global_exists("gp_btn0")) ? scr_gpname(global.gp_btn0) : ("TUŞ " + string(global.button0));
-+    var _gb1 = (_gp_id >= 0 && variable_global_exists("gp_btn1")) ? scr_gpname(global.gp_btn1) : ("TUŞ " + string(global.button1));
-+    var _gb2 = (_gp_id >= 0 && variable_global_exists("gp_btn2")) ? scr_gpname(global.gp_btn2) : ("TUŞ " + string(global.button2));
-     if (text_id == "instructions_confirm_key")
-     {
--        return "[" + scr_keyname(global.key_confirm) + "]";
-+        return "[" + _gb0 + "]";
-     }
-     if (text_id == "instructions_cancel_key")
-     {
--        return "[" + scr_keyname(global.key_cancel) + "]";
-+        return "[" + _gb1 + "]";
-     }
-     if (text_id == "instructions_menu_key")
-     {
--        return "[" + scr_keyname(global.key_menu) + "]";
-+        return "[" + _gb2 + "]";
-     }
-     if (text_id == "key_left")
-     {
--        return scr_keyname(global.key_left);
-+        return "SOL";
-     }
-     if (text_id == "key_right")
-     {
--        return scr_keyname(global.key_right);
-+        return "SAĞ";
-+    }
-+}
-+else if (variable_global_exists("key_confirm"))
-+{
-+    var _ku = global.key_up;
-+    var _kd = global.key_down;
-+    var _kl = global.key_left;
-+    var _kr = global.key_right;
-+    var _k0 = global.key_confirm;
-+    var _k1 = global.key_cancel;
-+    var _k2 = global.key_menu;
-+    var _enter_ok = _ku != 13 && _kd != 13 && _kl != 13 && _kr != 13 && _k1 != 13 && _k2 != 13;
-+    var _shift_ok = _ku != 16 && _kd != 16 && _kl != 16 && _kr != 16 && _k0 != 16 && _k2 != 16;
-+    var _ctrl_ok = _ku != 17 && _kd != 17 && _kl != 17 && _kr != 17 && _k0 != 17 && _k1 != 17;
-+    if (text_id == "instructions_confirm_key")
-+    {
-+        if (_k0 == 90 && _enter_ok)
-+        {
-+            return "[Z veya ENTER]";
-+        }
-+        return "[" + scr_keyname(_k0) + "]";
-+    }
-+    if (text_id == "instructions_cancel_key")
-+    {
-+        if (_k1 == 88 && _shift_ok)
-+        {
-+            return "[X veya SHIFT]";
-+        }
-+        return "[" + scr_keyname(_k1) + "]";
-+    }
-+    if (text_id == "instructions_menu_key")
-+    {
-+        if (_k2 == 67 && _ctrl_ok)
-+        {
-+            return "[C veya CTRL]";
-+        }
-+        return "[" + scr_keyname(_k2) + "]";
-+    }
-+    if (text_id == "key_left")
-+    {
-+        return scr_keyname(_kl);
-+    }
-+    if (text_id == "key_right")
-+    {
-+        return scr_keyname(_kr);
-     }
- }
- var text = ds_map_find_value(global.text_data_en, text_id);
-```
+(+56/-6 lines; full diff omitted)
 
 ### ~ `gml_Script_scr_gpname` (changed)
-```diff
---- vanilla/gml_Script_scr_gpname
-+++ modded/gml_Script_scr_gpname
-@@ -1,35 +1,35 @@
- var _b = argument0;
- if (_b == 32769)
- {
--    return "A / ÇARPI";
-+    return "A/ÇARPI";
- }
- if (_b == 32770)
- {
--    return "B / DAİRE";
-+    return "B/DAİRE";
- }
- if (_b == 32771)
- {
--    return "X / KARE";
-+    return "X/KARE";
- }
- if (_b == 32772)
- {
--    return "Y / ÜÇGEN";
-+    return "Y/ÜÇGEN";
- }
- if (_b == 32773)
- {
--    return "LB / L1";
-+    return "LB/L1";
- }
- if (_b == 32774)
- {
--    return "RB / R1";
-+    return "RB/R1";
- }
- if (_b == 32775)
- {
--    return "LT / L2";
-+    return "LT/L2";
- }
- if (_b == 32776)
- {
--    return "RT / R2";
-+    return "RT/R2";
- }
- if (_b == 32777)
- {
-```
+(+8/-8 lines; full diff omitted)
 
 ### + `gml_Script_scr_has_frisk_skin` (added)
 (+28/-0 lines; full diff omitted)
@@ -13482,7 +13438,7 @@ Generated 2026-12-21 17:54:14. Assets are paired by name first, then by content.
 (+189/-0 lines; full diff omitted)
 
 ### + `gml_Script_scr_mp_init` (added)
-(+215/-0 lines; full diff omitted)
+(+267/-0 lines; full diff omitted)
 
 ### + `gml_Script_scr_mp_is_major_boss` (added)
 (+7/-0 lines; full diff omitted)
@@ -13506,7 +13462,7 @@ Generated 2026-12-21 17:54:14. Assets are paired by name first, then by content.
 (+47/-0 lines; full diff omitted)
 
 ### + `gml_Script_scr_mp_step` (added)
-(+2360/-0 lines; full diff omitted)
+(+2698/-0 lines; full diff omitted)
 
 ### ~ `gml_Script_scr_msgup` (changed)
 (+1/-1 lines; full diff omitted)
@@ -13784,7 +13740,7 @@ Generated 2026-12-21 17:54:14. Assets are paired by name first, then by content.
 ## string
 
 ### ~ `(string table)` (changed)
-- 2840 new distinct strings, 0 no longer present
+- 2892 new distinct strings, 0 no longer present
 - + gp_active_id
 - + gp_connected
 - + gp_scan_t

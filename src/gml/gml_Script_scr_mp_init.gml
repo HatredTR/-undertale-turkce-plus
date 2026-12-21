@@ -34,6 +34,15 @@ if (!variable_global_exists("mp_dll_ready"))
     global.mp_auto_join_y = 140;
     global.mp_auto_join_lv = 1;
     global.mp_auto_join_mhp = 20;
+    global.mp_sync_plot = -1;
+    global.mp_sync_t = 0;
+    global.mp_sync_fready = 0;
+    global.mp_sync_prev_peers = 0;
+    global.mp_dlg_lock_t = 0;
+    global.mp_dlg_lock_room = -1;
+    global.mp_dlg_locked_me = 0;
+    global.mp_dlg_hb_t = 0;
+    global.mp_dlg_was_open = 0;
     global.mp_is_host = 0;
     global.mp_member_cnt = 0;
     global.mp_status_msg = "";
@@ -51,6 +60,49 @@ if (!variable_global_exists("mp_dll_ready"))
     global.mp_warp_room = -1;
     global.mp_warp_x = 0;
     global.mp_warp_y = 0;
+}
+if (!variable_global_exists("mp_v31_init"))
+{
+    global.mp_v31_init = 1;
+    global.mp_lobby_max = 6;
+    global.mp_lobby_type = 2;
+    global.mp_lobby_locked = 0;
+    global.mp_host_menu = 0;
+    global.mp_host_sel = 0;
+    global.mp_decider_mode = 0;
+    global.mp_decider_sid = "";
+    global.mp_decider_name = "";
+    global.mp_decider_idx = 0;
+    global.mp_act_btl_room = -1;
+    global.mp_act_btl_bg = 0;
+    global.mp_act_btl_target = 306;
+    global.mp_act_btl_t = 0;
+    global.mp_btl_is_boss = 0;
+    global.mp_btl_need_cnt = 1;
+    global.mp_btl_ready_cnt = 0;
+    global.mp_btl_ready_sids = "|";
+    global.mp_boss_wait_room = -1;
+    global.mp_boss_wait_bg = 0;
+    global.mp_boss_wait_target = 306;
+    global.mp_boss_wait_t = 0;
+    global.mp_host_in_game_sent = 0;
+    global.mp_auto_join_host = 0;
+    global.mp_auto_join_room = -1;
+    global.mp_auto_join_x = 140;
+    global.mp_auto_join_y = 140;
+    global.mp_auto_join_lv = 1;
+    global.mp_auto_join_mhp = 20;
+    global.mp_sync_plot = -1;
+    global.mp_sync_t = 0;
+    global.mp_sync_fready = 0;
+    global.mp_sync_prev_peers = 0;
+    global.mp_sync_dump_idx = 512;
+    global.mp_dlg_lock_t = 0;
+    global.mp_dlg_lock_room = -1;
+    global.mp_dlg_locked_me = 0;
+    global.mp_dlg_hb_t = 0;
+    global.mp_dlg_was_open = 0;
+    global.mp_dlg_last_rm = -1;
 }
 if (!variable_global_exists("mp_bot_cnt"))
 {

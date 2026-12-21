@@ -6,7 +6,11 @@
 - **Genel Co-op Metin Senkronizasyonu (`DLG_TXT` + `FLOWEY_CON`):** Flowey giriş savaşı dahil tüm boss diyalogları, ara sahneler ve aynı odadaki konuşmalarda bir oyuncu metni geçince takım arkadaşlarında da eş zamanlı ilerler (biri saldırıdayken diğeri metinde kalmaz).
 - **Ana Menü Köşe Güncelleme Butonu (`Güncelleme [U]`):** Güncelleme ekranına Ana Menü sağ alt köşeden her zaman tek tıkla veya `[U]` tuşuyla erişim.
 - **Otomatik Güncelleme Sonrası Ses Düzeltmesi:** `apply_update.bat` çalışma dizini oyun kök klasörüne (`cd /d "%~dp0.."`) sabitlenerek yeniden başlatma sonrası harici ses/müzik kaybı giderildi.
-- **Özel Lobi Adı Yazma:** Lobi oluştururken hazır isimlerin yanı sıra `[Z]` ile klavyeden doğrudan istediğin özel lobi adını yazabilme.
+- **Özel Lobi Adı Yazma:** Hazır lobi isimleri kaldırıldı; lobi oluştururken dinamik klavye/kontrolcü onay tuşuyla doğrudan istediğin özel lobi adını yazabilirsin.
+- **Host-Only Kaçış (`HOST_FLEE`):** Savaşta `İNSAF → KAÇ` seçeneğini artık yalnızca Host kullanabilir; Host kaçtığında odadaki tüm takım arkadaşları aynı anda savaştan kaçar.
+- **Çift Yönlü Dünya İlerlemesi, Kol/Anahtar & Bulmaca Senkronizasyonu (`W_PLOT`, `W_FLAG`, `ROOM_SW`, `ROOM_SW2`):** Hangi oyuncu olursa olsun (Host veya arkadaş) bir kol/anahtar çektiğinde, kapı/diken/lazer/köprü/kaya bulmacası açtığında veya hikâye ilerlediğinde tüm takımda gerçek zamanlı olarak açılır; sonradan katılanlara Host'un tüm ilerleme durumu otomatik aktarılır.
+- **Aynı Odada Diyalog Hareket Kilidi (`DLG_LOCK`):** Aynı odadaki bir oyuncu NPC/tabela/ara sahne metnini okurken diğer oyuncular metin bitene kadar bekler (`ARKADAŞIN METNİ OKUYOR... (BEKLENİYOR)`); konuşmacı ayrılırsa ~2.5 saniye içinde otomatik açılır.
+- **Hotfix / Yeniden Kur (v3.1):** Otomatik Güncelleyici aynı `v3.1` sürümünde yapılan hotfix'leri de tek tıkla indirebilmek için `HOTFİX / YENİDEN KUR (v3.1)` desteği eklendi.
 - **Akıllı Kurulum Yedeği (`KUR_LINUX.sh` & `KUR_WINDOWS.bat`):** Eski/bozuk `data.win.yedek` varsa kurulum otomatik olarak temiz `data.win` üzerinden yama dener ve bozuk yedeği kendisi temizler.
 
 ## v3.0 (2026-12-21)
