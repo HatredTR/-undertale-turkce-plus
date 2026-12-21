@@ -1366,6 +1366,40 @@ if (_real_in_lobby == 1)
                     }
                 }
             }
+            else if (_cmd == "DLG_TXT" && _ep[2] != "" && _ep[3] != "")
+            {
+                var _dt_rm = floor(real(_ep[2]));
+                var _dt_no = floor(real(_ep[3]));
+                var _is_bm_in = room == room_battle && variable_global_exists("mnfight") && global.mnfight == 0 && variable_global_exists("myfight") && global.myfight == 0;
+                if (room == _dt_rm && !_is_bm_in && instance_exists(OBJ_WRITER) && !instance_exists(obj_choicer))
+                {
+                    with (OBJ_WRITER)
+                    {
+                        if (stringno <= _dt_no)
+                        {
+                            stringpos = string_length(originalstring);
+                            event_user(0);
+                        }
+                    }
+                }
+            }
+            else if (_cmd == "FLOWEY_CON" && _ep[2] != "")
+            {
+                if (room == room_floweybattle && instance_exists(obj_floweybattle1))
+                {
+                    var _fc_in = real(_ep[2]);
+                    if (obj_floweybattle1.conversation < _fc_in)
+                    {
+                        if (instance_exists(OBJ_WRITER))
+                        {
+                            with (OBJ_WRITER)
+                            {
+                                instance_destroy();
+                            }
+                        }
+                    }
+                }
+            }
             else if (_cmd == "HOST_GAME_START" && _ep[2] != "")
             {
                 if (global.mp_is_host == 0 && (room == room_savesettings || room == room_intromenu))

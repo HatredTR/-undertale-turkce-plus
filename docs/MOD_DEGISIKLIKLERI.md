@@ -3,11 +3,11 @@
 Regenerated after every save. Change history: the numbered folders next to this file.
 
 
-Generated 2026-12-21 17:21:36. Assets are paired by name first, then by content.
+Generated 2026-12-21 17:42:05. Assets are paired by name first, then by content.
 
 | type | added | removed | changed |
 |---|---:|---:|---:|
-| code | 25 | 1 | 98 |
+| code | 25 | 1 | 100 |
 | object | 0 | 0 | 7 |
 | script | 18 | 0 | 0 |
 | sprite | 10 | 0 | 0 |
@@ -530,6 +530,25 @@ Generated 2026-12-21 17:21:36. Assets are paired by name first, then by content.
      stringpos = 0;
      halt = 0;
      alarm[0] = textspeed * global.fps_scale;
+```
+
+### ~ `gml_Object_obj_base_writer_Step_0` (changed)
+```diff
+--- vanilla/gml_Object_obj_base_writer_Step_0
++++ modded/gml_Object_obj_base_writer_Step_0
+@@ -1,4 +1,12 @@
+ if (control_check_pressed(0) == 1)
+ {
++    if (variable_global_exists("mp_state") && global.mp_state == 3 && variable_global_exists("mp_peer_cnt") && global.mp_peer_cnt > 0 && (!variable_global_exists("mp_bot_active") || global.mp_bot_active == 0) && variable_global_exists("mp_fn_send_event") && global.mp_fn_send_event >= 0 && !instance_exists(obj_choicer))
++    {
++        var _is_btl_menu = room == room_battle && variable_global_exists("mnfight") && global.mnfight == 0 && variable_global_exists("myfight") && global.myfight == 0;
++        if (!_is_btl_menu)
++        {
++            external_call(global.mp_fn_send_event, "DLG_TXT|" + string(room) + "|" + string(stringno));
++        }
++    }
+     event_user(0);
+ }
 ```
 
 ### ~ `gml_Object_obj_battlecontroller_Create_0` (changed)
@@ -2015,6 +2034,31 @@ Generated 2026-12-21 17:21:36. Assets are paired by name first, then by content.
  if (n_active == 1)
  {
      n_timer += (1 / global.fps_scale);
+```
+
+### ~ `gml_Object_obj_floweybattle1_Step_0` (changed)
+```diff
+--- vanilla/gml_Object_obj_floweybattle1_Step_0
++++ modded/gml_Object_obj_floweybattle1_Step_0
+@@ -187,3 +187,18 @@
+         scr_textskip();
+     }
+ }
++if (variable_global_exists("mp_state") && global.mp_state == 3 && variable_global_exists("mp_peer_cnt") && global.mp_peer_cnt > 0 && (!variable_global_exists("mp_bot_active") || global.mp_bot_active == 0))
++{
++    if (!variable_instance_exists(id, "mp_last_con"))
++    {
++        mp_last_con = conversation;
++    }
++    if (conversation != mp_last_con)
++    {
++        mp_last_con = conversation;
++        if (variable_global_exists("mp_fn_send_event") && global.mp_fn_send_event >= 0)
++        {
++            external_call(global.mp_fn_send_event, "FLOWEY_CON|" + string(conversation));
++        }
++    }
++}
 ```
 
 ### ~ `gml_Object_obj_gaster_room_Create_0` (changed)
@@ -4722,7 +4766,7 @@ Generated 2026-12-21 17:21:36. Assets are paired by name first, then by content.
 ```diff
 --- vanilla/gml_Object_obj_savemanager_Create_0
 +++ modded/gml_Object_obj_savemanager_Create_0
-@@ -21,3 +21,28 @@
+@@ -21,3 +21,30 @@
  dr_room[0] = 0;
  dr_unsaved[0] = 0;
  dr_first_focus = 1;
@@ -4741,6 +4785,8 @@ Generated 2026-12-21 17:21:36. Assets are paired by name first, then by content.
 +mp_cfg_type = 2;
 +mp_cfg_tidx = 0;
 +mp_cfg_title = "Co-op Macera";
++mp_cfg_typing = 0;
++mp_cfg_prev_title = "Co-op Macera";
 +mp_lb_sel = 0;
 +mp_lb_scroll = 0;
 +mp_lb_cnt = 0;
@@ -4816,7 +4862,7 @@ Generated 2026-12-21 17:21:36. Assets are paired by name first, then by content.
          {
              var _dup = 0;
              for (var _di = 0; _di < dr_count; _di++)
-@@ -174,13 +188,1033 @@
+@@ -174,13 +188,1083 @@
  var _bk = 0;
  if (dr_buf <= 0)
  {
@@ -5276,105 +5322,155 @@ Generated 2026-12-21 17:21:36. Assets are paired by name first, then by content.
 +    _mp_presets[2] = "Boss Avi";
 +    _mp_presets[3] = "Sohbet & Gezi";
 +    _mp_presets[4] = "Soykirim Ekibi";
-+    if (_bk)
++    if (!variable_instance_exists(id, "mp_cfg_typing"))
 +    {
-+        mp_sub = 0;
-+        dr_buf = 6;
-+        snd_play(snd_squeak);
-+        exit;
++        mp_cfg_typing = 0;
++        mp_cfg_prev_title = mp_cfg_title;
 +    }
-+    if (_up)
++    if (mp_cfg_typing == 1)
 +    {
-+        mp_cfg_sel = (mp_cfg_sel + 4) % 5;
-+        snd_play(snd_squeak);
-+        dr_buf = 4;
-+    }
-+    if (_dn)
-+    {
-+        mp_cfg_sel = (mp_cfg_sel + 1) % 5;
-+        snd_play(snd_squeak);
-+        dr_buf = 4;
-+    }
-+    if (_lt || _rt)
-+    {
-+        var _cd = _rt ? 1 : -1;
-+        if (mp_cfg_sel == 0)
++        global.ut_typing = 1;
++        if (keyboard_check_pressed(vk_escape))
 +        {
-+            mp_cfg_max = clamp(mp_cfg_max + _cd, 2, 6);
++            mp_cfg_title = mp_cfg_prev_title;
++            mp_cfg_typing = 0;
++            global.ut_typing = 0;
++            keyboard_string = "";
++            dr_buf = 6;
 +            snd_play(snd_squeak);
 +        }
-+        else if (mp_cfg_sel == 1)
++        else if (keyboard_check_pressed(vk_enter))
 +        {
-+            mp_cfg_type = (mp_cfg_type + _cd + 3) % 3;
-+            snd_play(snd_squeak);
-+        }
-+        else if (mp_cfg_sel == 2)
-+        {
-+            mp_cfg_tidx = (mp_cfg_tidx + _cd + 5) % 5;
-+            mp_cfg_title = _mp_presets[mp_cfg_tidx];
-+            snd_play(snd_squeak);
-+        }
-+        dr_buf = 4;
-+    }
-+    if (_ok)
-+    {
-+        control_clear(0);
-+        if (mp_cfg_sel == 0)
-+        {
-+            mp_cfg_max = (mp_cfg_max >= 6) ? 2 : (mp_cfg_max + 1);
-+            snd_play(snd_squeak);
-+        }
-+        else if (mp_cfg_sel == 1)
-+        {
-+            mp_cfg_type = (mp_cfg_type + 1) % 3;
-+            snd_play(snd_squeak);
-+        }
-+        else if (mp_cfg_sel == 2)
-+        {
-+            mp_cfg_tidx = (mp_cfg_tidx + 1) % 5;
-+            mp_cfg_title = _mp_presets[mp_cfg_tidx];
-+            snd_play(snd_squeak);
-+        }
-+        else if (mp_cfg_sel == 3)
-+        {
-+            if (global.mp_steam_ok != 1)
++            var _cln_t = string_replace_all(mp_cfg_title, "|", "");
++            if (_cln_t == "")
 +            {
-+                scr_mp_init();
++                _cln_t = "Co-op Macera";
 +            }
-+            if (global.mp_steam_ok == 1)
-+            {
-+                global.mp_lobby_max = mp_cfg_max;
-+                global.mp_lobby_type = mp_cfg_type;
-+                if (variable_global_exists("mp_fn_create_lobby_ex") && global.mp_fn_create_lobby_ex >= 0)
-+                {
-+                    external_call(global.mp_fn_create_lobby_ex, mp_cfg_max, mp_cfg_type, mp_cfg_title);
-+                }
-+                else
-+                {
-+                    external_call(global.mp_fn_create_lobby, mp_cfg_max);
-+                }
-+                dr_msg = "STEAM LOBISI OLUSTURULUYOR (" + string(mp_cfg_max) + " KISI)...";
-+                dr_msg_t = 150;
-+                mp_sub = 0;
-+                snd_play(snd_select);
-+                dr_buf = 6;
-+                exit;
-+            }
-+            else
-+            {
-+                dr_msg = "STEAM BAGLI DEGIL! OYUNU STEAM'DEN AC.";
-+                dr_msg_t = 150;
-+                snd_play(snd_squeak);
-+            }
++            mp_cfg_title = _cln_t;
++            mp_cfg_typing = 0;
++            global.ut_typing = 0;
++            keyboard_string = "";
++            control_clear(0);
++            dr_buf = 6;
++            snd_play(snd_select);
 +        }
 +        else
 +        {
++            var _ks = keyboard_string;
++            if (string_length(_ks) > 26)
++            {
++                _ks = string_copy(_ks, 1, 26);
++                keyboard_string = _ks;
++            }
++            mp_cfg_title = string_replace_all(_ks, "|", "");
++        }
++    }
++    else
++    {
++        if (_bk)
++        {
 +            mp_sub = 0;
-+            snd_play(snd_squeak);
++            global.ut_typing = 0;
 +            dr_buf = 6;
++            snd_play(snd_squeak);
 +            exit;
 +        }
-+        dr_buf = 6;
++        if (_up)
++        {
++            mp_cfg_sel = (mp_cfg_sel + 4) % 5;
++            snd_play(snd_squeak);
++            dr_buf = 4;
++        }
++        if (_dn)
++        {
++            mp_cfg_sel = (mp_cfg_sel + 1) % 5;
++            snd_play(snd_squeak);
++            dr_buf = 4;
++        }
++        if (_lt || _rt)
++        {
++            var _cd = _rt ? 1 : -1;
++            if (mp_cfg_sel == 0)
++            {
++                mp_cfg_max = clamp(mp_cfg_max + _cd, 2, 6);
++                snd_play(snd_squeak);
++            }
++            else if (mp_cfg_sel == 1)
++            {
++                mp_cfg_type = (mp_cfg_type + _cd + 3) % 3;
++                snd_play(snd_squeak);
++            }
++            else if (mp_cfg_sel == 2)
++            {
++                mp_cfg_tidx = (mp_cfg_tidx + _cd + 5) % 5;
++                mp_cfg_title = _mp_presets[mp_cfg_tidx];
++                snd_play(snd_squeak);
++            }
++            dr_buf = 4;
++        }
++        if (_ok)
++        {
++            control_clear(0);
++            if (mp_cfg_sel == 0)
++            {
++                mp_cfg_max = (mp_cfg_max >= 6) ? 2 : (mp_cfg_max + 1);
++                snd_play(snd_squeak);
++            }
++            else if (mp_cfg_sel == 1)
++            {
++                mp_cfg_type = (mp_cfg_type + 1) % 3;
++                snd_play(snd_squeak);
++            }
++            else if (mp_cfg_sel == 2)
++            {
++                mp_cfg_prev_title = mp_cfg_title;
++                mp_cfg_typing = 1;
++                global.ut_typing = 1;
++                keyboard_string = mp_cfg_title;
++                snd_play(snd_select);
++                dr_buf = 6;
++            }
++            else if (mp_cfg_sel == 3)
++            {
++                if (global.mp_steam_ok != 1)
++                {
++                    scr_mp_init();
++                }
++                if (global.mp_steam_ok == 1)
++                {
++                    global.mp_lobby_max = mp_cfg_max;
++                    global.mp_lobby_type = mp_cfg_type;
++                    if (variable_global_exists("mp_fn_create_lobby_ex") && global.mp_fn_create_lobby_ex >= 0)
++                    {
++                        external_call(global.mp_fn_create_lobby_ex, mp_cfg_max, mp_cfg_type, mp_cfg_title);
++                    }
++                    else
++                    {
++                        external_call(global.mp_fn_create_lobby, mp_cfg_max);
++                    }
++                    dr_msg = "STEAM LOBISI OLUSTURULUYOR (" + string(mp_cfg_max) + " KISI)...";
++                    dr_msg_t = 150;
++                    mp_sub = 0;
++                    snd_play(snd_select);
++                    dr_buf = 6;
++                    exit;
++                }
++                else
++                {
++                    dr_msg = "STEAM BAGLI DEGIL! OYUNU STEAM'DEN AC.";
++                    dr_msg_t = 150;
++                    snd_play(snd_squeak);
++                }
++            }
++            else
++            {
++                mp_sub = 0;
++                snd_play(snd_squeak);
++                dr_buf = 6;
++                exit;
++            }
++            dr_buf = 6;
++        }
 +    }
 +    draw_set_alpha(1);
 +    draw_set_halign(fa_left);
@@ -5393,11 +5489,11 @@ Generated 2026-12-21 17:21:36. Assets are paired by name first, then by content.
 +    var _cfg_l;
 +    _cfg_l[0] = "MAKS. OYUNCU";
 +    _cfg_l[1] = "LOBİ TÜRÜ";
-+    _cfg_l[2] = "LOBİ ADI";
++    _cfg_l[2] = (mp_cfg_typing == 1) ? "LOBİ ADI (YAZ)" : "LOBİ ADI [Z:YAZ]";
 +    var _cfg_v;
 +    _cfg_v[0] = "< " + string(mp_cfg_max) + " KİŞİ >";
 +    _cfg_v[1] = _vis_txt;
-+    _cfg_v[2] = "< " + mp_cfg_title + " >";
++    _cfg_v[2] = (mp_cfg_typing == 1) ? (mp_cfg_title + "_") : ("< " + mp_cfg_title + " >");
 +    for (var _ci = 0; _ci < 3; _ci += 1)
 +    {
 +        var _cy3 = 64 + (_ci * 28);
@@ -5854,7 +5950,7 @@ Generated 2026-12-21 17:21:36. Assets are paired by name first, then by content.
  if (dr_mode >= 10)
  {
      if (_lt || _rt)
-@@ -207,6 +1241,16 @@
+@@ -207,6 +1291,16 @@
          }
          else if (dr_mode == 10)
          {
@@ -5871,7 +5967,7 @@ Generated 2026-12-21 17:21:36. Assets are paired by name first, then by content.
              var _tname = dr_slots[dr_target];
              var _thas = dr_has[dr_target];
              var _tuns = dr_unsaved[dr_target];
-@@ -341,6 +1385,14 @@
+@@ -341,6 +1435,14 @@
                  }
                  global.savename = _tname;
                  ossafe_ini_open("config.ini");
@@ -5886,7 +5982,7 @@ Generated 2026-12-21 17:21:36. Assets are paired by name first, then by content.
                  ini_write_string("MultiSave", "ActiveSlot", _tname);
                  ossafe_ini_close();
              }
-@@ -390,6 +1442,14 @@
+@@ -390,6 +1492,14 @@
                  }
                  global.savename = _tname;
                  ossafe_ini_open("config.ini");
@@ -5901,7 +5997,7 @@ Generated 2026-12-21 17:21:36. Assets are paired by name first, then by content.
                  ini_write_string("MultiSave", "ActiveSlot", _tname);
                  ossafe_ini_close();
                  global.dr_target_slot = _tname;
-@@ -531,6 +1591,30 @@
+@@ -531,6 +1641,30 @@
      }
      else
      {
@@ -5932,7 +6028,7 @@ Generated 2026-12-21 17:21:36. Assets are paired by name first, then by content.
          room_goto(room_intromenu);
          exit;
      }
-@@ -614,14 +1698,46 @@
+@@ -614,14 +1748,46 @@
  }
  else
  {
@@ -5980,7 +6076,7 @@ Generated 2026-12-21 17:21:36. Assets are paired by name first, then by content.
              else
              {
                  dr_area = 2;
-@@ -643,8 +1759,13 @@
+@@ -643,8 +1809,13 @@
      }
      if (_dn)
      {
@@ -5995,7 +6091,7 @@ Generated 2026-12-21 17:21:36. Assets are paired by name first, then by content.
              if (dr_sel < (dr_count - 1))
              {
                  dr_sel += 1;
-@@ -658,42 +1779,63 @@
+@@ -658,42 +1829,63 @@
          else if (dr_area == 1)
          {
              dr_area = 2;
@@ -6066,7 +6162,7 @@ Generated 2026-12-21 17:21:36. Assets are paired by name first, then by content.
              snd_play(snd_squeak);
              dr_buf = 4;
          }
-@@ -706,17 +1848,283 @@
+@@ -706,17 +1898,283 @@
      {
          dr_scroll = dr_sel - 2;
      }
@@ -6356,7 +6452,7 @@ Generated 2026-12-21 17:21:36. Assets are paired by name first, then by content.
          else if (dr_area == 1)
          {
              if (dr_btn == 0)
-@@ -735,12 +2143,13 @@
+@@ -735,12 +2193,13 @@
              }
              else if (dr_btn == 2)
              {
@@ -6372,7 +6468,7 @@ Generated 2026-12-21 17:21:36. Assets are paired by name first, then by content.
                  }
                  directory_create(_cand);
                  dr_sel = dr_count;
-@@ -761,8 +2170,39 @@
+@@ -761,8 +2220,39 @@
                  room_goto(room_settings);
                  exit;
              }
@@ -6412,7 +6508,7 @@ Generated 2026-12-21 17:21:36. Assets are paired by name first, then by content.
                  snd_play(snd_squeak);
                  room_goto(room_intromenu);
                  exit;
-@@ -773,9 +2213,9 @@
+@@ -773,9 +2263,9 @@
  draw_set_alpha(1);
  draw_set_halign(fa_left);
  draw_set_valign(fa_top);
@@ -6424,7 +6520,7 @@ Generated 2026-12-21 17:21:36. Assets are paired by name first, then by content.
  for (var _st = 0; _st < 10; _st++)
  {
      var _sx = ((_st * 37) + 19) % 312;
-@@ -783,8 +2223,8 @@
+@@ -783,8 +2273,8 @@
      draw_rectangle(_sx, _sy, _sx + 1, _sy + 1, false);
  }
  scr_setfont(fnt_maintext);
@@ -6435,7 +6531,7 @@ Generated 2026-12-21 17:21:36. Assets are paired by name first, then by content.
  if (dr_mode == 1)
  {
      _hdr = "KOPYALANACAK KAYDI SEÇ";
-@@ -801,12 +2241,142 @@
+@@ -801,12 +2291,142 @@
      _hcol = 255;
  }
  draw_set_color(_hcol);
@@ -6582,7 +6678,7 @@ Generated 2026-12-21 17:21:36. Assets are paired by name first, then by content.
  for (var _vi = 0; _vi < 3; _vi++)
  {
      var _idx = dr_scroll + _vi;
-@@ -814,19 +2384,19 @@
+@@ -814,19 +2434,19 @@
      {
          break;
      }
@@ -6607,7 +6703,7 @@ Generated 2026-12-21 17:21:36. Assets are paired by name first, then by content.
      }
      if (_is_src)
      {
-@@ -841,7 +2411,7 @@
+@@ -841,7 +2461,7 @@
      draw_rectangle(_cx1 + 1, _cy + 1, _cx2 - 1, _cy2 - 1, true);
      if (_is_sel)
      {
@@ -6616,7 +6712,7 @@ Generated 2026-12-21 17:21:36. Assets are paired by name first, then by content.
      }
      scr_setfont(fnt_maintext);
      var _num = "[" + string(_idx + 1) + "] ";
-@@ -854,8 +2424,8 @@
+@@ -854,8 +2474,8 @@
          {
              _nm = string_copy(_nm, 1, 9);
          }
@@ -6627,7 +6723,7 @@ Generated 2026-12-21 17:21:36. Assets are paired by name first, then by content.
          var _tm = dr_time[_idx];
          var _mn = floor(_tm / 1800);
          var _sc = floor(((_tm / 1800) - _mn) * 60);
-@@ -865,28 +2435,28 @@
+@@ -865,28 +2485,28 @@
          }
          var _scs = (_sc < 10) ? ("0" + string(_sc)) : string(_sc);
          var _ts = string(_mn) + ":" + _scs;
@@ -6663,7 +6759,7 @@ Generated 2026-12-21 17:21:36. Assets are paired by name first, then by content.
      }
  }
  scr_setfont(fnt_small);
-@@ -918,21 +2488,39 @@
+@@ -918,21 +2538,39 @@
      }
      draw_text(_r1x[_b1], 175, _r1lbl[_b1]);
  }
@@ -6713,7 +6809,7 @@ Generated 2026-12-21 17:21:36. Assets are paired by name first, then by content.
  }
  scr_setfont(fnt_small);
  if (dr_msg_t > 0)
-@@ -945,12 +2533,22 @@
+@@ -945,12 +2583,22 @@
      draw_set_color(c_gray);
      var _dkc = "Z";
      var _dkx = "X";
@@ -13385,86 +13481,10 @@ Generated 2026-12-21 17:21:36. Assets are paired by name first, then by content.
 ```
 
 ### + `gml_Script_scr_has_frisk_skin` (added)
-```diff
---- (none)
-+++ gml_Script_scr_has_frisk_skin
-@@ -1,0 +1,27 @@
-+var _loc_frisk = !variable_global_exists("skin_active_dir") || global.skin_active_dir == "";
-+if (_loc_frisk)
-+{
-+    return 1;
-+}
-+if (variable_global_exists("mp_state") && global.mp_state == 3 && variable_global_exists("mp_peer_cnt") && global.mp_peer_cnt > 0)
-+{
-+    if (variable_global_exists("mp_bot_active") && global.mp_bot_active == 1)
-+    {
-+        if (variable_global_exists("mp_bot_skin") && global.mp_bot_skin == 0)
-+        {
-+            return 2;
-+        }
-+        return 0;
-+    }
-+    for (var _fi = 0; _fi < global.mp_peer_cnt; _fi += 1)
-+    {
-+        if (variable_global_exists("mp_p_sown") && array_length_1d(global.mp_p_sown) > (_fi * 4))
-+        {
-+            if (global.mp_p_sown[_fi * 4] == 0)
-+            {
-+                return 2;
-+            }
-+        }
-+    }
-+}
-+return 0;
-```
+(+28/-0 lines; full diff omitted)
 
 ### ~ `gml_Script_scr_load` (changed)
-```diff
---- vanilla/gml_Script_scr_load
-+++ modded/gml_Script_scr_load
-@@ -4,6 +4,10 @@
- ossafe_ini_open("undertale.ini");
- global.debug = ini_read_real("MultiSave", "Debug", 0);
- var _ld_sl = ini_read_string("MultiSave", "CurrentFolder", "");
-+var _ld_ini_rm = ini_read_real("General", "Room", -1);
-+var _ld_sx = ini_read_real("MultiSave", "SaveX", -1);
-+var _ld_sy = ini_read_real("MultiSave", "SaveY", -1);
-+var _ld_sr = ini_read_real("MultiSave", "SaveRoom", -1);
- if (_ld_sl != "")
- {
-     global.savename = _ld_sl;
-@@ -15,6 +19,10 @@
- ossafe_ini_close();
- ossafe_ini_open("config.ini");
- ini_write_string("MultiSave", "ActiveSlot", global.savename);
-+if (string_copy(string_lower(string(global.savename)), 1, 7) != "mp_slot")
-+{
-+    ini_write_string("MultiSave", "LastSPSlot", global.savename);
-+}
- ossafe_ini_close();
- global.filechoice = filechoicebk;
- file = "file" + string(global.filechoice);
-@@ -71,6 +79,19 @@
- ossafe_file_text_readln(myfileid);
- global.currentroom = ossafe_file_text_read_real(myfileid);
- ossafe_file_text_readln(myfileid);
-+if (global.filechoice == 0 && _ld_ini_rm >= 4 && _ld_ini_rm <= 265 && _ld_ini_rm != 288 && _ld_ini_rm != 336 && _ld_ini_rm != 3 && _ld_ini_rm != 306 && _ld_ini_rm != global.currentroom)
-+{
-+    global.currentroom = _ld_ini_rm;
-+}
-+global.sc_load_rm = -1;
-+global.sc_load_x = -1;
-+global.sc_load_y = -1;
-+if (global.filechoice == 0 && _ld_sr == global.currentroom && _ld_sx > 0 && _ld_sy > 0)
-+{
-+    global.sc_load_rm = _ld_sr;
-+    global.sc_load_x = _ld_sx;
-+    global.sc_load_y = _ld_sy;
-+}
- obj_time.time = ossafe_file_text_read_real(myfileid);
- ossafe_file_text_readln(myfileid);
- global.lastsavedkills = global.kills;
-```
+(+21/-0 lines; full diff omitted)
 
 ### + `gml_Script_scr_mp_bot_ow_update` (added)
 (+189/-0 lines; full diff omitted)
@@ -13497,13 +13517,13 @@ Generated 2026-12-21 17:21:36. Assets are paired by name first, then by content.
 (+47/-0 lines; full diff omitted)
 
 ### + `gml_Script_scr_mp_step` (added)
-(+2326/-0 lines; full diff omitted)
+(+2360/-0 lines; full diff omitted)
 
 ### ~ `gml_Script_scr_msgup` (changed)
 (+1/-1 lines; full diff omitted)
 
 ### ~ `gml_Script_scr_namingscreen` (changed)
-(+364/-37 lines; full diff omitted)
+(+367/-37 lines; full diff omitted)
 
 ### ~ `gml_Script_scr_replace_buttons_pc` (changed)
 (+21/-2 lines; full diff omitted)
@@ -13775,7 +13795,7 @@ Generated 2026-12-21 17:21:36. Assets are paired by name first, then by content.
 ## string
 
 ### ~ `(string table)` (changed)
-- 2799 new distinct strings, 0 no longer present
+- 2825 new distinct strings, 0 no longer present
 - + gp_active_id
 - + gp_connected
 - + gp_scan_t

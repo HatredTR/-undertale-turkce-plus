@@ -2303,10 +2303,13 @@ static DWORD WINAPI upd_apply_thread(LPVOID param) {
             "if exist \"%%~dp0ut_steam_mp.dll\" move /y \"%%~dp0ut_steam_mp.dll\" \"%%~dp0..\\ut_steam_mp.dll\" >nul\r\n"
             "if exist \"%%~dp0ut_xdelta_skin.dll\" move /y \"%%~dp0ut_xdelta_skin.dll\" \"%%~dp0..\\ut_xdelta_skin.dll\" >nul\r\n"
             "if exist \"%%~dp0patch.xdelta\" del /f /q \"%%~dp0patch.xdelta\" >nul\r\n"
-            "if exist \"%%~dp0..\\UNDERTALE.exe\" start \"\" \"%%~dp0..\\UNDERTALE.exe\"\r\n"
+            "cd /d \"%%~dp0..\"\r\n"
+            "if exist \"%%~dp0..\\UNDERTALE.exe\" start \"\" /D \"%%~dp0..\" \"%%~dp0..\\UNDERTALE.exe\"\r\n"
             "exit\r\n");
     fclose(fb);
 
+    wchar_t w_gdir[MAX_PATH * 2];
+    to_wide(gdir, w_gdir, MAX_PATH * 2);
     wchar_t cmdline[MAX_PATH * 3];
     swprintf(cmdline, MAX_PATH * 3, L"cmd.exe /c \"%ls\"", w_bat);
     STARTUPINFOW si;
@@ -2316,7 +2319,7 @@ static DWORD WINAPI upd_apply_thread(LPVOID param) {
     si.cb = sizeof(si);
     si.dwFlags = STARTF_USESHOWWINDOW;
     si.wShowWindow = SW_HIDE;
-    if (CreateProcessW(NULL, cmdline, NULL, NULL, FALSE, CREATE_NO_WINDOW, NULL, w_updir, &si, &pi)) {
+    if (CreateProcessW(NULL, cmdline, NULL, NULL, FALSE, CREATE_NO_WINDOW, NULL, w_gdir, &si, &pi)) {
         CloseHandle(pi.hThread);
         CloseHandle(pi.hProcess);
         InterlockedExchange(&g_upd_pct, 100);

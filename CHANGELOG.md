@@ -3,6 +3,10 @@
 ## v3.1 (2026-12-21)
 - **Co-op Çökme Düzeltmesi (`_ep` Dizi Taşması):** `scr_mp_step` içinde `BATTLE_PREP` / `HOST_DECIDER` olay paketlerinin 4+ parametresinde oluşan `Variable Index [0,4] out of range` çökmesi giderildi (`_ep[0..7]` genişletildi).
 - **Host Oyunu Başlatınca Tüm Lobinin Otomatik Katılması:** Aynı Co-op lobisindeyken Host bir kayıt slotuna veya oyuna girdiğinde (`HOST_GAME_START`), lobideki tüm takım arkadaşları hiçbir tuşa basmadan otomatik olarak Host'un odasına ve konumuna katılır.
+- **Genel Co-op Metin Senkronizasyonu (`DLG_TXT` + `FLOWEY_CON`):** Flowey giriş savaşı dahil tüm boss diyalogları, ara sahneler ve aynı odadaki konuşmalarda bir oyuncu metni geçince takım arkadaşlarında da eş zamanlı ilerler (biri saldırıdayken diğeri metinde kalmaz).
+- **Ana Menü Köşe Güncelleme Butonu (`Güncelleme [U]`):** Güncelleme ekranına Ana Menü sağ alt köşeden her zaman tek tıkla veya `[U]` tuşuyla erişim.
+- **Otomatik Güncelleme Sonrası Ses Düzeltmesi:** `apply_update.bat` çalışma dizini oyun kök klasörüne (`cd /d "%~dp0.."`) sabitlenerek yeniden başlatma sonrası harici ses/müzik kaybı giderildi.
+- **Özel Lobi Adı Yazma:** Lobi oluştururken hazır isimlerin yanı sıra `[Z]` ile klavyeden doğrudan istediğin özel lobi adını yazabilme.
 - **Akıllı Kurulum Yedeği (`KUR_LINUX.sh` & `KUR_WINDOWS.bat`):** Eski/bozuk `data.win.yedek` varsa kurulum otomatik olarak temiz `data.win` üzerinden yama dener ve bozuk yedeği kendisi temizler.
 
 ## v3.0 (2026-12-21)
