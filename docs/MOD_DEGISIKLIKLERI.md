@@ -3,11 +3,11 @@
 Regenerated after every save. Change history: the numbered folders next to this file.
 
 
-Generated 2026-12-21 23:59:10. Assets are paired by name first, then by content.
+Generated 2026-12-22 01:00:32. Assets are paired by name first, then by content.
 
 | type | added | removed | changed |
 |---|---:|---:|---:|
-| code | 28 | 1 | 128 |
+| code | 28 | 1 | 134 |
 | object | 0 | 0 | 10 |
 | script | 18 | 0 | 0 |
 | sprite | 10 | 0 | 0 |
@@ -7521,7 +7521,7 @@ Generated 2026-12-21 23:59:10. Assets are paired by name first, then by content.
 @@ -1,4 +1,5 @@
 -window_set_caption("UNDERTALE");
 +global.mp_no_plural = 0;
-+window_set_caption("UNDERTALE: TÜRKÇE PLUS v3.1.4");
++window_set_caption("UNDERTALE: TÜRKÇE PLUS v3.1.5");
  if (room == room_fire_operatest)
  {
      window_set_caption("UNDERTALE Müzikali");
@@ -11539,6 +11539,61 @@ Generated 2026-12-21 23:59:10. Assets are paired by name first, then by content.
          fade = 1;
 ```
 
+### ~ `gml_Object_obj_shop1_Draw_0` (changed)
+```diff
+--- vanilla/gml_Object_obj_shop1_Draw_0
++++ modded/gml_Object_obj_shop1_Draw_0
+@@ -1,3 +1,4 @@
++scr_setfont(fnt_maintext);
+ glow += (2 / global.fps_scale);
+ glow2 = (floor(sin(glow / 30) * 2) / 32) + 0.125;
+ draw_sprite(spr_shop1_bg, 0, 0, 0);
+```
+
+### ~ `gml_Object_obj_shop2_Draw_0` (changed)
+```diff
+--- vanilla/gml_Object_obj_shop2_Draw_0
++++ modded/gml_Object_obj_shop2_Draw_0
+@@ -1,3 +1,4 @@
++scr_setfont(fnt_maintext);
+ if (menu == 1 || menu == 2)
+ {
+     var wdiff = 2 - global.wstrength;
+```
+
+### ~ `gml_Object_obj_shop3_Draw_0` (changed)
+```diff
+--- vanilla/gml_Object_obj_shop3_Draw_0
++++ modded/gml_Object_obj_shop3_Draw_0
+@@ -1,3 +1,4 @@
++scr_setfont(fnt_maintext);
+ if (menu == 1 || menu == 2)
+ {
+     var wdiff = 12 - global.wstrength;
+```
+
+### ~ `gml_Object_obj_shop4_Draw_0` (changed)
+```diff
+--- vanilla/gml_Object_obj_shop4_Draw_0
++++ modded/gml_Object_obj_shop4_Draw_0
+@@ -1,3 +1,4 @@
++scr_setfont(fnt_maintext);
+ if (menu == 1 || menu == 2)
+ {
+     var soldout = 0;
+```
+
+### ~ `gml_Object_obj_shop5_Draw_0` (changed)
+```diff
+--- vanilla/gml_Object_obj_shop5_Draw_0
++++ modded/gml_Object_obj_shop5_Draw_0
+@@ -1,3 +1,4 @@
++scr_setfont(fnt_maintext);
+ if (global.flag[276] == 0)
+ {
+     itemcost[3] = 1000;
+```
+
 ### ~ `gml_Object_obj_slice_Create_0` (changed)
 ```diff
 --- vanilla/gml_Object_obj_slice_Create_0
@@ -11562,6 +11617,35 @@ Generated 2026-12-21 23:59:10. Assets are paired by name first, then by content.
  snd_play(snd_laz);
  if (image_speed == 0)
  {
+```
+
+### ~ `gml_Object_obj_snowhat_Step_2` (changed)
+```diff
+--- vanilla/gml_Object_obj_snowhat_Step_2
++++ modded/gml_Object_obj_snowhat_Step_2
+@@ -16,6 +16,22 @@
+             gry = choose(1, -1) * random(4);
+             instance_create(x + 10 + grx, y + 12 + gry, obj_snowhatparticle);
+         }
++        if (variable_global_exists("mp_peer_cnt") && global.mp_peer_cnt > 0)
++        {
++            for (var _spi = 0; _spi < global.mp_peer_cnt; _spi += 1)
++            {
++                if (global.mp_p_room[_spi] == room)
++                {
++                    var _spx = global.mp_p_x[_spi] - 1;
++                    var _spy = global.mp_p_y[_spi] - 15;
++                    instance_create(_spx + 10, _spy + 15, obj_snowhatparticle);
++                    repeat (3)
++                    {
++                        instance_create(_spx + 10 + (choose(1, -1) * random(7)), _spy + 12 + (choose(1, -1) * random(4)), obj_snowhatparticle);
++                    }
++                }
++            }
++        }
+         instance_destroy();
+     }
+ }
 ```
 
 ### ~ `gml_Object_obj_soundtest_Draw_0` (changed)
@@ -11928,1157 +12012,22 @@ Generated 2026-12-21 23:59:10. Assets are paired by name first, then by content.
 ```
 
 ### ~ `gml_Object_obj_targetchoice_Step_0` (changed)
-```diff
---- vanilla/gml_Object_obj_targetchoice_Step_0
-+++ modded/gml_Object_obj_targetchoice_Step_0
-@@ -56,11 +56,58 @@
-         {
-             global.damage = round(global.damage * global.stretch * 2);
-         }
-+        var _sim_cnt = 1;
-+        if (variable_global_exists("mp_state") && global.mp_state == 3 && variable_global_exists("mp_peer_cnt") && global.mp_peer_cnt > 0)
-+        {
-+            if (variable_global_exists("mp_bot_active") && global.mp_bot_active == 1 && variable_global_exists("mp_dr_bar_on"))
-+            {
-+                var _bcnt = min(3, array_length_1d(global.mp_dr_bar_on));
-+                for (var _ci = 0; _ci < _bcnt; _ci += 1)
-+                {
-+                    if (global.mp_dr_bar_on[_ci] > 0)
-+                    {
-+                        _sim_cnt += 1;
-+                    }
-+                }
-+            }
-+            else if ((global.mp_is_host == 1 && variable_global_exists("mp_btl_turn_phase") && global.mp_btl_turn_phase == 2) || (global.mp_is_host == 0 && variable_global_exists("mp_dr_host_f") && global.mp_dr_host_f == 1))
-+            {
-+                var _rp_atk = 0;
-+                for (var _ri = 0; _ri < global.mp_peer_cnt; _ri += 1)
-+                {
-+                    if (global.mp_p_hp[_ri] > 0)
-+                    {
-+                        _rp_atk += 1;
-+                    }
-+                }
-+                _sim_cnt += max(1, _rp_atk);
-+            }
-+        }
-+        if (_sim_cnt >= 2)
-+        {
-+            var _tmult = (_sim_cnt >= 4) ? 1.55 : ((_sim_cnt == 3) ? 1.4 : 1.25);
-+            var _share = _tmult / _sim_cnt;
-+            global.damage = max(1, round(global.damage * _share));
-+            if (!variable_global_exists("mp_dr_combo_dmg"))
-+            {
-+                global.mp_dr_combo_dmg = 0;
-+            }
-+            global.mp_dr_combo_dmg += global.damage;
-+            global.mp_toast = "CO-OP KOMBO x" + string(_tmult) + "! Takim: -" + string(global.mp_dr_combo_dmg) + " HP";
-+            global.mp_toast_t = 110;
-+            trophy_unlock("coop_combo");
-+        }
-+        var _my_sl = variable_global_exists("soul_active_id") ? global.soul_active_id : 0;
-         with (mons)
-         {
-             takedamage = global.damage;
-         }
-+        global.mp_slice_soul = _my_sl;
-         instance_create((mons.x + (wd / 2)) - 5, mons.y - 5, obj_slice);
-+        if (variable_global_exists("mp_state") && global.mp_state == 3 && (!variable_global_exists("mp_bot_active") || global.mp_bot_active == 0) && variable_global_exists("mp_fn_send_event") && global.mp_fn_send_event >= 0)
-+        {
-+            external_call(global.mp_fn_send_event, "BATTLE_ACT_ATK|" + string(global.mytarget) + "|" + string(floor(global.damage)) + "|" + string(_my_sl) + "|" + string(global.weapon));
-+        }
-         global.hurtanim[global.mytarget] = 1;
-         image_speed = 0.4 / global.fps_scale;
-     }
-```
+(+47/-0 lines; full diff omitted)
 
 ### ~ `gml_Object_obj_targetchoicefist_Step_0` (changed)
-```diff
---- vanilla/gml_Object_obj_targetchoicefist_Step_0
-+++ modded/gml_Object_obj_targetchoicefist_Step_0
-@@ -46,7 +46,7 @@
-             instance_create(mons.x + (wd / 2), mons.y + (ht / 2), obj_strongpunch);
-         }
-     }
--    if (punchtime == maxpunchtime || punches == maxpunches)
-+    if (punchtime >= maxpunchtime || punches == maxpunches)
-     {
-         if (punches == 0)
-         {
-@@ -54,12 +54,57 @@
-         }
-         else
-         {
--            global.damagetimer = 10;
-+            global.damagetimer = 10 * global.fps_scale;
-             punchtime = maxpunchtime + 1;
-             global.damage = ceil(global.damage * (punches / maxpunches));
-+            var _sim_f = 1;
-+            if (variable_global_exists("mp_state") && global.mp_state == 3 && variable_global_exists("mp_peer_cnt") && global.mp_peer_cnt > 0)
-+            {
-+                if (variable_global_exists("mp_bot_active") && global.mp_bot_active == 1 && variable_global_exists("mp_dr_bar_on"))
-+                {
-+                    var _bcnt_f = min(3, array_length_1d(global.mp_dr_bar_on));
-+                    for (var _ci_f = 0; _ci_f < _bcnt_f; _ci_f += 1)
-+                    {
-+                        if (global.mp_dr_bar_on[_ci_f] > 0)
-+                        {
-+                            _sim_f += 1;
-+                        }
-+                    }
-+                }
-+                else if ((global.mp_is_host == 1 && variable_global_exists("mp_btl_turn_phase") && global.mp_btl_turn_phase == 2) || (global.mp_is_host == 0 && variable_global_exists("mp_dr_host_f") && global.mp_dr_host_f == 1))
-+                {
-+                    var _rp_f = 0;
-+                    for (var _ri_f = 0; _ri_f < global.mp_peer_cnt; _ri_f += 1)
-+                    {
-+                        if (global.mp_p_hp[_ri_f] > 0)
-+                        {
-+                            _rp_f += 1;
-+                        }
-+                    }
-+                    _sim_f += max(1, _rp_f);
-+                }
-+            }
-+            if (_sim_f >= 2)
-+            {
-+                var _tmult_f = (_sim_f >= 4) ? 1.55 : ((_sim_f == 3) ? 1.4 : 1.25);
-+                global.damage = max(1, round(global.damage * (_tmult_f / _sim_f)));
-+                if (!variable_global_exists("mp_dr_combo_dmg"))
-+                {
-+                    global.mp_dr_combo_dmg = 0;
-+                }
-+                global.mp_dr_combo_dmg += global.damage;
-+                global.mp_toast = "CO-OP KOMBO x" + string(_tmult_f) + "! Takim: -" + string(global.mp_dr_combo_dmg) + " HP";
-+                global.mp_toast_t = 110;
-+                trophy_unlock("coop_combo");
-+            }
-+            var _my_sl_f = variable_global_exists("soul_active_id") ? global.soul_active_id : 0;
-             with (mons)
-             {
-                 takedamage = global.damage;
-+            }
-+            if (variable_global_exists("mp_state") && global.mp_state == 3 && (!variable_global_exists("mp_bot_active") || global.mp_bot_active == 0) && variable_global_exists("mp_fn_send_event") && global.mp_fn_send_event >= 0)
-+            {
-+                external_call(global.mp_fn_send_event, "BATTLE_ACT_ATK|" + string(global.mytarget) + "|" + string(floor(global.damage)) + "|" + string(_my_sl_f) + "|" + string(global.weapon));
-             }
-             global.hurtanim[global.mytarget] = 1;
-             if (instance_exists(obj_pressZ))
-```
+(+47/-2 lines; full diff omitted)
 
 ### ~ `gml_Object_obj_targetchoiceshoe_Step_0` (changed)
-```diff
---- vanilla/gml_Object_obj_targetchoiceshoe_Step_0
-+++ modded/gml_Object_obj_targetchoiceshoe_Step_0
-@@ -44,11 +44,57 @@
-         {
-             global.damage = round(global.damage * global.stretch * 2);
-         }
-+        var _sim_s = 1;
-+        if (variable_global_exists("mp_state") && global.mp_state == 3 && variable_global_exists("mp_peer_cnt") && global.mp_peer_cnt > 0)
-+        {
-+            if (variable_global_exists("mp_bot_active") && global.mp_bot_active == 1 && variable_global_exists("mp_dr_bar_on"))
-+            {
-+                var _bcnt_s = min(3, array_length_1d(global.mp_dr_bar_on));
-+                for (var _ci_s = 0; _ci_s < _bcnt_s; _ci_s += 1)
-+                {
-+                    if (global.mp_dr_bar_on[_ci_s] > 0)
-+                    {
-+                        _sim_s += 1;
-+                    }
-+                }
-+            }
-+            else if ((global.mp_is_host == 1 && variable_global_exists("mp_btl_turn_phase") && global.mp_btl_turn_phase == 2) || (global.mp_is_host == 0 && variable_global_exists("mp_dr_host_f") && global.mp_dr_host_f == 1))
-+            {
-+                var _rp_s = 0;
-+                for (var _ri_s = 0; _ri_s < global.mp_peer_cnt; _ri_s += 1)
-+                {
-+                    if (global.mp_p_hp[_ri_s] > 0)
-+                    {
-+                        _rp_s += 1;
-+                    }
-+                }
-+                _sim_s += max(1, _rp_s);
-+            }
-+        }
-+        if (_sim_s >= 2)
-+        {
-+            var _tmult_s = (_sim_s >= 4) ? 1.55 : ((_sim_s == 3) ? 1.4 : 1.25);
-+            global.damage = max(1, round(global.damage * (_tmult_s / _sim_s)));
-+            if (!variable_global_exists("mp_dr_combo_dmg"))
-+            {
-+                global.mp_dr_combo_dmg = 0;
-+            }
-+            global.mp_dr_combo_dmg += global.damage;
-+            global.mp_toast = "CO-OP KOMBO x" + string(_tmult_s) + "! Takim: -" + string(global.mp_dr_combo_dmg) + " HP";
-+            global.mp_toast_t = 110;
-+            trophy_unlock("coop_combo");
-+        }
-+        var _my_sl = variable_global_exists("soul_active_id") ? global.soul_active_id : 0;
-         with (mons)
-         {
-             takedamage = global.damage;
-         }
-+        global.mp_slice_soul = _my_sl;
-         instance_create((mons.x + (mons.sprite_width / 2)) - 5, mons.y - 5, obj_slice);
-+        if (variable_global_exists("mp_state") && global.mp_state == 3 && (!variable_global_exists("mp_bot_active") || global.mp_bot_active == 0) && variable_global_exists("mp_fn_send_event") && global.mp_fn_send_event >= 0)
-+        {
-+            external_call(global.mp_fn_send_event, "BATTLE_ACT_ATK|" + string(global.mytarget) + "|" + string(floor(global.damage)) + "|" + string(_my_sl) + "|" + string(global.weapon));
-+        }
-         global.hurtanim[global.mytarget] = 1;
-         image_speed = 0.4 / global.fps_scale;
-     }
-```
+(+46/-0 lines; full diff omitted)
 
 ### ~ `gml_Object_obj_tembody_Alarm_9` (changed)
-```diff
---- vanilla/gml_Object_obj_tembody_Alarm_9
-+++ modded/gml_Object_obj_tembody_Alarm_9
-@@ -1,1 +1,1 @@
--audio_play_sound(snd_grandpatemi, 50, false);
-+snd_play(snd_grandpatemi);
-```
+(+1/-1 lines; full diff omitted)
 
 ### ~ `gml_Object_obj_time_Create_0` (changed)
-```diff
---- vanilla/gml_Object_obj_time_Create_0
-+++ modded/gml_Object_obj_time_Create_0
-@@ -118,20 +118,51 @@
- global.endsong_loaded = 0;
- control_init();
- scr_kanatype_init();
-+global.gp_active_id = -1;
-+global.gp_connected = 0;
-+global.using_gamepad = 0;
-+global.gp_prev_conn = 0;
-+global.gp_scan_t = 0;
-+global.gp_pause_btn = 32778;
-+global.skin_orig_saved = 0;
-+global.skin_active_name = "";
-+global.skin_active_dir = "";
-+global.skin_boot_loaded = 0;
-+global.soul_active_id = 0;
-+global.soul_active_png = "";
-+global.mp_mode = 0;
-+global.mp_dll_ready = 0;
-+global.mp_steam_ok = 0;
-+global.mp_my_name = "";
-+global.mp_state = 0;
-+global.mp_lobby_id = "0";
-+global.mp_is_host = 0;
-+global.mp_member_cnt = 0;
-+global.mp_status_msg = "";
-+global.mp_peer_cnt = 0;
-+global.mp_toast = "";
-+global.mp_toast_t = 0;
-+global.mp_chat_open = 0;
-+global.mp_chat_str = "";
-+global.mp_local_chat = "";
-+global.mp_local_chat_t = 0;
-+global.mp_btl_sync_state = 0;
-+global.mp_btl_sync_bg = 0;
-+global.mp_btl_sync_t = 0;
-+global.mp_warp_pending = 0;
-+global.mp_warp_room = -1;
-+global.mp_warp_x = 0;
-+global.mp_warp_y = 0;
- if (!variable_global_exists("text_data_en"))
- {
-     script_execute(textdata_en);
- }
--global.language = substr(global.locale, 1, 2);
--if (global.language != "ja" && global.language != "ru")
--{
--    global.language = "en";
--}
-+global.language = "en";
- if (!variable_global_exists("trophy_init_complete"))
- {
-     global.trophy_init_complete = 0;
-     trophy_ts = -1;
- }
- global.mod_name = "UNDERTALE: TÜRKÇE PLUS";
--global.mod_version = "v1.5";
--window_set_caption("UNDERTALE: TÜRKÇE PLUS v1.5");
-+global.mod_version = "v3.1.4";
-+window_set_caption("UNDERTALE: TÜRKÇE PLUS v3.1.4");
-```
+(+38/-7 lines; full diff omitted)
 
 ### ~ `gml_Object_obj_time_Draw_77` (changed)
-```diff
---- vanilla/gml_Object_obj_time_Draw_77
-+++ modded/gml_Object_obj_time_Draw_77
-@@ -1,3 +1,36 @@
-+if (variable_global_exists("soul_small_dirty") && global.soul_small_dirty == 1)
-+{
-+    global.soul_small_dirty = 0;
-+    if ((!variable_global_exists("soul_active_id") || global.soul_active_id == 0) && (!variable_global_exists("soul_active_png") || global.soul_active_png == ""))
-+    {
-+        if (variable_global_exists("skin_orig_hsm") && sprite_exists(global.skin_orig_hsm))
-+        {
-+            sprite_assign(spr_heartsmall, global.skin_orig_hsm);
-+            sprite_set_offset(spr_heartsmall, 0, 0);
-+        }
-+    }
-+    else
-+    {
-+        var _hsf = surface_create(9, 9);
-+        if (surface_exists(_hsf))
-+        {
-+            surface_set_target(_hsf);
-+            draw_clear_alpha(c_black, 0);
-+            draw_set_alpha(1);
-+            draw_set_color(c_white);
-+            draw_sprite_stretched(spr_heart, 0, 0, 0, 9, 9);
-+            surface_reset_target();
-+            var _hns = sprite_create_from_surface(_hsf, 0, 0, 9, 9, false, false, 0, 0);
-+            if (sprite_exists(_hns))
-+            {
-+                sprite_assign(spr_heartsmall, _hns);
-+                sprite_set_offset(spr_heartsmall, 0, 0);
-+                sprite_delete(_hns);
-+            }
-+            surface_free(_hsf);
-+        }
-+    }
-+}
- var ww = window_get_width();
- var wh = window_get_height();
- if (ww <= 0 || wh <= 0 || !surface_exists(application_surface))
-@@ -21,9 +54,12 @@
- shader_reset();
- draw_set_blend_mode(bm_normal);
- texture_set_interpolation(false);
--draw_set_color(c_black);
- draw_set_alpha(1);
--ossafe_fill_rectangle(0, 0, ww - 1, wh - 1);
-+if (xx > 0 || yy > 0 || (sw * global.window_scale) < ww || (sh * global.window_scale) < wh)
-+{
-+    draw_set_color(c_black);
-+    ossafe_fill_rectangle(0, 0, ww - 1, wh - 1);
-+}
- draw_set_color(c_white);
- if (global.screen_border_active && global.screen_border_id > 0 && global.screen_border_alpha > 0 && wh > 0 && (ww / wh) >= 1.5)
- {
-@@ -58,9 +94,17 @@
-     {
-         _ba = 0.9 * (_bt / _fade_lim);
-     }
-+    var _bkey = "[F6]";
-+    if (variable_global_exists("using_gamepad") && global.using_gamepad == 1 && variable_global_exists("gp_active_id") && global.gp_active_id >= 0 && variable_global_exists("gp_pause_btn") && global.gp_pause_btn >= 0)
-+    {
-+        _bkey = "[" + scr_gpname(global.gp_pause_btn) + "]";
-+    }
-+    scr_setfont(fnt_small);
-+    var _bkw = string_width(_bkey);
-+    var _blw = string_width("AYARLAR");
-     var _bx = xx + (5 * _busc);
-     var _by = yy + (4 * _busc);
--    var _bw = 74 * _busc;
-+    var _bw = (_bkw + _blw + 13) * _busc;
-     var _bh = 13 * _busc;
-     draw_set_alpha(_ba * 0.78);
-     draw_set_color(c_black);
-@@ -68,13 +112,12 @@
-     draw_set_alpha(_ba);
-     draw_set_color(c_yellow);
-     draw_rectangle(_bx, _by, _bx + _bw, _by + _bh, true);
--    scr_setfont(fnt_small);
-     draw_set_halign(fa_left);
-     draw_set_valign(fa_top);
-     draw_set_color(c_yellow);
--    draw_text_transformed(_bx + (4 * _busc), _by + (2 * _busc), "[F6]", _busc, _busc, 0);
-+    draw_text_transformed(_bx + (4 * _busc), _by + (2 * _busc), _bkey, _busc, _busc, 0);
-     draw_set_color(c_white);
--    draw_text_transformed(_bx + (27 * _busc), _by + (2 * _busc), "AYARLAR", _busc, _busc, 0);
-+    draw_text_transformed(_bx + ((_bkw + 8) * _busc), _by + (2 * _busc), "AYARLAR", _busc, _busc, 0);
-     draw_set_alpha(1);
-     draw_set_color(c_white);
- }
-@@ -95,7 +138,7 @@
-     var _cc;
-     _cc[_cn] = 65535;
-     _cn++;
--    _cl[_cn] = "Sürüm v1.5  |  60 FPS + SaveMod";
-+    _cl[_cn] = "Sürüm v3.1.4  |  60 FPS + SaveMod + Co-op";
-     _cc[_cn] = 16776960;
-     _cn++;
-     _cl[_cn] = "";
-@@ -116,6 +159,33 @@
-     _cl[_cn] = "";
-     _cc[_cn] = 16777215;
-     _cn++;
-+    _cl[_cn] = "- KODLAMA YARDIMI -";
-+    _cc[_cn] = 65535;
-+    _cn++;
-+    _cl[_cn] = "Mercimekcik";
-+    _cc[_cn] = 16777215;
-+    _cn++;
-+    _cl[_cn] = "Kodlamada Yardımcı";
-+    _cc[_cn] = 12632256;
-+    _cn++;
-+    _cl[_cn] = "";
-+    _cc[_cn] = 16777215;
-+    _cn++;
-+    _cl[_cn] = "- PLAYTESTERS -";
-+    _cc[_cn] = 65535;
-+    _cn++;
-+    _cl[_cn] = "Neon";
-+    _cc[_cn] = 16777215;
-+    _cn++;
-+    _cl[_cn] = "Combine Elit";
-+    _cc[_cn] = 16777215;
-+    _cn++;
-+    _cl[_cn] = "Bug Bulma & Test Yardımı";
-+    _cc[_cn] = 12632256;
-+    _cn++;
-+    _cl[_cn] = "";
-+    _cc[_cn] = 16777215;
-+    _cn++;
-     _cl[_cn] = "- 60 FPS MODU -";
-     _cc[_cn] = 65535;
-     _cn++;
-@@ -218,7 +288,20 @@
-     ossafe_fill_rectangle(xx, yy + (214 * _usc), xx + _gw, yy + _gh);
-     scr_setfont(fnt_small);
-     draw_set_color(c_gray);
--    draw_text_transformed(xx + (160 * _usc), yy + (222 * _usc), variable_global_exists("key_up") ? (scr_keyname(global.key_up) + "/" + scr_keyname(global.key_down) + ": KAYDIR  " + scr_keyname(global.key_confirm) + ": DURAKLAT  " + scr_keyname(global.key_cancel) + "/ESC: GEC") : "YUKARI/ASAGI: KAYDIR  Z: DURAKLAT  X/ESC: GEC", _usc, _usc, 0);
-+    var _cr_ft = "YUKARI/ASAGI: KAYDIR  Z: DURAKLAT  X/ESC: GEC";
-+    if (variable_global_exists("using_gamepad") && global.using_gamepad == 1)
-+    {
-+        var _cgc = (variable_global_exists("gp_active_id") && global.gp_active_id >= 0 && variable_global_exists("gp_btn0")) ? scr_gpname(global.gp_btn0) : ("TUS " + string(global.button0));
-+        var _cgx = (variable_global_exists("gp_active_id") && global.gp_active_id >= 0 && variable_global_exists("gp_btn1")) ? scr_gpname(global.gp_btn1) : ("TUS " + string(global.button1));
-+        _cr_ft = "YUKARI/ASAGI: KAYDIR  " + _cgc + ": DURAKLAT  " + _cgx + ": GEC";
-+    }
-+    else if (variable_global_exists("key_up"))
-+    {
-+        _cr_ft = scr_keyname(global.key_up) + "/" + scr_keyname(global.key_down) + ": KAYDIR  " + scr_keyname(global.key_confirm) + ": DURAKLAT  " + scr_keyname(global.key_cancel) + "/ESC: GEC";
-+    }
-+    var _cr_fw = string_width(_cr_ft);
-+    var _cr_fsc = (_cr_fw > 308) ? ((308 / _cr_fw) * _usc) : _usc;
-+    draw_text_transformed(xx + (160 * _usc), yy + (222 * _usc), _cr_ft, _cr_fsc, _usc, 0);
-     draw_set_halign(fa_left);
-     draw_set_valign(fa_top);
-     draw_set_color(c_white);
-@@ -269,11 +352,13 @@
-     var _cw = 152 * _asc;
-     var _ch = 30 * _asc;
-     var _pad = 5 * _asc;
--    var _tx = _aww - _cw - _pad;
--    var _cx = (_aww + (6 * _asc)) - (((_aww + (6 * _asc)) - _tx) * _prog);
-+    var _mp_hud_on = variable_global_exists("mp_state") && global.mp_state == 3 && room != room_battle && room != room_floweybattle && room != room_floweyx && room != room_savesettings && room != room_intromenu && room != room_settings;
-+    var _tx = _mp_hud_on ? _pad : (_aww - _cw - _pad);
-+    var _cx = _mp_hud_on ? ((-_cw - (6 * _asc)) + ((_tx + _cw + (6 * _asc)) * _prog)) : ((_aww + (6 * _asc)) - (((_aww + (6 * _asc)) - _tx) * _prog));
-     var _cy = _pad;
-     var _rk = global.ach_rank[_aid];
-     var _is_fire = _rk == 4;
-+    var _is_coop_a = _aid >= 26 && _aid <= 37;
-     var _flk = 0.5 + (0.5 * sin(current_time / 65));
-     var _rcol = make_color_rgb(205, 127, 50);
-     var _rtxt = "BRONZ";
-@@ -289,8 +374,8 @@
-     }
-     else if (_rk == 3)
-     {
--        _rcol = make_color_rgb(115, 245, 255);
--        _rtxt = "PLATİN";
-+        _rcol = _is_coop_a ? merge_color(make_color_rgb(255, 185, 65), make_color_rgb(115, 245, 255), _flk) : make_color_rgb(115, 245, 255);
-+        _rtxt = _is_coop_a ? "CO-OP PLATİN" : "PLATİN";
-     }
-     else if (_is_fire)
-     {
-@@ -342,7 +427,7 @@
-     var _maxw = 116;
-     scr_setfont(fnt_maintext);
-     draw_set_color(_rcol);
--    var _hdr = _is_fire ? "GİZLİ BAŞARIM AÇILDI!" : ("BAŞARIM AÇILDI (" + _rtxt + ")");
-+    var _hdr = _is_fire ? "GİZLİ BAŞARIM AÇILDI!" : (_is_coop_a ? ("CO-OP BAŞARIM (" + _rtxt + ")") : ("BAŞARIM AÇILDI (" + _rtxt + ")"));
-     var _hsc = min(0.46, _maxw / max(1, string_width(_hdr))) * _asc;
-     draw_text_transformed(_tx0, _cy + (3 * _asc), _hdr, _hsc, _hsc, 0);
-     draw_set_color(_is_fire ? make_color_rgb(255, 225, 160) : c_white);
-@@ -358,3 +443,681 @@
-     draw_set_halign(fa_left);
-     draw_set_valign(fa_top);
- }
-+var _mp_usc = (sw * global.window_scale) / 320;
-+var _mp_gw = sw * global.window_scale;
-+var _mp_gh = sh * global.window_scale;
-+if (variable_global_exists("mp_state") && global.mp_state == 3)
-+{
-+    var _in_any_btl = room == room_battle || room == room_floweybattle || room == room_floweyx;
-+    if (_in_any_btl && global.mp_peer_cnt > 0)
-+    {
-+        var _bsc = _mp_gw / 640;
-+        var _im_dead_d = variable_global_exists("mp_btl_dead") && global.mp_btl_dead == 1;
-+        var _show_psoul = 0;
-+        if (room == room_battle)
-+        {
-+            var _bc_won = instance_exists(obj_battlecontroller) && obj_battlecontroller.won == 1;
-+            var _h_vis = (instance_exists(obj_heart) && obj_heart.x > 0 && obj_heart.y > 0) || (instance_exists(obj_heart_sansbattle) && obj_heart_sansbattle.x > 0 && obj_heart_sansbattle.y > 0);
-+            if (!_bc_won && variable_global_exists("mnfight") && global.mnfight == 2 && (_h_vis || _im_dead_d))
-+            {
-+                _show_psoul = 1;
-+            }
-+        }
-+        else if (room == room_floweybattle)
-+        {
-+            if (instance_exists(obj_fakeheart) && obj_fakeheart.x > 0 && obj_fakeheart.y > 0)
-+            {
-+                _show_psoul = 1;
-+            }
-+        }
-+        else if (room == room_floweyx)
-+        {
-+            if (instance_exists(obj_vsflowey_heart) && obj_vsflowey_heart.x > 0 && obj_vsflowey_heart.y > 0)
-+            {
-+                _show_psoul = 1;
-+            }
-+        }
-+        if (_show_psoul == 1)
-+        {
-+            scr_setfont(fnt_small);
-+            draw_set_halign(fa_center);
-+            draw_set_valign(fa_top);
-+            for (var _bi = 0; _bi < global.mp_peer_cnt; _bi += 1)
-+            {
-+                if (global.mp_p_btl[_bi] == 1 && global.mp_p_hp[_bi] > 0 && global.mp_p_x[_bi] > 0 && global.mp_p_y[_bi] > 0)
-+                {
-+                    var _bss = scr_mp_soul_sprite(global.mp_p_soul[_bi]);
-+                    var _dpx = global.mp_p_x[_bi];
-+                    var _dpy = global.mp_p_y[_bi];
-+                    if (instance_exists(obj_lborder) && instance_exists(obj_rborder) && instance_exists(obj_uborder) && instance_exists(obj_dborder))
-+                    {
-+                        _dpx = clamp(_dpx, obj_lborder.x + 6, max(obj_lborder.x + 8, obj_rborder.x - 18));
-+                        _dpy = clamp(_dpy, obj_uborder.y + 6, max(obj_uborder.y + 8, obj_dborder.y - 18));
-+                    }
-+                    var _bx = xx + (_dpx * _bsc);
-+                    var _by = yy + (_dpy * _bsc);
-+                    var _salp = 0.88;
-+                    if (variable_global_exists("mp_bot_active") && global.mp_bot_active == 1 && variable_global_exists("mp_bot_inv") && array_length_1d(global.mp_bot_inv) > _bi && global.mp_bot_inv[_bi] > 0)
-+                    {
-+                        _salp = ((floor(current_time / 60) % 2) == 0) ? 0.3 : 0.9;
-+                    }
-+                    if (sprite_exists(_bss))
-+                    {
-+                        draw_sprite_ext(_bss, 0, _bx, _by, _bsc, _bsc, 0, c_white, _salp);
-+                    }
-+                    var _bn = global.mp_p_name[_bi];
-+                    if (string_length(_bn) > 9)
-+                    {
-+                        _bn = string_copy(_bn, 1, 9);
-+                    }
-+                    draw_set_alpha(_salp);
-+                    draw_set_color(c_black);
-+                    draw_text_transformed(_bx + (8 * _bsc) + _bsc, _by + (17 * _bsc) + _bsc, _bn, _mp_usc * 0.56, _mp_usc * 0.56, 0);
-+                    draw_set_color(make_color_rgb(255, 195, 110));
-+                    draw_text_transformed(_bx + (8 * _bsc), _by + (17 * _bsc), _bn, _mp_usc * 0.56, _mp_usc * 0.56, 0);
-+                }
-+            }
-+            draw_set_alpha(1);
-+            draw_set_halign(fa_left);
-+        }
-+        var _p_tot = min(6, 1 + global.mp_peer_cnt);
-+        var _bc_won2 = room == room_battle && instance_exists(obj_battlecontroller) && obj_battlecontroller.won == 1;
-+        var _dock_box = room == room_battle && !_bc_won2 && instance_exists(obj_uborder) && instance_exists(obj_lborder) && instance_exists(obj_rborder) && variable_global_exists("mnfight") && global.mnfight == 0 && (obj_rborder.x - obj_lborder.x) >= 340;
-+        var _card_w = (_p_tot <= 2) ? 210 : ((_p_tot == 3) ? 174 : ((_p_tot == 4) ? 138 : ((_p_tot == 5) ? 112 : 94)));
-+        var _card_h = _dock_box ? 28 : 26;
-+        var _gap = (_p_tot <= 2) ? (_dock_box ? 34 : 20) : ((_p_tot >= 5) ? 4 : 8);
-+        var _tot_w = (_p_tot * _card_w) + ((_p_tot - 1) * _gap);
-+        var _start_x = 320 - (_tot_w * 0.5);
-+        var _cy1 = 6;
-+        var _cy2 = 32;
-+        var _top_bub = 0;
-+        if (room == room_battle && !_dock_box)
-+        {
-+            if (instance_exists(OBJ_WRITER))
-+            {
-+                with (OBJ_WRITER)
-+                {
-+                    if (y < 96)
-+                    {
-+                        _top_bub = 1;
-+                    }
-+                }
-+            }
-+            if (!_top_bub && (instance_exists(OBJ_BLCON) || instance_exists(obj_blconsm) || instance_exists(obj_blconwdflowey) || instance_exists(obj_blconwideslave)))
-+            {
-+                _top_bub = 1;
-+            }
-+        }
-+        if (_dock_box)
-+        {
-+            _start_x = ((obj_lborder.x + obj_rborder.x) * 0.5) - (_tot_w * 0.5);
-+            _cy2 = obj_uborder.y;
-+            _cy1 = _cy2 - _card_h;
-+        }
-+        else if (_top_bub == 1)
-+        {
-+            _cy1 = 354;
-+            _cy2 = 380;
-+        }
-+        var _act_turn_ci = -1;
-+        if (room == room_battle && !_bc_won2 && variable_global_exists("mnfight") && global.mnfight == 0)
-+        {
-+            if (variable_global_exists("myfight") && global.myfight == 5)
-+            {
-+                var _bsel = (variable_global_exists("mp_bot_active") && global.mp_bot_active == 1 && variable_global_exists("mp_dr_bot_sel")) ? clamp(global.mp_dr_bot_sel, 0, max(0, _p_tot - 2)) : 0;
-+                _act_turn_ci = 1 + _bsel;
-+            }
-+            else if (variable_global_exists("myfight") && global.myfight == 0 && !_im_dead_d)
-+            {
-+                _act_turn_ci = 0;
-+            }
-+        }
-+        for (var _ci = 0; _ci < _p_tot; _ci += 1)
-+        {
-+            var _cnm = "";
-+            var _chp = 20;
-+            var _cmhp = 20;
-+            var _csl = 0;
-+            var _cdead = 0;
-+            if (_ci == 0)
-+            {
-+                _cnm = variable_global_exists("charname") ? string_upper(string(global.charname)) : "FRISK";
-+                _chp = _im_dead_d ? 0 : (variable_global_exists("hp") ? max(0, floor(global.hp)) : 20);
-+                _cmhp = variable_global_exists("maxhp") ? max(1, floor(global.maxhp)) : 20;
-+                _csl = variable_global_exists("soul_active_id") ? global.soul_active_id : 0;
-+                _cdead = _im_dead_d ? 1 : 0;
-+            }
-+            else
-+            {
-+                var _pi = _ci - 1;
-+                _cnm = string_upper(string(global.mp_p_name[_pi]));
-+                _chp = max(0, floor(global.mp_p_hp[_pi]));
-+                _cmhp = max(1, floor(global.mp_p_mhp[_pi]));
-+                _csl = global.mp_p_soul[_pi];
-+                _cdead = (_chp <= 0) ? 1 : 0;
-+            }
-+            if (string_length(_cnm) > 7)
-+            {
-+                _cnm = string_copy(_cnm, 1, 7);
-+            }
-+            var _is_cur_t = _act_turn_ci == _ci && _cdead == 0;
-+            var _pcol = _cdead ? make_color_rgb(130, 45, 45) : scr_mp_soul_color(_csl);
-+            var _bcol = _is_cur_t ? merge_color(_pcol, c_yellow, 0.45 + (0.35 * sin(current_time / 120))) : _pcol;
-+            var _cx1 = xx + ((_start_x + (_ci * (_card_w + _gap))) * _bsc);
-+            var _cx2 = _cx1 + (_card_w * _bsc);
-+            var _lift = (_is_cur_t && _dock_box) ? (3 * _bsc) : 0;
-+            var _sy1 = (yy + (_cy1 * _bsc)) - _lift;
-+            var _sy2 = yy + (_cy2 * _bsc);
-+            var _bw = max(1, round((_is_cur_t ? 2.5 : 2) * _bsc));
-+            draw_set_alpha(0.92);
-+            draw_set_color(_cdead ? make_color_rgb(24, 6, 6) : c_black);
-+            ossafe_fill_rectangle(_cx1, _sy1, _cx2, _sy2);
-+            draw_set_alpha(1);
-+            draw_set_color(_bcol);
-+            ossafe_fill_rectangle(_cx1, _sy1, _cx2, _sy1 + _bw);
-+            ossafe_fill_rectangle(_cx1, _sy1, _cx1 + _bw, _sy2);
-+            ossafe_fill_rectangle(_cx2 - _bw, _sy1, _cx2, _sy2);
-+            if (!_dock_box)
-+            {
-+                ossafe_fill_rectangle(_cx1, _sy2 - _bw, _cx2, _sy2);
-+            }
-+            if (_is_cur_t)
-+            {
-+                scr_setfont(fnt_small);
-+                draw_set_halign(fa_center);
-+                draw_set_valign(fa_top);
-+                draw_set_color(c_yellow);
-+                draw_text_transformed((_cx1 + _cx2) * 0.5, _sy1 - (11 * _bsc), "SIRA", 1.05 * _bsc, 1.05 * _bsc, 0);
-+                draw_set_halign(fa_left);
-+            }
-+            var _cspr = scr_mp_soul_sprite(_csl);
-+            if (sprite_exists(_cspr))
-+            {
-+                draw_sprite_ext(_cspr, 0, _cx1 + (7 * _bsc), _sy1 + (7 * _bsc), 0.72 * _bsc, 0.72 * _bsc, 0, _cdead ? c_gray : c_white, _cdead ? 0.5 : 1);
-+            }
-+            scr_setfont(fnt_small);
-+            draw_set_valign(fa_top);
-+            draw_set_halign(fa_left);
-+            draw_set_color(_cdead ? make_color_rgb(210, 90, 90) : (_is_cur_t ? c_yellow : c_white));
-+            if (_p_tot >= 5 && string_length(_cnm) > 5)
-+            {
-+                _cnm = string_copy(_cnm, 1, 5);
-+            }
-+            var _nsc = ((_p_tot <= 2) ? 1.25 : ((_p_tot >= 5) ? 0.85 : 1.05)) * _bsc;
-+            draw_text_transformed(_cx1 + (((_p_tot >= 5) ? 19 : 22) * _bsc), _sy1 + (((_p_tot >= 5) ? 4 : 8) * _bsc), _cnm, _nsc, _nsc, 0);
-+            var _hbar_w = (_p_tot <= 2) ? 54 : ((_p_tot == 3) ? 40 : ((_p_tot == 4) ? 28 : 34));
-+            var _hbar_x1 = (_p_tot >= 5) ? (_cx1 + (19 * _bsc)) : (_cx2 - ((_hbar_w + ((_p_tot >= 4) ? 42 : 54)) * _bsc));
-+            var _hbar_y1 = _sy1 + (((_p_tot >= 5) ? 16 : 9) * _bsc);
-+            var _hbar_y2 = _sy1 + (((_p_tot >= 5) ? 23 : 19) * _bsc);
-+            var _hfrac = clamp(_chp / _cmhp, 0, 1);
-+            draw_set_color(_cdead ? make_color_rgb(70, 15, 15) : c_red);
-+            ossafe_fill_rectangle(_hbar_x1, _hbar_y1, _hbar_x1 + (_hbar_w * _bsc), _hbar_y2);
-+            draw_set_color(c_yellow);
-+            if (_hfrac > 0)
-+            {
-+                ossafe_fill_rectangle(_hbar_x1, _hbar_y1, _hbar_x1 + (_hbar_w * _hfrac * _bsc), _hbar_y2);
-+            }
-+            draw_set_halign(fa_right);
-+            draw_set_color(_cdead ? make_color_rgb(255, 95, 95) : c_white);
-+            var _hsc = ((_p_tot <= 2) ? 1.2 : ((_p_tot >= 5) ? 0.82 : 1)) * _bsc;
-+            draw_text_transformed(_cx2 - (4 * _bsc), _sy1 + (((_p_tot >= 5) ? 15 : 8) * _bsc), _cdead ? "OLU" : (string(_chp) + "/" + string(_cmhp)), _hsc, _hsc, 0);
-+            draw_set_halign(fa_left);
-+        }
-+        if (_im_dead_d && room == room_battle)
-+        {
-+            var _rlft = variable_global_exists("mp_btl_revive_left") ? global.mp_btl_revive_left : 0;
-+            var _sp_txt = "IZLEYICI MODU (OLDUN) - ARKADASIN DEVAM EDIYOR" + ((_rlft > 0) ? "  [1 CANLANDIRMA HAKKI]" : "");
-+            var _sx1 = xx + (60 * _bsc);
-+            var _sx2 = xx + (580 * _bsc);
-+            var _sy_b1 = yy + (454 * _bsc);
-+            var _sy_b2 = yy + (476 * _bsc);
-+            draw_set_alpha(0.88);
-+            draw_set_color(make_color_rgb(45, 8, 8));
-+            ossafe_fill_rectangle(_sx1, _sy_b1, _sx2, _sy_b2);
-+            draw_set_alpha(1);
-+            draw_set_color(make_color_rgb(255, 95, 95));
-+            draw_rectangle(_sx1, _sy_b1, _sx2, _sy_b2, true);
-+            scr_setfont(fnt_small);
-+            draw_set_halign(fa_center);
-+            draw_set_valign(fa_top);
-+            draw_set_color(c_white);
-+            draw_text_transformed(xx + (320 * _bsc), _sy_b1 + (5 * _bsc), _sp_txt, 1.05 * _bsc, 1.05 * _bsc, 0);
-+            draw_set_halign(fa_left);
-+        }
-+        if (room == room_battle && instance_exists(obj_lborder) && instance_exists(obj_uborder))
-+        {
-+            if (variable_global_exists("mnfight") && global.mnfight == 0 && variable_global_exists("myfight") && global.myfight == 0 && variable_global_exists("bmenuno") && global.bmenuno == 12)
-+            {
-+                var _px0 = xx + ((obj_lborder.x + 22) * _bsc);
-+                var _py0 = yy + ((obj_uborder.y + 14) * _bsc);
-+                var _hamt_p = scr_mp_item_heal(global.mp_btl_heal_id);
-+                var _gear_p = scr_mp_item_gear(global.mp_btl_heal_id);
-+                var _rev_ok = variable_global_exists("mp_btl_revive_left") && global.mp_btl_revive_left > 0;
-+                scr_setfont(fnt_maintext);
-+                draw_set_halign(fa_left);
-+                draw_set_valign(fa_top);
-+                draw_set_color(c_yellow);
-+                var _hdr_p = "* Kimi iyilestirmek istiyorsun? (+" + string(_hamt_p) + " HP)";
-+                if (_gear_p > 0)
-+                {
-+                    _hdr_p = "* Bu silahi kim kusansin? (+" + string(_gear_p) + " SLD)";
-+                }
-+                else if (_gear_p < 0)
-+                {
-+                    _hdr_p = "* Bu zirhi kim kusansin? (+" + string(abs(_gear_p)) + " SVN)";
-+                }
-+                draw_text_transformed(_px0, _py0, _hdr_p, 1.32 * _bsc, 1.32 * _bsc, 0);
-+                var _htot = min(6, 1 + global.mp_peer_cnt);
-+                var _hrh_d = (_htot <= 4) ? 18 : ((_htot == 5) ? 15 : 13);
-+                for (var _hi3 = 0; _hi3 < _htot; _hi3 += 1)
-+                {
-+                    var _hy3 = yy + ((obj_uborder.y + 34 + (_hi3 * _hrh_d)) * _bsc);
-+                    var _hlbl = "";
-+                    var _hcol = (global.mp_btl_heal_sel == _hi3) ? 65535 : 16777215;
-+                    if (_hi3 == 0)
-+                    {
-+                        var _ynm = variable_global_exists("charname") ? string(global.charname) : "FRISK";
-+                        if (_gear_p != 0)
-+                        {
-+                            _hlbl = "KENDIN KUSAN (" + _ynm + ")";
-+                        }
-+                        else
-+                        {
-+                            _hlbl = "KENDINE (" + _ynm + " - " + string(floor(global.hp)) + "/" + string(floor(global.maxhp)) + " HP)";
-+                        }
-+                    }
-+                    else
-+                    {
-+                        var _p3 = _hi3 - 1;
-+                        if (_gear_p != 0)
-+                        {
-+                            var _binfo = "";
-+                            if (variable_global_exists("mp_bot_active") && global.mp_bot_active == 1)
-+                            {
-+                                var _bw3 = (variable_global_exists("mp_bot_wstr") && array_length_1d(global.mp_bot_wstr) > _p3) ? global.mp_bot_wstr[_p3] : 0;
-+                                var _bd3 = (variable_global_exists("mp_bot_adef") && array_length_1d(global.mp_bot_adef) > _p3) ? global.mp_bot_adef[_p3] : 0;
-+                                _binfo = " [+" + string(_bw3) + " SLD / +" + string(_bd3) + " SVN]";
-+                            }
-+                            _hlbl = "ARKADASINA VER: " + global.mp_p_name[_p3] + _binfo;
-+                        }
-+                        else if (global.mp_p_hp[_p3] <= 0)
-+                        {
-+                            if (_rev_ok)
-+                            {
-+                                _hlbl = "CANLANDIR (1 HAK): " + global.mp_p_name[_p3] + " (OLU -> %50 HP)";
-+                                _hcol = (global.mp_btl_heal_sel == _hi3) ? 65280 : make_color_rgb(120, 240, 120);
-+                            }
-+                            else
-+                            {
-+                                _hlbl = global.mp_p_name[_p3] + " (OLU - Canlandirma hakki bitti)";
-+                                _hcol = make_color_rgb(180, 75, 75);
-+                            }
-+                        }
-+                        else
-+                        {
-+                            _hlbl = "ARKADASINA (" + global.mp_p_name[_p3] + " - " + string(floor(global.mp_p_hp[_p3])) + "/" + string(floor(global.mp_p_mhp[_p3])) + " HP)";
-+                        }
-+                    }
-+                    draw_set_color(_hcol);
-+                    var _hlsc = ((_htot <= 4) ? 1.18 : ((_htot == 5) ? 1.02 : 0.9)) * _bsc;
-+                    draw_text_transformed(xx + ((obj_lborder.x + 54) * _bsc), _hy3, _hlbl, _hlsc, _hlsc, 0);
-+                }
-+                scr_setfont(fnt_small);
-+                draw_set_color(c_gray);
-+                var _ftr_p = (_gear_p != 0) ? "ONAY: Kusan/Ver   IPTAL: Geri" : ("ONAY: Kullan   IPTAL: Geri   Canlandirma Hakki: " + string(_rev_ok ? 1 : 0) + "/1");
-+                draw_text_transformed(_px0, yy + ((obj_uborder.y + 114) * _bsc), _ftr_p, 1.12 * _bsc, 1.12 * _bsc, 0);
-+            }
-+            else if (variable_global_exists("myfight") && global.myfight == 5)
-+            {
-+                var _tnm = (global.mp_peer_cnt > 0) ? global.mp_p_name[0] : "Arkadasin";
-+                var _tdots = string_repeat(".", 1 + (floor(current_time / 300) % 3));
-+                scr_setfont(fnt_maintext);
-+                draw_set_halign(fa_left);
-+                draw_set_valign(fa_top);
-+                draw_set_color(c_yellow);
-+                draw_text_transformed(xx + ((obj_lborder.x + 26) * _bsc), yy + ((obj_uborder.y + 26) * _bsc), "* " + _tnm + " hamlesini seciyor" + _tdots, 1.5 * _bsc, 1.5 * _bsc, 0);
-+                if (!variable_global_exists("mp_bot_active") || global.mp_bot_active == 0)
-+                {
-+                    scr_setfont(fnt_small);
-+                    draw_set_color(c_gray);
-+                    draw_text_transformed(xx + ((obj_lborder.x + 26) * _bsc), yy + ((obj_uborder.y + 106) * _bsc), "[ESC]: Sirayi atla", 1.15 * _bsc, 1.15 * _bsc, 0);
-+                }
-+            }
-+        }
-+    }
-+    if (!_in_any_btl && global.gamein == 1 && room != room_introstory && room != room_introimage && room != room_start && room != room_savesettings && room != room_intromenu && room != room_settings && (!variable_global_exists("pc_active") || global.pc_active == 0))
-+    {
-+        var _hrows = max(1, global.mp_peer_cnt);
-+        var _hx1 = xx + (251 * _mp_usc);
-+        var _hx2 = xx + (317 * _mp_usc);
-+        var _hud_top_dlg = instance_exists(obj_dialoguer) && obj_dialoguer.side == 0;
-+        var _hud_h_u = 14 + (_hrows * 6.5);
-+        var _hy1 = _hud_top_dlg ? (yy + ((234 - _hud_h_u - ((global.mp_is_host == 1) ? 13 : 0)) * _mp_usc)) : (yy + (3 * _mp_usc));
-+        var _hy2 = _hy1 + (_hud_h_u * _mp_usc);
-+        draw_set_alpha(0.52);
-+        draw_set_color(make_color_rgb(20, 10, 4));
-+        ossafe_fill_rectangle(_hx1, _hy1, _hx2, _hy2);
-+        draw_set_alpha(0.82);
-+        draw_set_color(make_color_rgb(225, 130, 40));
-+        draw_rectangle(_hx1, _hy1, _hx2, _hy2, true);
-+        scr_setfont(fnt_small);
-+        draw_set_halign(fa_left);
-+        draw_set_valign(fa_top);
-+        draw_set_color(make_color_rgb(255, 180, 70));
-+        var _lmax_hud = variable_global_exists("mp_lobby_max") ? clamp(global.mp_lobby_max, 2, 6) : 6;
-+        draw_text_transformed(_hx1 + (3 * _mp_usc), _hy1 + (1.5 * _mp_usc), "CO-OP " + string(global.mp_member_cnt) + "/" + string(_lmax_hud), _mp_usc * 0.56, _mp_usc * 0.56, 0);
-+        if (global.mp_peer_cnt == 0)
-+        {
-+            draw_set_color(c_gray);
-+            draw_text_transformed(_hx1 + (3 * _mp_usc), _hy1 + (8 * _mp_usc), "Bekleniyor...", _mp_usc * 0.52, _mp_usc * 0.52, 0);
-+        }
-+        else
-+        {
-+            var _my_rm = room;
-+            for (var _hi = 0; _hi < global.mp_peer_cnt; _hi += 1)
-+            {
-+                var _ry = _hy1 + ((8 + (_hi * 6.5)) * _mp_usc);
-+                var _dcol = 8421504;
-+                if (global.mp_p_btl[_hi] == 1)
-+                {
-+                    _dcol = 65535;
-+                }
-+                else if (global.mp_p_room[_hi] == _my_rm)
-+                {
-+                    _dcol = 65280;
-+                }
-+                draw_set_color(_dcol);
-+                ossafe_fill_rectangle(_hx1 + (3 * _mp_usc), _ry + (1.5 * _mp_usc), _hx1 + (5.2 * _mp_usc), _ry + (3.7 * _mp_usc));
-+                var _hn = global.mp_p_name[_hi];
-+                if (string_length(_hn) > 6)
-+                {
-+                    _hn = string_copy(_hn, 1, 6);
-+                }
-+                draw_set_color(c_white);
-+                draw_text_transformed(_hx1 + (7 * _mp_usc), _ry, _hn, _mp_usc * 0.52, _mp_usc * 0.52, 0);
-+                draw_set_halign(fa_right);
-+                draw_set_color(make_color_rgb(255, 220, 140));
-+                draw_text_transformed(_hx2 - (2.5 * _mp_usc), _ry, string(global.mp_p_hp[_hi]) + "/" + string(global.mp_p_mhp[_hi]), _mp_usc * 0.5, _mp_usc * 0.5, 0);
-+                draw_set_halign(fa_left);
-+            }
-+        }
-+        draw_set_color(c_ltgray);
-+        draw_text_transformed(_hx1 + (3 * _mp_usc), _hy2 - (5.5 * _mp_usc), "[T]SOH [F7]ISN [F5]SKN", _mp_usc * 0.38, _mp_usc * 0.44, 0);
-+        if (global.mp_is_host == 1)
-+        {
-+            var _hbx1 = _hx1;
-+            var _hbx2 = _hx2;
-+            var _hby1 = _hy2 + (2 * _mp_usc);
-+            var _hby2 = _hy2 + (12 * _mp_usc);
-+            draw_set_alpha(0.88);
-+            draw_set_color(make_color_rgb(44, 20, 4));
-+            ossafe_fill_rectangle(_hbx1, _hby1, _hbx2, _hby2);
-+            draw_set_alpha(1);
-+            draw_set_color(make_color_rgb(255, 175, 55));
-+            draw_rectangle(_hbx1, _hby1, _hbx2, _hby2, true);
-+            draw_set_halign(fa_center);
-+            draw_set_color(c_yellow);
-+            draw_text_transformed((_hbx1 + _hbx2) * 0.5, _hby1 + (2.2 * _mp_usc), "[F10] HOST PANEL", _mp_usc * 0.48, _mp_usc * 0.5, 0);
-+            draw_set_halign(fa_left);
-+            if (mouse_check_button_pressed(mb_left) && global.gamein == 1 && global.interact == 0 && global.mp_chat_open == 0 && global.mp_btl_sync_state == 0 && (!variable_global_exists("mp_host_menu") || global.mp_host_menu == 0))
-+            {
-+                var _hm_mx = window_mouse_get_x();
-+                var _hm_my = window_mouse_get_y();
-+                if (_hm_mx >= _hbx1 && _hm_mx <= _hbx2 && _hm_my >= _hby1 && _hm_my <= _hby2)
-+                {
-+                    global.mp_host_menu = 1;
-+                    global.mp_host_sel = 0;
-+                    global.interact = 1;
-+                    snd_play(snd_select);
-+                }
-+            }
-+        }
-+        if (variable_global_exists("mp_dlg_locked_me") && global.mp_dlg_locked_me == 1)
-+        {
-+            var _dlx1 = xx + (40 * _mp_usc);
-+            var _dlx2 = xx + (244 * _mp_usc);
-+            var _dly1 = yy + (4 * _mp_usc);
-+            var _dly2 = yy + (19 * _mp_usc);
-+            draw_set_alpha(0.88);
-+            draw_set_color(make_color_rgb(16, 22, 38));
-+            ossafe_fill_rectangle(_dlx1, _dly1, _dlx2, _dly2);
-+            draw_set_alpha(1);
-+            draw_set_color(c_aqua);
-+            draw_rectangle(_dlx1, _dly1, _dlx2, _dly2, true);
-+            scr_setfont(fnt_maintext);
-+            draw_set_halign(fa_center);
-+            draw_set_color(c_yellow);
-+            draw_text_transformed((_dlx1 + _dlx2) * 0.5, _dly1 + (2.5 * _mp_usc), "ARKADAŞIN METNİ OKUYOR... (BEKLENİYOR)", _mp_usc * 0.45, _mp_usc * 0.48, 0);
-+            draw_set_halign(fa_left);
-+        }
-+        if (variable_global_exists("mp_boss_wait_t") && global.mp_boss_wait_t > 0 && variable_global_exists("mp_boss_wait_room") && global.mp_boss_wait_room > 0 && room != global.mp_boss_wait_room)
-+        {
-+            var _bwx1 = xx + (18 * _mp_usc);
-+            var _bwx2 = xx + (246 * _mp_usc);
-+            var _bwy1 = yy + (4 * _mp_usc);
-+            var _bwy2 = yy + (20 * _mp_usc);
-+            draw_set_alpha(0.92);
-+            draw_set_color(make_color_rgb(55, 16, 4));
-+            ossafe_fill_rectangle(_bwx1, _bwy1, _bwx2, _bwy2);
-+            draw_set_alpha(1);
-+            draw_set_color(make_color_rgb(255, 190, 60));
-+            draw_rectangle(_bwx1, _bwy1, _bwx2, _bwy2, true);
-+            scr_setfont(fnt_maintext);
-+            draw_set_halign(fa_center);
-+            draw_set_color(c_yellow);
-+            draw_text_transformed((_bwx1 + _bwx2) * 0.5, _bwy1 + (3 * _mp_usc), "BÜYÜK BOSS! HERKES GEREKLİ - [F7]: BOSS ODASINA GİT", _mp_usc * 0.44, _mp_usc * 0.48, 0);
-+            draw_set_halign(fa_left);
-+        }
-+        draw_set_alpha(1);
-+    }
-+    if (variable_global_exists("mp_host_menu") && global.mp_host_menu == 1)
-+    {
-+        var _hpx1 = xx + (34 * _mp_usc);
-+        var _hpx2 = xx + (286 * _mp_usc);
-+        var _hpy1 = yy + (24 * _mp_usc);
-+        var _hpy2 = yy + (214 * _mp_usc);
-+        draw_set_alpha(0.94);
-+        draw_set_color(make_color_rgb(20, 10, 4));
-+        ossafe_fill_rectangle(_hpx1, _hpy1, _hpx2, _hpy2);
-+        draw_set_alpha(1);
-+        draw_set_color(make_color_rgb(255, 165, 55));
-+        draw_rectangle(_hpx1, _hpy1, _hpx2, _hpy2, true);
-+        draw_rectangle(_hpx1 + (2 * _mp_usc), _hpy1 + (2 * _mp_usc), _hpx2 - (2 * _mp_usc), _hpy2 - (2 * _mp_usc), true);
-+        scr_setfont(fnt_maintext);
-+        draw_set_halign(fa_center);
-+        draw_set_valign(fa_top);
-+        draw_set_color(make_color_rgb(255, 185, 70));
-+        draw_text_transformed(xx + (160 * _mp_usc), _hpy1 + (6 * _mp_usc), "HOST YÖNETİM PANELİ", 0.85 * _mp_usc, 0.85 * _mp_usc, 0);
-+        draw_set_halign(fa_left);
-+        var _hvis = (variable_global_exists("mp_lobby_type") && global.mp_lobby_type == 2) ? "HERKESE AÇIK" : ((variable_global_exists("mp_lobby_type") && global.mp_lobby_type == 1) ? "ARKADAŞLAR" : "ÖZEL");
-+        var _hlck = (variable_global_exists("mp_lobby_locked") && global.mp_lobby_locked == 1) ? "KİLİTLİ" : "AÇIK";
-+        var _hdec = "RASTGELE";
-+        if (variable_global_exists("mp_decider_mode") && global.mp_decider_mode == 1)
-+        {
-+            _hdec = "SADECE HOST";
-+        }
-+        else if (variable_global_exists("mp_decider_mode") && global.mp_decider_mode == 2 && variable_global_exists("mp_decider_name") && global.mp_decider_name != "")
-+        {
-+            _hdec = global.mp_decider_name;
-+        }
-+        var _hopts;
-+        _hopts[0] = "Herkesi Yanıma Çek (Işınla)";
-+        _hopts[1] = "Tüm Takımı İyileştir (Tam Can)";
-+        _hopts[2] = "Lobi Kilidi: " + _hlck;
-+        _hopts[3] = "Lobi Türü: " + _hvis;
-+        _hopts[4] = "Karar Yetkisi: " + _hdec;
-+        var _htot_r = 5 + global.mp_peer_cnt;
-+        for (var _hpj = 0; _hpj < global.mp_peer_cnt; _hpj += 1)
-+        {
-+            _hopts[5 + _hpj] = "AT (KICK): " + global.mp_p_name[_hpj] + " (" + string(floor(global.mp_p_hp[_hpj])) + "/" + string(floor(global.mp_p_mhp[_hpj])) + ")";
-+        }
-+        var _hrstep = (_htot_r <= 7) ? 18 : 14;
-+        for (var _hri2 = 0; _hri2 < _htot_r; _hri2 += 1)
-+        {
-+            var _hry = _hpy1 + ((26 + (_hri2 * _hrstep)) * _mp_usc);
-+            var _hsel2 = global.mp_host_sel == _hri2;
-+            if (_hsel2)
-+            {
-+                draw_sprite_ext(spr_heartsmall, 0, _hpx1 + (8 * _mp_usc), _hry + (3 * _mp_usc), _mp_usc, _mp_usc, 0, c_white, 1);
-+            }
-+            var _hrc = _hsel2 ? 65535 : ((_hri2 >= 5) ? make_color_rgb(255, 130, 110) : ((_hri2 == 4) ? 16776960 : 16777215));
-+            draw_set_color(_hrc);
-+            var _hrsc = min((_htot_r <= 7) ? 0.65 : 0.56, 224 / max(1, string_width(_hopts[_hri2]))) * _mp_usc;
-+            draw_text_transformed(_hpx1 + (20 * _mp_usc), _hry, _hopts[_hri2], _hrsc, _hrsc, 0);
-+        }
-+        scr_setfont(fnt_small);
-+        draw_set_halign(fa_center);
-+        draw_set_color(c_gray);
-+        draw_text_transformed(xx + (160 * _mp_usc), _hpy2 - (12 * _mp_usc), "Z: UYGULA   H: HOST DEVRET   F10/X: KAPAT", 0.72 * _mp_usc, 0.72 * _mp_usc, 0);
-+        draw_set_halign(fa_left);
-+        draw_set_color(c_white);
-+    }
-+    if (variable_global_exists("mp_btl_sync_state") && (global.mp_btl_sync_state == 1 || global.mp_btl_sync_state == 4))
-+    {
-+        var _wx1 = xx + (54 * _mp_usc);
-+        var _wx2 = xx + (266 * _mp_usc);
-+        var _wy1 = yy + (88 * _mp_usc);
-+        var _wy2 = yy + (152 * _mp_usc);
-+        draw_set_alpha(0.92);
-+        draw_set_color(c_black);
-+        ossafe_fill_rectangle(_wx1, _wy1, _wx2, _wy2);
-+        draw_set_alpha(1);
-+        draw_set_color(make_color_rgb(255, 165, 55));
-+        draw_rectangle(_wx1, _wy1, _wx2, _wy2, true);
-+        draw_set_halign(fa_center);
-+        draw_set_valign(fa_top);
-+        var _dots = string_repeat(".", 1 + (floor(global.mp_btl_sync_t / max(1, 12 * global.fps_scale)) % 3));
-+        scr_setfont(fnt_maintext);
-+        if (global.mp_btl_sync_state == 1)
-+        {
-+            var _wb_boss = variable_global_exists("mp_btl_is_boss") && global.mp_btl_is_boss == 1;
-+            var _wb_rdy = 1 + (variable_global_exists("mp_btl_ready_cnt") ? global.mp_btl_ready_cnt : 0);
-+            var _wb_ned = 1 + (variable_global_exists("mp_btl_need_cnt") ? max(1, global.mp_btl_need_cnt) : 1);
-+            draw_set_color(_wb_boss ? make_color_rgb(255, 165, 55) : c_yellow);
-+            draw_text_transformed(xx + (160 * _mp_usc), _wy1 + (8 * _mp_usc), _wb_boss ? "BÜYÜK BOSS SAVAŞI!" : "SAVAŞ BAŞLIYOR!", _mp_usc * 0.82, _mp_usc * 0.82, 0);
-+            draw_set_color(c_white);
-+            var _wb_sub = _wb_boss ? ("TÜM OYUNCULAR GEREKLİ (" + string(_wb_rdy) + "/" + string(_wb_ned) + ")" + _dots) : ("DİĞER OYUNCU BEKLENİYOR (" + string(_wb_rdy) + "/" + string(_wb_ned) + ")" + _dots);
-+            draw_text_transformed(xx + (160 * _mp_usc), _wy1 + (28 * _mp_usc), _wb_sub, _mp_usc * 0.52, _mp_usc * 0.52, 0);
-+            draw_set_color(c_gray);
-+            var _skp = _wb_boss ? ((global.mp_is_host == 1) ? "[Z]: Herkesi Çağır   [ESC]: Zorla" : "Herkesin odaya gelmesi bekleniyor...") : ((variable_global_exists("using_gamepad") && global.using_gamepad == 1) ? "[B/DAİRE]: Tek başla" : "[ESC/İPTAL]: Tek başla");
-+            draw_text_transformed(xx + (160 * _mp_usc), _wy1 + (45 * _mp_usc), _skp, _mp_usc * 0.46, _mp_usc * 0.48, 0);
-+        }
-+        else
-+        {
-+            draw_set_color(make_color_rgb(255, 175, 65));
-+            draw_text_transformed(xx + (160 * _mp_usc), _wy1 + (8 * _mp_usc), "ARKADAŞIN SAVAŞA GİRDİ!", _mp_usc * 0.78, _mp_usc * 0.78, 0);
-+            draw_set_color(c_white);
-+            draw_text_transformed(xx + (160 * _mp_usc), _wy1 + (30 * _mp_usc), "AYNI SAVAŞA KATILINIYOR" + _dots, _mp_usc * 0.56, _mp_usc * 0.56, 0);
-+        }
-+        draw_set_halign(fa_left);
-+    }
-+    else if (variable_global_exists("mp_btl_sync_state") && global.mp_btl_sync_state == 5)
-+    {
-+        var _bx1 = xx + (26 * _mp_usc);
-+        var _bx2 = xx + (294 * _mp_usc);
-+        var _by1 = yy + (5 * _mp_usc);
-+        var _by2 = yy + (21 * _mp_usc);
-+        draw_set_alpha(0.9);
-+        draw_set_color(c_black);
-+        ossafe_fill_rectangle(_bx1, _by1, _bx2, _by2);
-+        draw_set_alpha(1);
-+        draw_set_color(make_color_rgb(255, 175, 65));
-+        draw_rectangle(_bx1, _by1, _bx2, _by2, true);
-+        scr_setfont(fnt_maintext);
-+        draw_set_halign(fa_center);
-+        draw_set_valign(fa_top);
-+        draw_set_color(c_yellow);
-+        draw_text_transformed(xx + (160 * _mp_usc), _by1 + (3 * _mp_usc), "ARKADAŞIN SAVAŞTA BEKLİYOR - SON METNİ ONAYLA!", _mp_usc * 0.48, _mp_usc * 0.48, 0);
-+        draw_set_halign(fa_left);
-+    }
-+    if (global.mp_peer_cnt > 0 && instance_exists(obj_choicer))
-+    {
-+        var _c_mine = variable_global_exists("mp_active_choice_mine") && global.mp_active_choice_mine == 1;
-+        var _c_peer = (global.mp_peer_cnt > 0) ? global.mp_p_name[0] : "Arkadasin";
-+        var _cb_txt = _c_mine ? "KARAR SENDE! (Seçimini yap)" : ("KARAR " + string_upper(_c_peer) + "'DA! Bekleniyor...");
-+        var _cb1 = xx + (42 * _mp_usc);
-+        var _cb2 = xx + (278 * _mp_usc);
-+        var _cy_b1 = yy + (4 * _mp_usc);
-+        var _cy_b2 = yy + (19 * _mp_usc);
-+        draw_set_alpha(0.9);
-+        draw_set_color(c_black);
-+        ossafe_fill_rectangle(_cb1, _cy_b1, _cb2, _cy_b2);
-+        draw_set_alpha(1);
-+        draw_set_color(_c_mine ? c_lime : make_color_rgb(255, 175, 65));
-+        draw_rectangle(_cb1, _cy_b1, _cb2, _cy_b2, true);
-+        scr_setfont(fnt_maintext);
-+        draw_set_halign(fa_center);
-+        draw_set_valign(fa_top);
-+        draw_set_color(_c_mine ? c_yellow : c_white);
-+        draw_text_transformed(xx + (160 * _mp_usc), _cy_b1 + (2 * _mp_usc), _cb_txt, 0.52 * _mp_usc, 0.52 * _mp_usc, 0);
-+        draw_set_halign(fa_left);
-+    }
-+    if (global.mp_peer_cnt > 0 && instance_exists(obj_anybt))
-+    {
-+        var _fd = variable_global_exists("mp_final_decider") ? global.mp_final_decider : 0;
-+        var _fb_d = variable_global_exists("mp_bot_active") && global.mp_bot_active == 1;
-+        var _f_mine = _fb_d ? (_fd == 0) : ((global.mp_is_host == 1 && _fd == 0) || (global.mp_is_host == 0 && _fd == 1));
-+        var _f_peer = (global.mp_peer_cnt > 0) ? global.mp_p_name[0] : "Arkadasin";
-+        var _fb_txt = _f_mine ? "SON KARAR RASTGELE SEÇİLDİ: SEN!" : ("SON KARAR RASTGELE SEÇİLDİ: " + string_upper(_f_peer) + "!");
-+        var _fb1 = xx + (28 * _mp_usc);
-+        var _fb2 = xx + (292 * _mp_usc);
-+        var _fy_b1 = yy + (36 * _mp_usc);
-+        var _fy_b2 = yy + (53 * _mp_usc);
-+        draw_set_alpha(0.92);
-+        draw_set_color(c_black);
-+        ossafe_fill_rectangle(_fb1, _fy_b1, _fb2, _fy_b2);
-+        draw_set_alpha(1);
-+        draw_set_color(_f_mine ? c_yellow : make_color_rgb(255, 165, 55));
-+        draw_rectangle(_fb1, _fy_b1, _fb2, _fy_b2, true);
-+        scr_setfont(fnt_maintext);
-+        draw_set_halign(fa_center);
-+        draw_set_valign(fa_top);
-+        draw_set_color(_f_mine ? c_lime : c_yellow);
-+        draw_text_transformed(xx + (160 * _mp_usc), _fy_b1 + (3 * _mp_usc), _fb_txt, 0.54 * _mp_usc, 0.54 * _mp_usc, 0);
-+        draw_set_halign(fa_left);
-+    }
-+    if (variable_global_exists("mp_chat_open") && global.mp_chat_open == 1)
-+    {
-+        var _cx1 = xx + (8 * _mp_usc);
-+        var _cx2 = xx + (312 * _mp_usc);
-+        var _cy1 = yy + (210 * _mp_usc);
-+        var _cy2 = yy + (235 * _mp_usc);
-+        draw_set_alpha(0.88);
-+        draw_set_color(c_black);
-+        ossafe_fill_rectangle(_cx1, _cy1, _cx2, _cy2);
-+        draw_set_alpha(1);
-+        draw_set_color(make_color_rgb(255, 165, 55));
-+        draw_rectangle(_cx1, _cy1, _cx2, _cy2, true);
-+        scr_setfont(fnt_maintext);
-+        draw_set_halign(fa_left);
-+        draw_set_color(c_white);
-+        var _ct = "SOHBET: " + global.mp_chat_str + "_";
-+        var _ctw = max(1, string_width(_ct));
-+        var _ctsc = min(0.58, 294 / _ctw) * _mp_usc;
-+        draw_text_transformed(_cx1 + (4 * _mp_usc), _cy1 + (2 * _mp_usc), _ct, _ctsc, 0.58 * _mp_usc, 0);
-+        draw_set_color(c_gray);
-+        draw_text_transformed(_cx1 + (4 * _mp_usc), _cy1 + (14 * _mp_usc), "[ENTER] Gönder   [ESC] İptal", 0.48 * _mp_usc, 0.48 * _mp_usc, 0);
-+    }
-+}
-+if (variable_global_exists("mp_toast_t") && global.mp_toast_t > 0 && variable_global_exists("mp_toast") && global.mp_toast != "")
-+{
-+    var _ty1 = yy + ((room == room_battle) ? (6 * _mp_usc) : (((variable_global_exists("mp_chat_open") && global.mp_chat_open == 1) ? 192 : 216) * _mp_usc));
-+    var _ty2 = _ty1 + (15 * _mp_usc);
-+    draw_set_alpha(0.88);
-+    draw_set_color(make_color_rgb(24, 12, 5));
-+    ossafe_fill_rectangle(xx + (24 * _mp_usc), _ty1, xx + (296 * _mp_usc), _ty2);
-+    draw_set_alpha(1);
-+    draw_set_color(make_color_rgb(255, 165, 55));
-+    draw_rectangle(xx + (24 * _mp_usc), _ty1, xx + (296 * _mp_usc), _ty2, true);
-+    scr_setfont(fnt_maintext);
-+    draw_set_halign(fa_center);
-+    draw_set_color(c_lime);
-+    var _tst_w = max(1, string_width(global.mp_toast));
-+    var _tst_sc = min(0.54, 264 / _tst_w) * _mp_usc;
-+    draw_text_transformed(xx + (160 * _mp_usc), _ty1 + (2 * _mp_usc), global.mp_toast, _tst_sc, 0.54 * _mp_usc, 0);
-+    draw_set_halign(fa_left);
-+}
-+draw_set_alpha(1);
-+draw_set_color(c_white);
-+draw_set_halign(fa_left);
-+draw_set_valign(fa_top);
-```
+(+818/-13 lines; full diff omitted)
 
 ### ~ `gml_Object_obj_time_Step_1` (changed)
 (+224/-82 lines; full diff omitted)
@@ -13182,10 +12131,10 @@ Generated 2026-12-21 23:59:10. Assets are paired by name first, then by content.
 (+21/-0 lines; full diff omitted)
 
 ### + `gml_Script_scr_mp_bot_ow_update` (added)
-(+269/-0 lines; full diff omitted)
+(+270/-0 lines; full diff omitted)
 
 ### + `gml_Script_scr_mp_draw_peers` (added)
-(+252/-0 lines; full diff omitted)
+(+256/-0 lines; full diff omitted)
 
 ### + `gml_Script_scr_mp_init` (added)
 (+274/-0 lines; full diff omitted)
@@ -13200,7 +12149,7 @@ Generated 2026-12-21 23:59:10. Assets are paired by name first, then by content.
 (+78/-0 lines; full diff omitted)
 
 ### + `gml_Script_scr_mp_plural_tr` (added)
-(+595/-0 lines; full diff omitted)
+(+655/-0 lines; full diff omitted)
 
 ### + `gml_Script_scr_mp_restore_sp_slot` (added)
 (+209/-0 lines; full diff omitted)
@@ -13242,7 +12191,7 @@ Generated 2026-12-21 23:59:10. Assets are paired by name first, then by content.
 (+4/-0 lines; full diff omitted)
 
 ### ~ `gml_Script_textdata_en` (changed)
-(+14830/-14830 lines; full diff omitted)
+(+15267/-15267 lines; full diff omitted)
 
 ### ~ `gml_Script_trophy_init` (changed)
 (+83/-1 lines; full diff omitted)
@@ -13565,7 +12514,7 @@ Generated 2026-12-21 23:59:10. Assets are paired by name first, then by content.
 ## string
 
 ### ~ `(string table)` (changed)
-- 3252 new distinct strings, 0 no longer present
+- 3300 new distinct strings, 0 no longer present
 - + gp_active_id
 - + gp_connected
 - + gp_scan_t

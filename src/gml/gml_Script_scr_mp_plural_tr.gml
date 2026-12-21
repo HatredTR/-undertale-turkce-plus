@@ -1,4 +1,3 @@
-// gml_Script_scr_mp_plural_tr — Co-op Turkish pluralization engine (v3.1.3)
 var _src = string(argument0);
 if (_src == "" || _src == "%%%")
 {
@@ -113,7 +112,7 @@ _src = string_replace_all(_src, "içeri gir", "içeri girin");
 _src = string_replace_all(_src, "İçeri gir", "İçeri girin");
 _src = string_replace_all(_src, "dışarı çık", "dışarı çıkın");
 _src = string_replace_all(_src, "Dışarı çık", "Dışarı çıkın");
-if (!variable_global_exists("mp_tr_pl_ver") || global.mp_tr_pl_ver != 3 || !variable_global_exists("mp_tr_pl_map") || !ds_exists(global.mp_tr_pl_map, ds_type_map))
+if (!variable_global_exists("mp_tr_pl_ver") || global.mp_tr_pl_ver != 4 || !variable_global_exists("mp_tr_pl_map") || !ds_exists(global.mp_tr_pl_map, ds_type_map))
 {
     if (variable_global_exists("mp_tr_pl_map") && ds_exists(global.mp_tr_pl_map, ds_type_map))
     {
@@ -375,13 +374,40 @@ if (!variable_global_exists("mp_tr_pl_ver") || global.mp_tr_pl_ver != 3 || !vari
     ds_map_add(_m, "dokunma", "dokunmayın");
     ds_map_add(_m, "konuşma", "konuşmayın");
     ds_map_add(_m, "ağlama", "ağlamayın");
+    var _vb = "yendin yediniz|yedin yediniz|içtin içtiniz|tattın tattınız|bastın bastınız|ittin ittiniz|çektin çektiniz|açtın açtınız|koştun koştunuz|kaydın kaydınız|korudun korudunuz|koydun koydunuz|tuttun tuttunuz|vurdun vurdunuz|düştün düştünüz|çözdün çözdünüz|kırdın kırdınız|geldin geldiniz|gittin gittiniz|aldın aldınız|verdin verdiniz|buldun buldunuz|oldun oldunuz|kaldın kaldınız|yaptın yaptınız|ettin ettiniz|gördün gördünüz|bildin bildiniz|dedin dediniz|sevdin sevdiniz|istedin istediniz|geçtin geçtiniz|çıktın çıktınız|girdin girdiniz|döndün döndünüz|kaçtın kaçtınız|öldün öldünüz|seversin seversiniz|kazancın kazancınız";
+    var _vbl = string_length(_vb);
+    var _vp = 1;
+    while (_vp <= _vbl)
+    {
+        var _ve = string_pos("|", string_copy(_vb, _vp, (_vbl - _vp) + 1));
+        var _vi;
+        if (_ve == 0)
+        {
+            _vi = string_copy(_vb, _vp, (_vbl - _vp) + 1);
+            _vp = _vbl + 1;
+        }
+        else
+        {
+            _vi = string_copy(_vb, _vp, _ve - 1);
+            _vp += _ve;
+        }
+        var _vs = string_pos(" ", _vi);
+        if (_vs > 0)
+        {
+            var _vk = string_copy(_vi, 1, _vs - 1);
+            if (!ds_map_exists(_m, _vk))
+            {
+                ds_map_add(_m, _vk, string_copy(_vi, _vs + 1, string_length(_vi) - _vs));
+            }
+        }
+    }
     global.mp_tr_pl_map = _m;
-    global.mp_tr_pl_ver = 3;
+    global.mp_tr_pl_ver = 4;
 }
 var _lmap = global.mp_tr_lo_map;
 var _umap = global.mp_tr_up_map;
 var _pmap = global.mp_tr_pl_map;
-var _bs = "\\";
+var _bs = "\";
 var _len = string_length(_src);
 var _out = "";
 var _i = 1;
@@ -515,10 +541,43 @@ while (_i <= _len)
             {
                 _rep = string_copy(_wl, 1, _wlen - 1) + "üzü";
             }
+            else if (_s5 == "arsan" || _s5 == "ırsan" || _s6 == "mazsan")
+            {
+                _rep = _wl + "ız";
+            }
+            else if (_s5 == "ersen" || _s5 == "irsen" || _s6 == "mezsen")
+            {
+                _rep = _wl + "iz";
+            }
+            else if (_s5 == "ursan")
+            {
+                _rep = _wl + "uz";
+            }
+            else if (_s5 == "ürsen")
+            {
+                _rep = _wl + "üz";
+            }
             else if (_wlen >= 8)
             {
                 var _s7 = string_copy(_wl, _wlen - 6, 7);
-                if (_s7 == "acaksın" || _s7 == "malısın" || _s7 == "amazsın")
+                var _s3p = string_copy(_wl, _wlen - 2, 3);
+                if (_s3p == "dın" || _s3p == "tın")
+                {
+                    _rep = _wl + "ız";
+                }
+                else if (_s3p == "din" || _s3p == "tin")
+                {
+                    _rep = _wl + "iz";
+                }
+                else if (_s3p == "dun" || _s3p == "tun")
+                {
+                    _rep = _wl + "uz";
+                }
+                else if (_s3p == "dün" || _s3p == "tün")
+                {
+                    _rep = _wl + "üz";
+                }
+                else if (_s7 == "acaksın" || _s7 == "malısın" || _s7 == "amazsın")
                 {
                     _rep = _wl + "ız";
                 }

@@ -1,6 +1,6 @@
 <div align="center">
 
-# ❤️ UNDERTALE: TÜRKÇE PLUS v3.1.4
+# ❤️ UNDERTALE: TÜRKÇE PLUS v3.1.5
 
 **UNDERTALE (Steam v1.08) için Tam Türkçe Çeviri, 60 FPS, 6 Kişilik Steam Co-op, Skin & Ruh Stüdyosu, 37 Başarım ve Otomatik Güncelleyici içeren Açık Kaynaklı Topluluk Modu**
 
@@ -9,7 +9,7 @@
 [![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20Linux%20(Proton)-0078D6?style=for-the-badge)](#kurulum)
 [![Lisans: MIT](https://img.shields.io/badge/Lisans-MIT-yellow?style=for-the-badge)](LICENSE)
 
-[**⬇️ v3.1.4 İndir (Releases)**](https://github.com/HatredTR/-undertale-turkce-plus/releases/latest) · [**📖 Kurulum**](#kurulum) · [**🤝 Steam Co-op**](#steam-co-op--%C3%A7evrimi%C3%A7i-lobiler-6-ki%C5%9Fiye-kadar) · [**🎨 Skin & Ruh Stüdyosu**](#2-sekmeli-skin--ruh-st%C3%BCdyosu) · [**🔄 Otomatik Güncelleyici**](#otomatik-g%C3%BCncelleyici) · [**💻 Açık Kaynak Kodlar**](#proje-yap%C4%B1s%C4%B1-a%C3%A7%C4%B1k-kaynak)
+[**⬇️ v3.1.5 İndir (Releases)**](https://github.com/HatredTR/-undertale-turkce-plus/releases/latest) · [**📖 Kurulum**](#kurulum) · [**🤝 Steam Co-op**](#steam-co-op--%C3%A7evrimi%C3%A7i-lobiler-6-ki%C5%9Fiye-kadar) · [**🎨 Skin & Ruh Stüdyosu**](#2-sekmeli-skin--ruh-st%C3%BCdyosu) · [**🔄 Otomatik Güncelleyici**](#otomatik-g%C3%BCncelleyici) · [**💻 Açık Kaynak Kodlar**](#proje-yap%C4%B1s%C4%B1-a%C3%A7%C4%B1k-kaynak)
 
 </div>
 

@@ -2189,7 +2189,7 @@ if (_real_in_lobby == 1)
             }
         }
     }
-    if (global.mp_peer_cnt > 0 && global.mp_cs_cd <= 0 && global.mp_cs_peer_lock == 0 && global.mp_cs_held == 0 && (!variable_global_exists("mp_dlg_locked_me") || global.mp_dlg_locked_me == 0) && (!variable_global_exists("mp_host_menu") || global.mp_host_menu == 0) && (!variable_global_exists("mp_skin_menu") || global.mp_skin_menu == 0) && (!variable_global_exists("phasing") || global.phasing == 0) && !instance_exists(obj_falltransition) && !instance_exists(obj_conveyorsnapper) && global.gamein == 1 && !_in_any_btl && global.mp_btl_sync_state == 0 && global.mp_chat_open == 0 && instance_exists(obj_mainchara) && obj_mainchara.y >= 0 && global.msc != 15 && room != room_intromenu && room != room_settings && room != room_savesettings)
+    if (global.mp_peer_cnt > 0 && global.mp_cs_cd <= 0 && global.mp_cs_peer_lock == 0 && global.mp_cs_held == 0 && (!variable_global_exists("mp_dlg_locked_me") || global.mp_dlg_locked_me == 0) && (!variable_global_exists("mp_host_menu") || global.mp_host_menu == 0) && (!variable_global_exists("mp_skin_menu") || global.mp_skin_menu == 0) && (!variable_global_exists("phasing") || global.phasing == 0) && !instance_exists(obj_falltransition) && !instance_exists(obj_conveyorsnapper) && !instance_exists(obj_snowhat) && !instance_exists(obj_iceevent) && !instance_exists(obj_iceeventright) && !instance_exists(obj_iceeventup) && global.gamein == 1 && !_in_any_btl && global.mp_btl_sync_state == 0 && global.mp_chat_open == 0 && instance_exists(obj_mainchara) && obj_mainchara.y >= 0 && global.msc != 15 && room != room_intromenu && room != room_settings && room != room_savesettings)
     {
         if ((global.mp_prev_inter == 0 || global.mp_prev_inter == 3) && (global.interact == 1 || global.interact == 2 || global.interact == 6 || global.interact == 99))
         {
@@ -2348,14 +2348,14 @@ if (_real_in_lobby == 1)
     if (global.mp_chat_open == 0)
     {
         var _t_ok = !variable_global_exists("key_up") || (global.key_up != 84 && global.key_down != 84 && global.key_left != 84 && global.key_right != 84 && global.key_confirm != 84 && global.key_cancel != 84 && global.key_menu != 84);
-        if (_t_ok && global.mp_btl_sync_state == 0 && global.gamein == 1 && global.ut_typing == 0 && global.ut_rebinding == 0 && !_in_any_btl && room != room_settings && room != room_savesettings && room != room_intromenu && keyboard_check_pressed(ord("T")))
+        if (_t_ok && global.mp_btl_sync_state == 0 && global.gamein == 1 && global.ut_typing == 0 && global.ut_rebinding == 0 && room != room_settings && room != room_savesettings && room != room_intromenu && keyboard_check_pressed(ord("T")))
         {
             global.mp_chat_prev_int = global.interact;
             global.mp_chat_open = 1;
             global.ut_typing = 1;
             global.mp_chat_str = "";
             keyboard_string = "";
-            if (global.interact == 0)
+            if (global.interact == 0 && !_in_any_btl)
             {
                 global.interact = 1;
             }
@@ -2364,7 +2364,7 @@ if (_real_in_lobby == 1)
             control_clear(2);
         }
     }
-    else if (_in_any_btl || room == room_settings || room == room_savesettings || room == room_intromenu)
+    else if (room == room_settings || room == room_savesettings || room == room_intromenu)
     {
         global.mp_chat_open = 0;
         global.ut_typing = 0;
@@ -2841,14 +2841,14 @@ else if (global.mp_bot_cnt > 0)
     if (global.mp_chat_open == 0)
     {
         var _bt_ok = !variable_global_exists("key_up") || (global.key_up != 84 && global.key_down != 84 && global.key_left != 84 && global.key_right != 84 && global.key_confirm != 84 && global.key_cancel != 84 && global.key_menu != 84);
-        if (_bt_ok && global.mp_btl_sync_state == 0 && global.gamein == 1 && global.ut_typing == 0 && global.ut_rebinding == 0 && !_in_any_btl && room != room_settings && room != room_savesettings && room != room_intromenu && keyboard_check_pressed(ord("T")))
+        if (_bt_ok && global.mp_btl_sync_state == 0 && global.gamein == 1 && global.ut_typing == 0 && global.ut_rebinding == 0 && room != room_settings && room != room_savesettings && room != room_intromenu && keyboard_check_pressed(ord("T")))
         {
             global.mp_chat_prev_int = global.interact;
             global.mp_chat_open = 1;
             global.ut_typing = 1;
             global.mp_chat_str = "";
             keyboard_string = "";
-            if (global.interact == 0)
+            if (global.interact == 0 && !_in_any_btl)
             {
                 global.interact = 1;
             }
@@ -2857,7 +2857,7 @@ else if (global.mp_bot_cnt > 0)
             control_clear(2);
         }
     }
-    else if (_in_any_btl || room == room_settings || room == room_savesettings || room == room_intromenu)
+    else if (room == room_settings || room == room_savesettings || room == room_intromenu)
     {
         global.mp_chat_open = 0;
         global.ut_typing = 0;

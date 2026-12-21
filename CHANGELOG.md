@@ -1,5 +1,13 @@
 # Değişiklik Günlüğü (Changelog)
 
+## v3.1.5 (2026-12-22 — Market Yazı Tipi, Kar Şapkası/Buz Kayması Co-op, Çoğul Ekleri & Savaşta Sohbet)
+- **Market Bozuk Yazı Düzeltmesi (`obj_shop1..5_Draw_0`, `obj_time_Draw_77`):** Co-op arayüzü `fnt_small` fontunu açık bırakıyordu; marketlerde `SERT ELD+VEN`, `TARCINLI C#REK` gibi bozuk harfler çıkıyordu. Her market çizimi artık `fnt_maintext` ile başlar, Co-op arayüzü sonunda fontu geri yükler.
+- **Market Çevirileri (`textdata_en`):** `Slap 'em.`, `It has abs on it.`, `Invincible longer`, `Bullets NOT included.`, `ATTACK up when worn.`, `ON SALE`, `AT/DF` vb. kalan İngilizce satırlar Türkçeleştirildi (`SLD/SVN`).
+- **Kar Şapkası (`obj_snowhat`) Co-op'ta:** Kafamıza kar yığılma sahnesi artık diğer oyuncularda ve botlarda da görünür; kar patlaması her oyuncuda oynar.
+- **Buz Kayması (`obj_iceevent*`) Co-op'ta:** Kayarken `CS_GO` ile arkadaşların üstüne ışınlanma engellendi; botlar buzda hızlı kayar ve bacak animasyonu oynamaz.
+- **Türkçe Çoğul Ekleri:** `koyabildin → koyabildiniz`, `yaparsan → yaparsanız`, `bulursun`, `kazancın` vb. geçmiş zaman / şart / kısa fiil ekleri eklendi (yalnızca Co-op).
+- **Savaşta Sohbet:** `[T]` ile savaş sırasında da sohbet edilebilir; mesajlar oyuncuların HP kartlarının yanında baloncuk olarak görünür. Yazarken savaş tuşları tetiklenmez.
+
 ## v3.1.4 (2026-12-21 — Özel Silahlar Co-op & Bot Animasyon/Senkron Desteği)
 - **Tüm Özel Silahlar İçin Gerçek Co-op & Bot Saldırı Animasyonları (`Sert Eldiven`, `Bale Ayakkabıları`, `Yırtık Defter`, `Yanmış Tava`, `Boş Silah`):**
   - Artık Co-op arkadaşın veya Test Botu özel bir silah kullandığında düz bıçak kesiği (`obj_slice`) yerine o silahın **gerçek saldırı efekti** oynatılır: Sert Eldiven (`14`) yumruk kombosu (`spr_regfist` + `spr_hyperfist`), Bale Ayakkabıları (`25`) tekme (`spr_hyperfoot`), Yırtık Defter (`45`), Yanmış Tava (`47`) ve Boş Silah (`49`).

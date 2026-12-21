@@ -77,9 +77,8 @@ for (var _bi = 0; _bi < _bn; _bi += 1)
         global.mp_p_y[_bi] = 158;
         global.mp_p_face[_bi] = 0;
         global.mp_p_frame[_bi] = 0;
-        continue;
     }
-    if (_ds_on)
+    else if (_ds_on)
     {
         var _dsc = obj_darksans1.conversation;
         if (_dsc <= 5)
@@ -130,9 +129,8 @@ for (var _bi = 0; _bi < _bn; _bi += 1)
             global.mp_p_face[_bi] = 3;
             global.mp_p_frame[_bi] = (obj_mainchara_actor.hspeed != 0) ? (floor(global.mp_bot_t / (5 * _bfps)) % 4) : 0;
         }
-        continue;
     }
-    if (global.mp_bot_move == 0)
+    else if (global.mp_bot_move == 0)
     {
         if (!variable_global_exists("mp_bot_anim") || array_length_1d(global.mp_bot_anim) <= _bi)
         {
@@ -163,7 +161,8 @@ for (var _bi = 0; _bi < _bn; _bi += 1)
         var _is_phs = variable_global_exists("phasing") && global.phasing == 1;
         var _is_fall = _is_phs && _bpl.image_alpha < 0.9;
         var _fdist = point_distance(global.mp_p_x[_bi], global.mp_p_y[_bi], _ftx, _fty);
-        var _wspd = (_is_phs ? 10.5 : 3.2) / _bfps;
+        var _is_ice = instance_exists(obj_iceevent) || instance_exists(obj_iceeventright) || instance_exists(obj_iceeventup);
+        var _wspd = (_is_phs ? 10.5 : (_is_ice ? 5.5 : 3.2)) / _bfps;
         if (_rm_changed || _fdist > 110)
         {
             global.mp_p_x[_bi] = _ftx;
@@ -204,7 +203,7 @@ for (var _bi = 0; _bi < _bn; _bi += 1)
                 {
                     global.mp_bot_anim[_bi] -= 4;
                 }
-                global.mp_p_frame[_bi] = floor(global.mp_bot_anim[_bi]) % 4;
+                global.mp_p_frame[_bi] = _is_ice ? 0 : (floor(global.mp_bot_anim[_bi]) % 4);
                 global.mp_bot_still[_bi] = 0;
             }
         }
