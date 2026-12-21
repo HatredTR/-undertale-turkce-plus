@@ -65,10 +65,73 @@ else if (point_distance(_bpl.x, _bpl.y, global.mp_bot_tx[0], global.mp_bot_ty[0]
     global.mp_bot_tfc[0] = global.facing;
     global.mp_bot_tfr[0] = floor(_bpl.image_index);
 }
+var _bed_slp = instance_exists(obj_asrielbed) && obj_asrielbed.jump >= 1;
+var _ds_on = instance_exists(obj_darksans1);
 for (var _bi = 0; _bi < _bn; _bi += 1)
 {
     global.mp_p_btl[_bi] = 0;
     global.mp_p_room[_bi] = room;
+    if (_bed_slp)
+    {
+        global.mp_p_x[_bi] = 76 + (_bi * 34);
+        global.mp_p_y[_bi] = 158;
+        global.mp_p_face[_bi] = 0;
+        global.mp_p_frame[_bi] = 0;
+        continue;
+    }
+    if (_ds_on)
+    {
+        var _dsc = obj_darksans1.conversation;
+        if (_dsc <= 5)
+        {
+            var _brx = _bpl.x + 22 + (_bi * 20);
+            var _bry = _bpl.y;
+            global.mp_p_x[_bi] = lerp(global.mp_p_x[_bi], _brx, min(1, 0.25 / _bfps));
+            global.mp_p_y[_bi] = lerp(global.mp_p_y[_bi], _bry, min(1, 0.25 / _bfps));
+            global.mp_p_face[_bi] = (_dsc >= 2) ? 3 : 1;
+            global.mp_p_frame[_bi] = 0;
+        }
+        else if (_dsc <= 7 && instance_exists(obj_mainchara_actor))
+        {
+            var _wx = obj_mainchara_actor.x - 22 - (_bi * 20);
+            var _wy = obj_mainchara_actor.y;
+            global.mp_p_x[_bi] = lerp(global.mp_p_x[_bi], _wx, min(1, 0.35 / _bfps));
+            global.mp_p_y[_bi] = lerp(global.mp_p_y[_bi], _wy, min(1, 0.35 / _bfps));
+            global.mp_p_face[_bi] = 1;
+            global.mp_p_frame[_bi] = (obj_mainchara_actor.hspeed != 0) ? (floor(global.mp_bot_t / (5 * _bfps)) % 4) : 0;
+        }
+        else if (_dsc >= 8 && _dsc < 29 && instance_exists(obj_convenientlamp))
+        {
+            var _lx = obj_convenientlamp.x - ((_bi + 1) * 22);
+            var _ly = obj_convenientlamp.y;
+            var _ld = point_distance(global.mp_p_x[_bi], global.mp_p_y[_bi], _lx, _ly);
+            var _lsp = 2.6 / _bfps;
+            if (_ld > _lsp)
+            {
+                global.mp_p_x[_bi] += ((_lx - global.mp_p_x[_bi]) / _ld) * _lsp;
+                global.mp_p_y[_bi] += ((_ly - global.mp_p_y[_bi]) / _ld) * _lsp;
+                global.mp_p_face[_bi] = (abs(_lx - global.mp_p_x[_bi]) > abs(_ly - global.mp_p_y[_bi])) ? ((_lx > global.mp_p_x[_bi]) ? 1 : 3) : 2;
+                global.mp_p_frame[_bi] = floor(global.mp_bot_t / (5 * _bfps)) % 4;
+            }
+            else
+            {
+                global.mp_p_x[_bi] = _lx;
+                global.mp_p_y[_bi] = _ly;
+                global.mp_p_face[_bi] = 0;
+                global.mp_p_frame[_bi] = 0;
+            }
+        }
+        else if (instance_exists(obj_mainchara_actor))
+        {
+            var _ex = obj_mainchara_actor.x - 22 - (_bi * 20);
+            var _ey = obj_mainchara_actor.y;
+            global.mp_p_x[_bi] = lerp(global.mp_p_x[_bi], _ex, min(1, 0.25 / _bfps));
+            global.mp_p_y[_bi] = lerp(global.mp_p_y[_bi], _ey, min(1, 0.25 / _bfps));
+            global.mp_p_face[_bi] = 3;
+            global.mp_p_frame[_bi] = (obj_mainchara_actor.hspeed != 0) ? (floor(global.mp_bot_t / (5 * _bfps)) % 4) : 0;
+        }
+        continue;
+    }
     if (global.mp_bot_move == 0)
     {
         if (!variable_global_exists("mp_bot_anim") || array_length_1d(global.mp_bot_anim) <= _bi)

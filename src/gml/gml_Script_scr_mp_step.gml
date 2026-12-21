@@ -824,6 +824,40 @@ if (_real_in_lobby == 1)
                         }
                     }
                 }
+                else if (global.mp_btl_sync_state == 1 && !_in_any_btl && room != room_intromenu && room != room_settings && room != room_savesettings)
+                {
+                    if (!variable_global_exists("mp_btl_ready_sids"))
+                    {
+                        global.mp_btl_ready_sids = "|";
+                        global.mp_btl_ready_cnt = 0;
+                    }
+                    var _bsid = string(_ep[0]);
+                    if (_bsid != "" && string_pos("|" + _bsid + "|", global.mp_btl_ready_sids) == 0)
+                    {
+                        global.mp_btl_ready_sids += (_bsid + "|");
+                        global.mp_btl_ready_cnt += 1;
+                    }
+                    if (variable_global_exists("mp_fn_send_event") && global.mp_fn_send_event >= 0)
+                    {
+                        external_call(global.mp_fn_send_event, "BATTLE_READY|" + string(_val_in));
+                    }
+                    var _need_bp = variable_global_exists("mp_btl_need_cnt") ? max(1, global.mp_btl_need_cnt) : 1;
+                    if (global.mp_btl_ready_cnt >= _need_bp)
+                    {
+                        if (variable_global_exists("mp_fn_send_event") && global.mp_fn_send_event >= 0)
+                        {
+                            if (global.mp_btl_sync_target_rm != 306 && room_exists(global.mp_btl_sync_target_rm))
+                            {
+                                external_call(global.mp_fn_send_event, "BATTLE_START_ROOM|" + string(global.mp_btl_sync_target_rm));
+                            }
+                            else
+                            {
+                                external_call(global.mp_fn_send_event, "BATTLE_START|" + string(global.mp_btl_sync_bg));
+                            }
+                        }
+                        global.mp_btl_sync_state = 2;
+                    }
+                }
             }
             else if (_cmd == "BATTLE_READY")
             {
@@ -860,7 +894,11 @@ if (_real_in_lobby == 1)
             }
             else if ((_cmd == "BATTLE_START" || _cmd == "BATTLE_START_ROOM") && _ep[2] != "")
             {
-                if ((global.mp_btl_sync_state == 4 || global.mp_btl_sync_state == 5) && !_in_any_btl && room != room_intromenu && room != room_settings && room != room_savesettings)
+                if (global.mp_btl_sync_state == 1 && !_in_any_btl && room != room_intromenu && room != room_settings && room != room_savesettings)
+                {
+                    global.mp_btl_sync_state = 2;
+                }
+                else if ((global.mp_btl_sync_state == 4 || global.mp_btl_sync_state == 5) && !_in_any_btl && room != room_intromenu && room != room_settings && room != room_savesettings)
                 {
                     var _sval = floor(real(_ep[2]));
                     var _dest_rm = 306;
@@ -968,8 +1006,13 @@ if (_real_in_lobby == 1)
                     instance_create(_amx - 5, _amons.y - 5, obj_slice);
                     global.monsterhp[_atrg] = max(0, global.monsterhp[_atrg] - max(1, _admg));
                     snd_play(snd_damage);
-                    global.mp_toast = "Arkadasin saldirdi! -" + string(_admg) + " HP";
-                    global.mp_toast_t = 90;
+                    if (!variable_global_exists("mp_dr_combo_dmg"))
+                    {
+                        global.mp_dr_combo_dmg = 0;
+                    }
+                    global.mp_dr_combo_dmg += max(1, _admg);
+                    global.mp_toast = (global.mp_dr_combo_dmg > _admg) ? ("CO-OP KOMBO! Takim: -" + string(global.mp_dr_combo_dmg) + " HP") : ("Arkadasin saldirdi! -" + string(_admg) + " HP");
+                    global.mp_toast_t = 95;
                 }
             }
             else if (_cmd == "BATTLE_TURN" && _ep[2] != "")

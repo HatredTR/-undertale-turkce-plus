@@ -65,6 +65,9 @@ for (var _s1 = 0; _s1 < (_ocnt - 1); _s1 += 1)
 draw_set_alpha(1);
 draw_set_halign(fa_center);
 draw_set_valign(fa_top);
+var _bed_slp_d = instance_exists(obj_asrielbed) && obj_asrielbed.jump >= 1;
+var _lamp_hide = instance_exists(obj_darksans1) && obj_darksans1.conversation >= 10 && obj_darksans1.conversation < 29 && instance_exists(obj_convenientlamp);
+var _actor_ok = instance_exists(obj_mainchara_actor) || instance_exists(obj_darksans1);
 for (var _k = 0; _k < _ocnt; _k += 1)
 {
     var _mi = _ord[_k];
@@ -83,7 +86,7 @@ for (var _k = 0; _k < _ocnt; _k += 1)
         _didx = 3;
     }
     var _bot_on = variable_global_exists("mp_bot_active") && global.mp_bot_active == 1;
-    if (_bot_on && !obj_mainchara.visible)
+    if (_bot_on && !obj_mainchara.visible && !_actor_ok)
     {
         continue;
     }
@@ -92,6 +95,40 @@ for (var _k = 0; _k < _ocnt; _k += 1)
     var _py = floor(global.mp_p_y[_mi]);
     var _palp = (global.mp_p_btl[_mi] == 1) ? 0.55 : 1;
     var _pang = 0;
+    if (_bed_slp_d)
+    {
+        var _mx = 76 + ((_mi % 4) * 34);
+        var _my = 158 + (floor(_mi / 4) * 20);
+        draw_set_alpha(1);
+        draw_set_color(make_color_rgb(64, 34, 48));
+        draw_rectangle(_mx - 3, _my - 2, _mx + 27, _my + 16, false);
+        draw_set_color(make_color_rgb(35, 18, 26));
+        draw_rectangle(_mx - 3, _my - 2, _mx + 27, _my + 16, true);
+        draw_set_color(make_color_rgb(218, 200, 182));
+        draw_rectangle(_mx - 1, _my + 1, _mx + 6, _my + 13, false);
+        var _slp_spr = global.mp_p_spr[(_mi * 4) + 0];
+        if (sprite_exists(_slp_spr))
+        {
+            draw_sprite_ext(_slp_spr, 0, _mx - 1, _my + 16, 0.85, 0.85, 90, c_white, 1);
+        }
+        draw_set_color(make_color_rgb(122, 46, 52));
+        draw_rectangle(_mx + 9, _my, _mx + 25, _my + 14, false);
+        draw_set_color(make_color_rgb(82, 28, 34));
+        draw_line(_mx + 9, _my + 5, _mx + 25, _my + 5);
+        draw_line(_mx + 9, _my + 10, _mx + 25, _my + 10);
+        draw_set_color(c_white);
+        continue;
+    }
+    if (_lamp_hide && !_bot_on && point_distance(_px, _py, obj_convenientlamp.x, obj_convenientlamp.y) < 140)
+    {
+        _px = floor(obj_convenientlamp.x - ((_mi + 1) * 22));
+        _py = floor(obj_convenientlamp.y);
+        _pspr = global.mp_p_spr[(_mi * 4) + 0];
+    }
+    else if (!_bot_on && instance_exists(obj_darksans1) && obj_darksans1.conversation <= 6 && point_distance(_px, _py, obj_mainchara.x, obj_mainchara.y) < 16)
+    {
+        _px += 20 + (_mi * 18);
+    }
     if (_bot_on)
     {
         _palp *= obj_mainchara.image_alpha;
@@ -109,8 +146,18 @@ if (_pass != 0)
     var _bot_on_n = variable_global_exists("mp_bot_active") && global.mp_bot_active == 1;
     for (var _ni = 0; _ni < _pc; _ni += 1)
     {
-        if (global.mp_p_room[_ni] != room || (_bot_on_n && !obj_mainchara.visible))
+        if (global.mp_p_room[_ni] != room || (_bot_on_n && !obj_mainchara.visible && !_actor_ok) || _lamp_hide)
         {
+            continue;
+        }
+        if (_bed_slp_d)
+        {
+            var _zx = 88 + ((_ni % 4) * 34);
+            var _zy = 148 + (floor(_ni / 4) * 20) - floor(abs(sin((current_time * 0.003) + _ni)) * 3);
+            draw_set_color(c_black);
+            draw_text_transformed(_zx + 1, _zy + 1, "zZz", 0.72, 0.72, 0);
+            draw_set_color(make_color_rgb(215, 225, 255));
+            draw_text_transformed(_zx, _zy, "zZz", 0.72, 0.72, 0);
             continue;
         }
         var _px2 = floor(global.mp_p_x[_ni]);

@@ -3,12 +3,12 @@
 Regenerated after every save. Change history: the numbered folders next to this file.
 
 
-Generated 2026-12-21 21:37:08. Assets are paired by name first, then by content.
+Generated 2026-12-21 23:40:58. Assets are paired by name first, then by content.
 
 | type | added | removed | changed |
 |---|---:|---:|---:|
-| code | 25 | 1 | 116 |
-| object | 0 | 0 | 7 |
+| code | 28 | 1 | 121 |
+| object | 0 | 0 | 10 |
 | script | 18 | 0 | 0 |
 | sprite | 10 | 0 | 0 |
 | string | 0 | 0 | 1 |
@@ -629,7 +629,7 @@ Generated 2026-12-21 21:37:08. Assets are paired by name first, then by content.
                  global.xp += global.xpreward[3];
                  global.gold += global.goldreward[3];
                  tlvl = global.lv;
-@@ -46,6 +48,507 @@
+@@ -46,6 +48,510 @@
          }
      }
  }
@@ -1030,6 +1030,8 @@ Generated 2026-12-21 21:37:08. Assets are paired by name first, then by content.
 +                            }
 +                        }
 +                    }
++                    global.mp_dr_combo_dmg = 0;
++                    global.mp_dr_combo_cnt = 0;
 +                    global.myfight = 1;
 +                    global.mnfight = 0;
 +                    obj_heart.x = -200;
@@ -1063,7 +1065,8 @@ Generated 2026-12-21 21:37:08. Assets are paired by name first, then by content.
 +                                global.mytarget = _mt;
 +                                script_execute(scr_attackcalc);
 +                                var _bw3 = (variable_global_exists("mp_bot_wstr") && array_length_1d(global.mp_bot_wstr) > _bi3) ? global.mp_bot_wstr[_bi3] : 0;
-+                                var _bd3 = max(12, round(max(12, damage + _bw3 + random(3)) * (1.55 + random(0.6)) * _cmult3));
++                                var _bbase3 = max(1, damage + _bw3 + random(2));
++                                var _bd3 = max(1, round(_bbase3 * (1.45 + random(0.55)) * (_cmult3 / max(1, _batk_cnt))));
 +                                _tot_bdmg += _bd3;
 +                                global.stretch = 0.9;
 +                                global.mp_slice_soul = global.mp_p_soul[_bi3];
@@ -1137,7 +1140,7 @@ Generated 2026-12-21 21:37:08. Assets are paired by name first, then by content.
  global.inv = 30;
  if (instance_exists(obj_undyne_ex))
  {
-@@ -225,10 +728,48 @@
+@@ -225,10 +731,48 @@
                      global.mytarget = global.bmenucoord[1];
                      OBJ_WRITER.halt = 3;
                      OBJ_INSTAWRITER.halt = 3;
@@ -1188,7 +1191,7 @@ Generated 2026-12-21 21:37:08. Assets are paired by name first, then by content.
                      control_clear(0);
                  }
                  if (global.bmenuno == 10)
-@@ -261,37 +802,196 @@
+@@ -261,37 +805,196 @@
                          global.bmenucoord[2] = 0;
                      }
                  }
@@ -1401,7 +1404,7 @@ Generated 2026-12-21 21:37:08. Assets are paired by name first, then by content.
                  }
              }
          }
-@@ -399,6 +1099,51 @@
+@@ -399,6 +1102,51 @@
          obj_heart.x = global.idealborder[0] + 32;
          obj_heart.y = scr_battlemenu_cursor_y(global.bmenucoord[4]);
      }
@@ -1453,7 +1456,7 @@ Generated 2026-12-21 21:37:08. Assets are paired by name first, then by content.
  }
  if (active == 1)
  {
-@@ -432,6 +1177,26 @@
+@@ -432,6 +1180,26 @@
          global.mnfight = 0;
          global.turn += 1;
          global.mercyuse = -1;
@@ -1480,7 +1483,7 @@ Generated 2026-12-21 21:37:08. Assets are paired by name first, then by content.
      }
  }
  if (global.myfight == 3)
-@@ -468,15 +1233,82 @@
+@@ -468,15 +1236,82 @@
          obj_heart.x = -200;
          if (instance_exists(OBJ_WRITER) == 0)
          {
@@ -1572,7 +1575,7 @@ Generated 2026-12-21 21:37:08. Assets are paired by name first, then by content.
 ```diff
 --- vanilla/gml_Object_obj_battler_Alarm_3
 +++ modded/gml_Object_obj_battler_Alarm_3
-@@ -1,3 +1,52 @@
+@@ -1,3 +1,78 @@
 +if (variable_global_exists("mp_state") && global.mp_state == 3 && variable_global_exists("mp_peer_cnt") && global.mp_peer_cnt > 0)
 +{
 +    if (!variable_global_exists("mp_btl_sync_state") || global.mp_btl_sync_state == 0)
@@ -1611,12 +1614,38 @@ Generated 2026-12-21 21:37:08. Assets are paired by name first, then by content.
 +        {
 +            global.mp_btl_need_cnt = _need_p;
 +            global.mp_btl_sync_state = 1;
++            with (all)
++            {
++                if (id != other.id && !persistent && object_index != obj_battler && object_index != obj_tempblack && object_index != obj_transheart)
++                {
++                    for (var _ak0 = 0; _ak0 < 12; _ak0 += 1)
++                    {
++                        if (alarm[_ak0] > 0)
++                        {
++                            alarm[_ak0] += 2;
++                        }
++                    }
++                }
++            }
 +            alarm[3] = 2;
 +            exit;
 +        }
 +    }
 +    if (global.mp_btl_sync_state == 1)
 +    {
++        with (all)
++        {
++            if (id != other.id && !persistent && object_index != obj_battler && object_index != obj_tempblack && object_index != obj_transheart)
++            {
++                for (var _ak1 = 0; _ak1 < 12; _ak1 += 1)
++                {
++                    if (alarm[_ak1] > 0)
++                    {
++                        alarm[_ak1] += 2;
++                    }
++                }
++            }
++        }
 +        alarm[3] = 2;
 +        exit;
 +    }
@@ -2083,6 +2112,22 @@ Generated 2026-12-21 21:37:08. Assets are paired by name first, then by content.
  }
 ```
 
+### + `gml_Object_obj_convenientlamp_Draw_0` (added)
+```diff
+--- (none)
++++ gml_Object_obj_convenientlamp_Draw_0
+@@ -1,0 +1,9 @@
++draw_self();
++if (variable_global_exists("mp_state") && global.mp_state == 3 && variable_global_exists("mp_peer_cnt") && global.mp_peer_cnt > 0)
++{
++    var _lcnt = clamp(global.mp_peer_cnt, 1, 5);
++    for (var _li = 0; _li < _lcnt; _li += 1)
++    {
++        draw_sprite_ext(sprite_index, image_index, x - ((_li + 1) * 22), y, image_xscale, image_yscale, image_angle, image_blend, image_alpha);
++    }
++}
+```
+
 ### ~ `gml_Object_obj_conveyorpuzzle1_Alarm_3` (changed)
 ```diff
 --- vanilla/gml_Object_obj_conveyorpuzzle1_Alarm_3
@@ -2153,6 +2198,76 @@ Generated 2026-12-21 21:37:08. Assets are paired by name first, then by content.
      global.phasing = 1;
      global.flag[376] = 0;
  }
+```
+
+### + `gml_Object_obj_darksans1_Draw_0` (added)
+```diff
+--- (none)
++++ gml_Object_obj_darksans1_Draw_0
+@@ -1,0 +1,9 @@
++if (sprite_index == spr_sans_r_darkhand && variable_global_exists("skin_active_name") && global.skin_active_name != "" && instance_exists(obj_mainchara))
++{
++    draw_sprite_part(spr_sans_r_darkhand, image_index, 0, 0, 25, 32, x, y);
++    draw_sprite_ext(spr_maincharal, 0, floor(obj_mainchara.x), floor(obj_mainchara.y), 1, 1, 0, c_white, 1);
++}
++else
++{
++    draw_self();
++}
+```
+
+### ~ `gml_Object_obj_darksans1_Step_0` (changed)
+```diff
+--- vanilla/gml_Object_obj_darksans1_Step_0
++++ modded/gml_Object_obj_darksans1_Step_0
+@@ -70,7 +70,14 @@
+     obj_mainchara_actor.image_speed = 0;
+     obj_mainchara_actor.image_index = 0;
+     obj_mainchara.hspeed = 0;
+-    global.msg[0] = scr_gettext("obj_darksans1_399");
++    if (variable_global_exists("mp_state") && global.mp_state == 3 && variable_global_exists("mp_peer_cnt") && global.mp_peer_cnt > 0)
++    {
++        global.msg[0] = "* çabuk^1, tam size göre&  şekillenmiş lambaların&  arkasına./%%";
++    }
++    else
++    {
++        global.msg[0] = scr_gettext("obj_darksans1_399");
++    }
+     instance_create(0, 0, obj_dialoguer);
+     conversation = 8;
+     if (murder == 1)
+@@ -126,6 +133,7 @@
+         obj_papyrus_actor_mad.speed = 0;
+         obj_papyrus_actor_mad.image_speed = 0;
+         obj_papyrus_actor_mad.sprite_index = spr_papyrus_lt_mad;
++        global.mp_no_plural = 1;
+         global.msg[0] = scr_gettext("obj_darksans1_457");
+         scr_papface(1, 1);
+         global.msg[2] = scr_gettext("obj_darksans1_459");
+@@ -325,6 +333,7 @@
+ {
+     if (obj_papyrus_actor_mad.x > obj_papyrus_actor_mad.xstart)
+     {
++        global.mp_no_plural = 0;
+         global.faceemotion = 0;
+         global.facechoice = 3;
+         global.typer = 17;
+@@ -408,6 +417,7 @@
+         global.faceemotion = 0;
+         global.typer = 5;
+         global.msc = 0;
++        global.mp_no_plural = 1;
+         scr_papface(0, 1);
+         global.msg[1] = scr_gettext("obj_darksans1_750");
+         scr_sansface(2, 2);
+@@ -432,6 +442,7 @@
+ {
+     if (obj_papyrus_actor_mad.x > obj_papyrus_actor_mad.xstart)
+     {
++        global.mp_no_plural = 0;
+         global.faceemotion = 0;
+         global.facechoice = 3;
+         global.typer = 17;
 ```
 
 ### ~ `gml_Object_obj_ebottfadein_Step_0` (changed)
@@ -3681,6 +3796,16 @@ Generated 2026-12-21 21:37:08. Assets are paired by name first, then by content.
  with (obj_backgrounder_parent)
 ```
 
+### + `gml_Object_obj_mainchara_actor_Draw_0` (added)
+```diff
+--- (none)
++++ gml_Object_obj_mainchara_actor_Draw_0
+@@ -1,0 +1,3 @@
++scr_mp_draw_peers(0);
++draw_self();
++scr_mp_draw_peers(1);
+```
+
 ### + `gml_Object_obj_mainchara_fake_Draw_0` (added)
 ```diff
 --- (none)
@@ -3904,7 +4029,7 @@ Generated 2026-12-21 21:37:08. Assets are paired by name first, then by content.
  {
      ow_sv_init = 0;
  }
-+if (variable_global_exists("mp_state") && global.mp_state == 3 && instance_exists(obj_mainchara) && !obj_mainchara.visible && !instance_exists(obj_dialoguer) && !instance_exists(OBJ_WRITER))
++if (variable_global_exists("mp_state") && global.mp_state == 3 && instance_exists(obj_mainchara) && !obj_mainchara.visible && !instance_exists(obj_mainchara_actor) && !instance_exists(obj_dialoguer) && !instance_exists(OBJ_WRITER))
 +{
 +    scr_mp_draw_peers();
 +}
@@ -7274,9 +7399,10 @@ Generated 2026-12-21 21:37:08. Assets are paired by name first, then by content.
 ```diff
 --- vanilla/gml_Object_obj_screen_Other_4
 +++ modded/gml_Object_obj_screen_Other_4
-@@ -1,4 +1,4 @@
+@@ -1,4 +1,5 @@
 -window_set_caption("UNDERTALE");
-+window_set_caption("UNDERTALE: TÜRKÇE PLUS v3.1.2");
++global.mp_no_plural = 0;
++window_set_caption("UNDERTALE: TÜRKÇE PLUS v3.1.3");
  if (room == room_fire_operatest)
  {
      window_set_caption("UNDERTALE Müzikali");
@@ -11257,7 +11383,7 @@ Generated 2026-12-21 21:37:08. Assets are paired by name first, then by content.
 ```diff
 --- (none)
 +++ gml_Object_obj_target_Draw_0
-@@ -1,0 +1,108 @@
+@@ -1,0 +1,109 @@
 +draw_self();
 +if (fade == 0 && variable_global_exists("mp_bot_active") && global.mp_bot_active == 1 && variable_global_exists("mp_dr_bar_on"))
 +{
@@ -11315,8 +11441,9 @@ Generated 2026-12-21 21:37:08. Assets are paired by name first, then by content.
 +                                _sim_cnt2 += 1;
 +                            }
 +                        }
-+                        var _cmult2 = (_sim_cnt2 >= 4) ? 1.6 : ((_sim_cnt2 == 3) ? 1.4 : ((_sim_cnt2 == 2) ? 1.25 : 1));
-+                        var _bdmg = max(12, round(max(12, damage + _bw_extra + random(2)) * _mult * _cmult2));
++                        var _cmult2 = (_sim_cnt2 >= 4) ? 1.55 : ((_sim_cnt2 == 3) ? 1.4 : ((_sim_cnt2 == 2) ? 1.25 : 1));
++                        var _bbase = max(1, damage + _bw_extra + random(2));
++                        var _bdmg = max(1, round(_bbase * _mult * (_cmult2 / max(1, _sim_cnt2))));
 +                        if (!variable_global_exists("stretch"))
 +                        {
 +                            global.stretch = 1;
@@ -11386,7 +11513,7 @@ Generated 2026-12-21 21:37:08. Assets are paired by name first, then by content.
 ```diff
 --- vanilla/gml_Object_obj_targetchoice_Step_0
 +++ modded/gml_Object_obj_targetchoice_Step_0
-@@ -56,11 +56,44 @@
+@@ -56,11 +56,58 @@
          {
              global.damage = round(global.damage * global.stretch * 2);
          }
@@ -11406,14 +11533,28 @@ Generated 2026-12-21 21:37:08. Assets are paired by name first, then by content.
 +            }
 +            else if ((global.mp_is_host == 1 && variable_global_exists("mp_btl_turn_phase") && global.mp_btl_turn_phase == 2) || (global.mp_is_host == 0 && variable_global_exists("mp_dr_host_f") && global.mp_dr_host_f == 1))
 +            {
-+                _sim_cnt += 1;
++                var _rp_atk = 0;
++                for (var _ri = 0; _ri < global.mp_peer_cnt; _ri += 1)
++                {
++                    if (global.mp_p_hp[_ri] > 0)
++                    {
++                        _rp_atk += 1;
++                    }
++                }
++                _sim_cnt += max(1, _rp_atk);
 +            }
 +        }
 +        if (_sim_cnt >= 2)
 +        {
-+            var _cmult = (_sim_cnt >= 4) ? 1.6 : ((_sim_cnt == 3) ? 1.4 : 1.25);
-+            global.damage = round(global.damage * _cmult);
-+            global.mp_toast = "CO-OP KOMBO x" + string(_cmult) + "! (-" + string(global.damage) + " HP)";
++            var _tmult = (_sim_cnt >= 4) ? 1.55 : ((_sim_cnt == 3) ? 1.4 : 1.25);
++            var _share = _tmult / _sim_cnt;
++            global.damage = max(1, round(global.damage * _share));
++            if (!variable_global_exists("mp_dr_combo_dmg"))
++            {
++                global.mp_dr_combo_dmg = 0;
++            }
++            global.mp_dr_combo_dmg += global.damage;
++            global.mp_toast = "CO-OP KOMBO x" + string(_tmult) + "! Takim: -" + string(global.mp_dr_combo_dmg) + " HP";
 +            global.mp_toast_t = 110;
 +            trophy_unlock("coop_combo");
 +        }
@@ -11437,10 +11578,50 @@ Generated 2026-12-21 21:37:08. Assets are paired by name first, then by content.
 ```diff
 --- vanilla/gml_Object_obj_targetchoiceshoe_Step_0
 +++ modded/gml_Object_obj_targetchoiceshoe_Step_0
-@@ -44,11 +44,17 @@
+@@ -44,11 +44,57 @@
          {
              global.damage = round(global.damage * global.stretch * 2);
          }
++        var _sim_s = 1;
++        if (variable_global_exists("mp_state") && global.mp_state == 3 && variable_global_exists("mp_peer_cnt") && global.mp_peer_cnt > 0)
++        {
++            if (variable_global_exists("mp_bot_active") && global.mp_bot_active == 1 && variable_global_exists("mp_dr_bar_on"))
++            {
++                var _bcnt_s = min(3, array_length_1d(global.mp_dr_bar_on));
++                for (var _ci_s = 0; _ci_s < _bcnt_s; _ci_s += 1)
++                {
++                    if (global.mp_dr_bar_on[_ci_s] > 0)
++                    {
++                        _sim_s += 1;
++                    }
++                }
++            }
++            else if ((global.mp_is_host == 1 && variable_global_exists("mp_btl_turn_phase") && global.mp_btl_turn_phase == 2) || (global.mp_is_host == 0 && variable_global_exists("mp_dr_host_f") && global.mp_dr_host_f == 1))
++            {
++                var _rp_s = 0;
++                for (var _ri_s = 0; _ri_s < global.mp_peer_cnt; _ri_s += 1)
++                {
++                    if (global.mp_p_hp[_ri_s] > 0)
++                    {
++                        _rp_s += 1;
++                    }
++                }
++                _sim_s += max(1, _rp_s);
++            }
++        }
++        if (_sim_s >= 2)
++        {
++            var _tmult_s = (_sim_s >= 4) ? 1.55 : ((_sim_s == 3) ? 1.4 : 1.25);
++            global.damage = max(1, round(global.damage * (_tmult_s / _sim_s)));
++            if (!variable_global_exists("mp_dr_combo_dmg"))
++            {
++                global.mp_dr_combo_dmg = 0;
++            }
++            global.mp_dr_combo_dmg += global.damage;
++            global.mp_toast = "CO-OP KOMBO x" + string(_tmult_s) + "! Takim: -" + string(global.mp_dr_combo_dmg) + " HP";
++            global.mp_toast_t = 110;
++            trophy_unlock("coop_combo");
++        }
 +        var _my_sl = variable_global_exists("soul_active_id") ? global.soul_active_id : 0;
          with (mons)
          {
@@ -11527,8 +11708,8 @@ Generated 2026-12-21 21:37:08. Assets are paired by name first, then by content.
  global.mod_name = "UNDERTALE: TÜRKÇE PLUS";
 -global.mod_version = "v1.5";
 -window_set_caption("UNDERTALE: TÜRKÇE PLUS v1.5");
-+global.mod_version = "v3.1.2";
-+window_set_caption("UNDERTALE: TÜRKÇE PLUS v3.1.2");
++global.mod_version = "v3.1.3";
++window_set_caption("UNDERTALE: TÜRKÇE PLUS v3.1.3");
 ```
 
 ### ~ `gml_Object_obj_time_Draw_77` (changed)
@@ -11627,7 +11808,7 @@ Generated 2026-12-21 21:37:08. Assets are paired by name first, then by content.
      _cc[_cn] = 65535;
      _cn++;
 -    _cl[_cn] = "Sürüm v1.5  |  60 FPS + SaveMod";
-+    _cl[_cn] = "Sürüm v3.1.2  |  60 FPS + SaveMod + Co-op";
++    _cl[_cn] = "Sürüm v3.1.3  |  60 FPS + SaveMod + Co-op";
      _cc[_cn] = 16776960;
      _cn++;
      _cl[_cn] = "";
@@ -13069,252 +13250,72 @@ Generated 2026-12-21 21:37:08. Assets are paired by name first, then by content.
      instance_destroy();
 ```
 
-### ~ `gml_Object_obj_torieltrigger12_Alarm_3` (changed)
+### ~ `gml_Object_obj_torieltrigger10_Step_0` (changed)
 ```diff
---- vanilla/gml_Object_obj_torieltrigger12_Alarm_3
-+++ modded/gml_Object_obj_torieltrigger12_Alarm_3
-@@ -1,5 +1,8 @@
--obj_toroverworld3.image_index = 0;
--obj_toroverworld3.image_speed = 0.2 / global.fps_scale;
--obj_toroverworld3.sprite_index = spr_toriel_hug3;
--obj_toroverworld3.dsprite = spr_toriel_hug3;
-+if (scr_has_frisk_skin() > 0)
-+{
-+    obj_toroverworld3.image_index = 0;
-+    obj_toroverworld3.image_speed = 0.2 / global.fps_scale;
-+    obj_toroverworld3.sprite_index = spr_toriel_hug3;
-+    obj_toroverworld3.dsprite = spr_toriel_hug3;
-+}
- alarm[4] = 60 * global.fps_scale;
-```
-
-### ~ `gml_Object_obj_torieltrigger12_Step_0` (changed)
-```diff
---- vanilla/gml_Object_obj_torieltrigger12_Step_0
-+++ modded/gml_Object_obj_torieltrigger12_Step_0
+--- vanilla/gml_Object_obj_torieltrigger10_Step_0
++++ modded/gml_Object_obj_torieltrigger10_Step_0
 @@ -1,5 +1,5 @@
  dingus += (1 / global.fps_scale);
--if (global.plot == 24 && dingus == 2)
-+if (global.plot == 24 && dingus >= 2 && dingus < 3 && !instance_exists(obj_toroverworld3))
+-if (global.plot == 22 && dingus == 2)
++if (global.plot == 22 && dingus >= 2 && conversation == 0 && !instance_exists(obj_toroverworld3))
  {
-     instance_create(140, 50, obj_toroverworld3);
-     obj_toroverworld3.facing = 2;
-@@ -18,12 +18,30 @@
- }
- if (conversation == 6 && instance_exists(obj_dialoguer) == 0)
- {
--    obj_toroverworld3.y += 10;
--    obj_toroverworld3.image_index = 0;
--    obj_toroverworld3.dsprite = spr_toriel_hug;
--    obj_toroverworld3.sprite_index = spr_toriel_hug;
--    obj_mainchara.visible = false;
--    obj_toroverworld3.image_speed = 0.2 / global.fps_scale;
-+    var _hfr12 = scr_has_frisk_skin();
-+    if (_hfr12 == 0)
-+    {
-+        obj_toroverworld3.y += 8;
-+        obj_toroverworld3.image_index = 0;
-+        obj_toroverworld3.image_speed = 0;
-+        obj_toroverworld3.dsprite = spr_toriel_d;
-+        obj_toroverworld3.sprite_index = spr_toriel_d;
-+        obj_mainchara.visible = true;
-+        global.facing = 2;
-+    }
-+    else
-+    {
-+        obj_toroverworld3.y += 10;
-+        obj_toroverworld3.image_index = 0;
-+        obj_toroverworld3.dsprite = spr_toriel_hug;
-+        obj_toroverworld3.sprite_index = spr_toriel_hug;
-+        obj_mainchara.visible = _hfr12 == 2;
-+        if (_hfr12 == 2)
-+        {
-+            global.facing = 2;
-+        }
-+        obj_toroverworld3.image_speed = 0.2 / global.fps_scale;
-+    }
-     alarm[3] = 120 * global.fps_scale;
-     conversation = 7;
+     instance_create(370, 90, obj_toroverworld3);
  }
 ```
+
+### ~ `gml_Object_obj_torieltrigger11_Step_0` (changed)
+```diff
+--- vanilla/gml_Object_obj_torieltrigger11_Step_0
++++ modded/gml_Object_obj_torieltrigger11_Step_0
+@@ -1,5 +1,5 @@
+ dingus += (1 / global.fps_scale);
+-if (global.plot == 23 && dingus == 2)
++if (global.plot == 23 && dingus >= 2 && conversation == 0 && !instance_exists(obj_toroverworld3))
+ {
+     instance_create(140, 90, obj_toroverworld3);
+     obj_toroverworld3.facing = 2;
+```
+
+### ~ `gml_Object_obj_torieltrigger12_Alarm_2` (changed)
+```diff
+--- vanilla/gml_Object_obj_torieltrigger12_Alarm_2
++++ modded/gml_Object_obj_torieltrigger12_Alarm_2
+@@ -1,3 +1,8 @@
++if (instance_exists(obj_battler))
++{
++    alarm[2] = 4;
++    exit;
++}
+ global.border = 0;
+ with (obj_pbflame)
+ {
+```
+
+### ~ `gml_Object_obj_torieltrigger12_Alarm_3` (changed)
+(+7/-4 lines; full diff omitted)
+
+### ~ `gml_Object_obj_torieltrigger12_Collision_1576` (changed)
+(+1/-1 lines; full diff omitted)
+
+### ~ `gml_Object_obj_torieltrigger12_Step_0` (changed)
+(+25/-7 lines; full diff omitted)
 
 ### ~ `gml_Object_obj_torieltrigger7_Alarm_2` (changed)
-```diff
---- vanilla/gml_Object_obj_torieltrigger7_Alarm_2
-+++ modded/gml_Object_obj_torieltrigger7_Alarm_2
-@@ -1,4 +1,7 @@
--obj_toroverworld3.x += 19;
-+if (scr_has_frisk_skin() == 1)
-+{
-+    obj_toroverworld3.x += 19;
-+    obj_mainchara.x += 8;
-+}
- obj_mainchara.y -= 1;
--obj_mainchara.x += 8;
- obj_mainchara.visible = true;
-```
+(+5/-2 lines; full diff omitted)
 
 ### ~ `gml_Object_obj_torieltrigger7_Step_0` (changed)
-```diff
---- vanilla/gml_Object_obj_torieltrigger7_Step_0
-+++ modded/gml_Object_obj_torieltrigger7_Step_0
-@@ -1,14 +1,27 @@
-+var _cskin7 = scr_has_frisk_skin() != 1;
- if (conversation == 1 && instance_exists(obj_dialoguer) == 0)
- {
-     conversation = 2;
--    with (obj_toroverworld3)
-+    if (_cskin7)
-     {
--        x -= 10;
-+        obj_toroverworld3.rsprite = spr_toriel_r;
-+        obj_toroverworld3.usprite = spr_toriel_u;
-+        obj_toroverworld3.sprite_index = spr_toriel_r;
-+        obj_mainchara.visible = true;
-+        global.facing = 1;
-+        obj_mainchara.image_speed = 0.15 / global.fps_scale;
-     }
--    obj_toroverworld3.rsprite = spr_toriel_handhold_r;
--    obj_toroverworld3.usprite = spr_toriel_handhold_u;
--    obj_toroverworld3.sprite_index = spr_toriel_handhold_r;
--    obj_mainchara.visible = false;
-+    else
-+    {
-+        with (obj_toroverworld3)
-+        {
-+            x -= 10;
-+        }
-+        obj_toroverworld3.rsprite = spr_toriel_handhold_r;
-+        obj_toroverworld3.usprite = spr_toriel_handhold_u;
-+        obj_toroverworld3.sprite_index = spr_toriel_handhold_r;
-+        obj_mainchara.visible = false;
-+    }
-     with (obj_toroverworld3)
-     {
-         path_start(path_torielwalk20_2, 2 / global.fps_scale, path_action_stop, 0);
-@@ -20,11 +33,26 @@
- }
- if (instance_exists(obj_toroverworld3) && conversation == 2)
- {
-+    if (_cskin7 && obj_toroverworld3.path_position < 1)
-+    {
-+        obj_mainchara.visible = true;
-+        obj_mainchara.image_speed = 0.15 / global.fps_scale;
-+        global.facing = 1;
-+    }
-     if (obj_toroverworld3.path_position == 1)
-     {
-         obj_toroverworld3.usprite = spr_toriel_u;
-         obj_toroverworld3.rsprite = spr_toriel_r;
--        obj_mainchara.x += 33;
-+        if (_cskin7)
-+        {
-+            obj_mainchara.x += 10;
-+            obj_mainchara.image_speed = 0;
-+            obj_mainchara.image_index = 0;
-+        }
-+        else
-+        {
-+            obj_mainchara.x += 33;
-+        }
-         alarm[2] = 1 * global.fps_scale;
-         obj_toroverworld3.y -= 1;
-         obj_toroverworld3.facing = 2;
-@@ -39,13 +67,24 @@
- if (conversation == 3 && instance_exists(obj_dialoguer) == 0)
- {
-     alarm[5] = 90 * global.fps_scale;
--    with (obj_toroverworld3)
-+    if (_cskin7)
-     {
--        visible = false;
-+        ruff = -4;
-+        obj_toroverworld3.visible = true;
-+        obj_toroverworld3.facing = 3;
-+        obj_toroverworld3.direction = 180;
-+        obj_mainchara.visible = true;
-     }
--    ruff = scr_marker(obj_toroverworld3.x, obj_toroverworld3.y, spr_toriel_ruffle);
--    ruff.image_speed = 0.1 / global.fps_scale;
--    obj_mainchara.visible = false;
-+    else
-+    {
-+        with (obj_toroverworld3)
-+        {
-+            visible = false;
-+        }
-+        ruff = scr_marker(obj_toroverworld3.x, obj_toroverworld3.y, spr_toriel_ruffle);
-+        ruff.image_speed = 0.1 / global.fps_scale;
-+        obj_mainchara.visible = false;
-+    }
-     alarm[1] = 10 * global.fps_scale;
-     conversation = 4;
- }
-```
+(+51/-12 lines; full diff omitted)
 
 ### ~ `gml_Object_obj_torieltrigger8_Step_0` (changed)
-```diff
---- vanilla/gml_Object_obj_torieltrigger8_Step_0
-+++ modded/gml_Object_obj_torieltrigger8_Step_0
-@@ -2,9 +2,21 @@
- {
-     global.interact = 3;
-     obj_mainchara.y = 128;
--    obj_mainchara.visible = false;
--    obj_toroverworld3.sprite_index = spr_toriel_handhold_l;
--    obj_toroverworld3.lsprite = spr_toriel_handhold_l;
-+    if (scr_has_frisk_skin() != 1)
-+    {
-+        obj_mainchara.visible = true;
-+        global.facing = 3;
-+        obj_mainchara.sprite_index = obj_mainchara.lsprite;
-+        obj_mainchara.image_speed = 0.2 / global.fps_scale;
-+        obj_toroverworld3.sprite_index = spr_toriel_l;
-+        obj_toroverworld3.lsprite = spr_toriel_l;
-+    }
-+    else
-+    {
-+        obj_mainchara.visible = false;
-+        obj_toroverworld3.sprite_index = spr_toriel_handhold_l;
-+        obj_toroverworld3.lsprite = spr_toriel_handhold_l;
-+    }
-     with (obj_mainchara)
-     {
-         path_start(path_torielwalkbasement2, 5 / global.fps_scale, path_action_stop, 0);
-```
+(+15/-3 lines; full diff omitted)
 
 ### - `gml_Object_obj_torinteractable4_Create_0` (removed)
 
 ### + `gml_Object_obj_transheart_Draw_0` (added)
-```diff
---- (none)
-+++ gml_Object_obj_transheart_Draw_0
-@@ -1,0 +1,9 @@
-+if (variable_global_exists("soul_active_id") && (global.soul_active_id != 0 || (variable_global_exists("soul_active_png") && global.soul_active_png != "")))
-+{
-+    var _hsc = 9 / max(1, sprite_get_width(spr_heart));
-+    draw_sprite_ext(spr_heart, 0, x, y, _hsc, _hsc, image_angle, c_white, image_alpha);
-+}
-+else
-+{
-+    draw_self();
-+}
-```
+(+10/-0 lines; full diff omitted)
 
 ### ~ `gml_Object_obj_undyneencounter4_Step_0` (changed)
-```diff
---- vanilla/gml_Object_obj_undyneencounter4_Step_0
-+++ modded/gml_Object_obj_undyneencounter4_Step_0
-@@ -97,7 +97,7 @@
-     dir = 0;
-     int = 1;
-     tspeed = 1;
--    tgrav = 0.2 / (global.fps_scale * global.fps_scale);
-+    tgrav = 0.2 / global.fps_scale;
- }
- if (con == 12 && global.tick30)
- {
-```
+(+1/-1 lines; full diff omitted)
 
 ### ~ `gml_Object_obj_vsflowey_heartdefeated_Alarm_2` (changed)
 (+3/-10 lines; full diff omitted)
@@ -13371,10 +13372,10 @@ Generated 2026-12-21 21:37:08. Assets are paired by name first, then by content.
 (+21/-0 lines; full diff omitted)
 
 ### + `gml_Script_scr_mp_bot_ow_update` (added)
-(+208/-0 lines; full diff omitted)
+(+269/-0 lines; full diff omitted)
 
 ### + `gml_Script_scr_mp_draw_peers` (added)
-(+201/-0 lines; full diff omitted)
+(+252/-0 lines; full diff omitted)
 
 ### + `gml_Script_scr_mp_init` (added)
 (+273/-0 lines; full diff omitted)
@@ -13389,7 +13390,7 @@ Generated 2026-12-21 21:37:08. Assets are paired by name first, then by content.
 (+78/-0 lines; full diff omitted)
 
 ### + `gml_Script_scr_mp_plural_tr` (added)
-(+430/-0 lines; full diff omitted)
+(+595/-0 lines; full diff omitted)
 
 ### + `gml_Script_scr_mp_restore_sp_slot` (added)
 (+209/-0 lines; full diff omitted)
@@ -13401,7 +13402,7 @@ Generated 2026-12-21 21:37:08. Assets are paired by name first, then by content.
 (+47/-0 lines; full diff omitted)
 
 ### + `gml_Script_scr_mp_step` (added)
-(+2867/-0 lines; full diff omitted)
+(+2910/-0 lines; full diff omitted)
 
 ### ~ `gml_Script_scr_msgup` (changed)
 (+1/-1 lines; full diff omitted)
@@ -13441,6 +13442,56 @@ Generated 2026-12-21 21:37:08. Assets are paired by name first, then by content.
 
 ## object
 
+### ~ `obj_convenientlamp` (changed)
+- Events[8].count: 0 → 1
+- Events[8][0].Actions.count: ∅ → 1
+- Events[8][0].Actions[0].ActionName: ∅ → gml_Object_obj_convenientlamp_Draw_0
+- Events[8][0].Actions[0].ArgumentCount: ∅ → 0
+- Events[8][0].Actions[0].CodeId: ∅ → <gml_Object_obj_convenientlamp_Draw_0>
+- Events[8][0].Actions[0].ExeType: ∅ → 0
+- Events[8][0].Actions[0].ID: ∅ → 0
+- Events[8][0].Actions[0].IsNot: ∅ → false
+- Events[8][0].Actions[0].IsQuestion: ∅ → false
+- Events[8][0].Actions[0].Kind: ∅ → 0
+- Events[8][0].Actions[0].LibID: ∅ → 0
+- Events[8][0].Actions[0].Relative: ∅ → false
+- Events[8][0].Actions[0].UnknownAlwaysZero: ∅ → 0
+- Events[8][0].Actions[0].UseApplyTo: ∅ → false
+- Events[8][0].Actions[0].UseRelative: ∅ → false
+- Events[8][0].Actions[0].Who: ∅ → 0
+- Events[8][0].EventSubtype: ∅ → 0
+- Events[8][0].EventSubtypeDraw: ∅ → Draw
+- Events[8][0].EventSubtypeGesture: ∅ → Tap
+- Events[8][0].EventSubtypeKey: ∅ → vk_nokey
+- Events[8][0].EventSubtypeMouse: ∅ → LeftButton
+- Events[8][0].EventSubtypeOther: ∅ → OutsideRoom
+- Events[8][0].EventSubtypeStep: ∅ → Step
+
+### ~ `obj_darksans1` (changed)
+- Events[8].count: 0 → 1
+- Events[8][0].Actions.count: ∅ → 1
+- Events[8][0].Actions[0].ActionName: ∅ → gml_Object_obj_darksans1_Draw_0
+- Events[8][0].Actions[0].ArgumentCount: ∅ → 0
+- Events[8][0].Actions[0].CodeId: ∅ → <gml_Object_obj_darksans1_Draw_0>
+- Events[8][0].Actions[0].ExeType: ∅ → 0
+- Events[8][0].Actions[0].ID: ∅ → 0
+- Events[8][0].Actions[0].IsNot: ∅ → false
+- Events[8][0].Actions[0].IsQuestion: ∅ → false
+- Events[8][0].Actions[0].Kind: ∅ → 0
+- Events[8][0].Actions[0].LibID: ∅ → 0
+- Events[8][0].Actions[0].Relative: ∅ → false
+- Events[8][0].Actions[0].UnknownAlwaysZero: ∅ → 0
+- Events[8][0].Actions[0].UseApplyTo: ∅ → false
+- Events[8][0].Actions[0].UseRelative: ∅ → false
+- Events[8][0].Actions[0].Who: ∅ → 0
+- Events[8][0].EventSubtype: ∅ → 0
+- Events[8][0].EventSubtypeDraw: ∅ → Draw
+- Events[8][0].EventSubtypeGesture: ∅ → Tap
+- Events[8][0].EventSubtypeKey: ∅ → vk_nokey
+- Events[8][0].EventSubtypeMouse: ∅ → LeftButton
+- Events[8][0].EventSubtypeOther: ∅ → OutsideRoom
+- Events[8][0].EventSubtypeStep: ∅ → Step
+
 ### ~ `obj_heart` (changed)
 - Events[8].count: 0 → 1
 - Events[8][0].Actions.count: ∅ → 1
@@ -13472,6 +13523,31 @@ Generated 2026-12-21 21:37:08. Assets are paired by name first, then by content.
 - Events[8][0].Actions[0].ActionName: ∅ → gml_Object_obj_heart_sansbattle_Draw_0
 - Events[8][0].Actions[0].ArgumentCount: ∅ → 0
 - Events[8][0].Actions[0].CodeId: ∅ → <gml_Object_obj_heart_sansbattle_Draw_0>
+- Events[8][0].Actions[0].ExeType: ∅ → 0
+- Events[8][0].Actions[0].ID: ∅ → 0
+- Events[8][0].Actions[0].IsNot: ∅ → false
+- Events[8][0].Actions[0].IsQuestion: ∅ → false
+- Events[8][0].Actions[0].Kind: ∅ → 0
+- Events[8][0].Actions[0].LibID: ∅ → 0
+- Events[8][0].Actions[0].Relative: ∅ → false
+- Events[8][0].Actions[0].UnknownAlwaysZero: ∅ → 0
+- Events[8][0].Actions[0].UseApplyTo: ∅ → false
+- Events[8][0].Actions[0].UseRelative: ∅ → false
+- Events[8][0].Actions[0].Who: ∅ → 0
+- Events[8][0].EventSubtype: ∅ → 0
+- Events[8][0].EventSubtypeDraw: ∅ → Draw
+- Events[8][0].EventSubtypeGesture: ∅ → Tap
+- Events[8][0].EventSubtypeKey: ∅ → vk_nokey
+- Events[8][0].EventSubtypeMouse: ∅ → LeftButton
+- Events[8][0].EventSubtypeOther: ∅ → OutsideRoom
+- Events[8][0].EventSubtypeStep: ∅ → Step
+
+### ~ `obj_mainchara_actor` (changed)
+- Events[8].count: 0 → 1
+- Events[8][0].Actions.count: ∅ → 1
+- Events[8][0].Actions[0].ActionName: ∅ → gml_Object_obj_mainchara_actor_Draw_0
+- Events[8][0].Actions[0].ArgumentCount: ∅ → 0
+- Events[8][0].Actions[0].CodeId: ∅ → <gml_Object_obj_mainchara_actor_Draw_0>
 - Events[8][0].Actions[0].ExeType: ∅ → 0
 - Events[8][0].Actions[0].ID: ∅ → 0
 - Events[8][0].Actions[0].IsNot: ∅ → false
@@ -13679,7 +13755,7 @@ Generated 2026-12-21 21:37:08. Assets are paired by name first, then by content.
 ## string
 
 ### ~ `(string table)` (changed)
-- 2946 new distinct strings, 0 no longer present
+- 3215 new distinct strings, 0 no longer present
 - + gp_active_id
 - + gp_connected
 - + gp_scan_t

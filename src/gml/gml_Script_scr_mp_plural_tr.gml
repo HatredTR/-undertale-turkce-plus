@@ -1,5 +1,10 @@
+// gml_Script_scr_mp_plural_tr — Co-op Turkish pluralization engine (v3.1.3)
 var _src = string(argument0);
 if (_src == "" || _src == "%%%")
+{
+    return _src;
+}
+if (variable_global_exists("mp_no_plural") && global.mp_no_plural == 1)
 {
     return _src;
 }
@@ -78,8 +83,50 @@ _src = string_replace_all(_src, "bir çocuk", "çocuklar");
 _src = string_replace_all(_src, "Bir çocuk", "Çocuklar");
 _src = string_replace_all(_src, "insan çocuğu", "insan çocukları");
 _src = string_replace_all(_src, "insan çocuk", "insan çocuklar");
-if (!variable_global_exists("mp_tr_pl_map") || !ds_exists(global.mp_tr_pl_map, ds_type_map))
+_src = string_replace_all(_src, "takip et", "takip edin");
+_src = string_replace_all(_src, "Takip et", "Takip edin");
+_src = string_replace_all(_src, "dikkat et", "dikkat edin");
+_src = string_replace_all(_src, "Dikkat et", "Dikkat edin");
+_src = string_replace_all(_src, "devam et", "devam edin");
+_src = string_replace_all(_src, "Devam et", "Devam edin");
+_src = string_replace_all(_src, "merak etme", "merak etmeyin");
+_src = string_replace_all(_src, "Merak etme", "Merak etmeyin");
+_src = string_replace_all(_src, "acele et", "acele edin");
+_src = string_replace_all(_src, "Acele et", "Acele edin");
+_src = string_replace_all(_src, "yardım et", "yardım edin");
+_src = string_replace_all(_src, "Yardım et", "Yardım edin");
+_src = string_replace_all(_src, "sakin ol", "sakin olun");
+_src = string_replace_all(_src, "Sakin ol", "Sakin olun");
+_src = string_replace_all(_src, "hazır ol", "hazır olun");
+_src = string_replace_all(_src, "Hazır ol", "Hazır olun");
+_src = string_replace_all(_src, "dikkatli ol", "dikkatli olun");
+_src = string_replace_all(_src, "Dikkatli ol", "Dikkatli olun");
+_src = string_replace_all(_src, "elimi sık", "elimi sıkın");
+_src = string_replace_all(_src, "Elimi sık", "Elimi sıkın");
+_src = string_replace_all(_src, "hoş geldin", "hoş geldiniz");
+_src = string_replace_all(_src, "Hoş geldin", "Hoş geldiniz");
+_src = string_replace_all(_src, "içinden geç", "içinden geçin");
+_src = string_replace_all(_src, "şeyden geç", "şeyden geçin");
+_src = string_replace_all(_src, "geri dön", "geri dönün");
+_src = string_replace_all(_src, "Geri dön", "Geri dönün");
+_src = string_replace_all(_src, "içeri gir", "içeri girin");
+_src = string_replace_all(_src, "İçeri gir", "İçeri girin");
+_src = string_replace_all(_src, "dışarı çık", "dışarı çıkın");
+_src = string_replace_all(_src, "Dışarı çık", "Dışarı çıkın");
+if (!variable_global_exists("mp_tr_pl_ver") || global.mp_tr_pl_ver != 3 || !variable_global_exists("mp_tr_pl_map") || !ds_exists(global.mp_tr_pl_map, ds_type_map))
 {
+    if (variable_global_exists("mp_tr_pl_map") && ds_exists(global.mp_tr_pl_map, ds_type_map))
+    {
+        ds_map_destroy(global.mp_tr_pl_map);
+    }
+    if (variable_global_exists("mp_tr_lo_map") && ds_exists(global.mp_tr_lo_map, ds_type_map))
+    {
+        ds_map_destroy(global.mp_tr_lo_map);
+    }
+    if (variable_global_exists("mp_tr_up_map") && ds_exists(global.mp_tr_up_map, ds_type_map))
+    {
+        ds_map_destroy(global.mp_tr_up_map);
+    }
     var _lo = ds_map_create();
     var _up = ds_map_create();
     var _ups = "ABCDEFGHIJKLMNOPQRSTUVWXYZÇĞİÖŞÜÂÎÛ";
@@ -95,20 +142,20 @@ if (!variable_global_exists("mp_tr_pl_map") || !ds_exists(global.mp_tr_pl_map, d
     global.mp_tr_lo_map = _lo;
     global.mp_tr_up_map = _up;
     var _m = ds_map_create();
-    ds_map_add(_m, "sen", "sizler");
-    ds_map_add(_m, "seni", "sizleri");
-    ds_map_add(_m, "sana", "sizlere");
-    ds_map_add(_m, "senin", "sizlerin");
-    ds_map_add(_m, "senden", "sizlerden");
-    ds_map_add(_m, "sende", "sizlerde");
-    ds_map_add(_m, "seninle", "sizlerle");
-    ds_map_add(_m, "senle", "sizlerle");
-    ds_map_add(_m, "sensiz", "sizlersiz");
-    ds_map_add(_m, "sensin", "sizlersiniz");
-    ds_map_add(_m, "seninki", "sizlerinki");
-    ds_map_add(_m, "seninkini", "sizlerinkini");
-    ds_map_add(_m, "seninkine", "sizlerinkine");
-    ds_map_add(_m, "seninkinden", "sizlerinkinden");
+    ds_map_add(_m, "sen", "siz");
+    ds_map_add(_m, "seni", "sizi");
+    ds_map_add(_m, "sana", "size");
+    ds_map_add(_m, "senin", "sizin");
+    ds_map_add(_m, "senden", "sizden");
+    ds_map_add(_m, "sende", "sizde");
+    ds_map_add(_m, "seninle", "sizinle");
+    ds_map_add(_m, "senle", "sizinle");
+    ds_map_add(_m, "sensiz", "sizsiz");
+    ds_map_add(_m, "sensin", "sizsiniz");
+    ds_map_add(_m, "seninki", "sizinki");
+    ds_map_add(_m, "seninkini", "sizinkini");
+    ds_map_add(_m, "seninkine", "sizinkine");
+    ds_map_add(_m, "seninkinden", "sizinkinden");
     ds_map_add(_m, "sence", "sizce");
     ds_map_add(_m, "kendin", "kendiniz");
     ds_map_add(_m, "kendini", "kendinizi");
@@ -127,6 +174,54 @@ if (!variable_global_exists("mp_tr_pl_map") || !ds_exists(global.mp_tr_pl_map, d
     ds_map_add(_m, "evine", "evinize");
     ds_map_add(_m, "evinde", "evinizde");
     ds_map_add(_m, "evini", "evinizi");
+    ds_map_add(_m, "evin", "eviniz");
+    ds_map_add(_m, "odana", "odanıza");
+    ds_map_add(_m, "odanda", "odanızda");
+    ds_map_add(_m, "odanı", "odanızı");
+    ds_map_add(_m, "yatağına", "yatağınıza");
+    ds_map_add(_m, "yatağında", "yatağınızda");
+    ds_map_add(_m, "yatağını", "yatağınızı");
+    ds_map_add(_m, "arkanı", "arkanızı");
+    ds_map_add(_m, "arkanda", "arkanızda");
+    ds_map_add(_m, "arkandan", "arkanızdan");
+    ds_map_add(_m, "önünde", "önünüzde");
+    ds_map_add(_m, "önüne", "önünüze");
+    ds_map_add(_m, "yanında", "yanınızda");
+    ds_map_add(_m, "yanına", "yanınıza");
+    ds_map_add(_m, "elini", "elinizi");
+    ds_map_add(_m, "elin", "eliniz");
+    ds_map_add(_m, "elinde", "elinizde");
+    ds_map_add(_m, "gözlerini", "gözlerinizi");
+    ds_map_add(_m, "gözlerin", "gözleriniz");
+    ds_map_add(_m, "ruhun", "ruhunuz");
+    ds_map_add(_m, "ruhunu", "ruhunuzu");
+    ds_map_add(_m, "ruhunun", "ruhunuzun");
+    ds_map_add(_m, "ruhuna", "ruhunuza");
+    ds_map_add(_m, "canın", "canınız");
+    ds_map_add(_m, "canını", "canınızı");
+    ds_map_add(_m, "adın", "adınız");
+    ds_map_add(_m, "adını", "adınızı");
+    ds_map_add(_m, "kalbin", "kalbiniz");
+    ds_map_add(_m, "kalbini", "kalbinizi");
+    ds_map_add(_m, "yolun", "yolunuz");
+    ds_map_add(_m, "yolunu", "yolunuzu");
+    ds_map_add(_m, "yolunda", "yolunuzda");
+    ds_map_add(_m, "sıran", "sıranız");
+    ds_map_add(_m, "sıranı", "sıranızı");
+    ds_map_add(_m, "kararın", "kararınız");
+    ds_map_add(_m, "kararını", "kararınızı");
+    ds_map_add(_m, "kaderin", "kaderiniz");
+    ds_map_add(_m, "kaderini", "kaderinizi");
+    ds_map_add(_m, "gücün", "gücünüz");
+    ds_map_add(_m, "gücünü", "gücünüzü");
+    ds_map_add(_m, "hayatın", "hayatınız");
+    ds_map_add(_m, "hayatını", "hayatınızı");
+    ds_map_add(_m, "hayatına", "hayatınıza");
+    ds_map_add(_m, "zamanın", "zamanınız");
+    ds_map_add(_m, "zamanını", "zamanınızı");
+    ds_map_add(_m, "şansın", "şansınız");
+    ds_map_add(_m, "kafan", "kafanız");
+    ds_map_add(_m, "kafanı", "kafanızı");
     ds_map_add(_m, "mısın", "mısınız");
     ds_map_add(_m, "misin", "misiniz");
     ds_map_add(_m, "musun", "musunuz");
@@ -208,6 +303,12 @@ if (!variable_global_exists("mp_tr_pl_map") || !ds_exists(global.mp_tr_pl_map, d
     ds_map_add(_m, "git", "gidin");
     ds_map_add(_m, "bak", "bakın");
     ds_map_add(_m, "kal", "kalın");
+    ds_map_add(_m, "dön", "dönün");
+    ds_map_add(_m, "saklan", "saklanın");
+    ds_map_add(_m, "otur", "oturun");
+    ds_map_add(_m, "uyan", "uyanın");
+    ds_map_add(_m, "koş", "koşun");
+    ds_map_add(_m, "yürü", "yürüyün");
     ds_map_add(_m, "kaybol", "kaybolun");
     ds_map_add(_m, "hadisene", "hadisenize");
     ds_map_add(_m, "baksana", "baksanıza");
@@ -255,7 +356,6 @@ if (!variable_global_exists("mp_tr_pl_map") || !ds_exists(global.mp_tr_pl_map, d
     ds_map_add(_m, "çocuksun", "çocuksunuz");
     ds_map_add(_m, "dostum", "dostlarım");
     ds_map_add(_m, "arkadaşım", "arkadaşlarım");
-    ds_map_add(_m, "kardeşim", "kardeşlerim");
     ds_map_add(_m, "tatlım", "tatlılarım");
     ds_map_add(_m, "canım", "canlarım");
     ds_map_add(_m, "balım", "ballarım");
@@ -276,11 +376,12 @@ if (!variable_global_exists("mp_tr_pl_map") || !ds_exists(global.mp_tr_pl_map, d
     ds_map_add(_m, "konuşma", "konuşmayın");
     ds_map_add(_m, "ağlama", "ağlamayın");
     global.mp_tr_pl_map = _m;
+    global.mp_tr_pl_ver = 3;
 }
 var _lmap = global.mp_tr_lo_map;
 var _umap = global.mp_tr_up_map;
 var _pmap = global.mp_tr_pl_map;
-var _bs = "\";
+var _bs = "\\";
 var _len = string_length(_src);
 var _out = "";
 var _i = 1;
@@ -341,12 +442,20 @@ while (_i <= _len)
         if (ds_map_exists(_pmap, _wl))
         {
             var _skip_insan = 0;
-            if (_wl == "insan" && _i <= _len && string_char_at(_src, _i) == " ")
+            if (_wl == "insan" && _i <= _len)
             {
-                var _nx_s = string_lower(string_copy(_src, _i + 1, min(6, _len - _i)));
-                if (string_pos("ruh", _nx_s) == 1 || string_pos("çocu", _nx_s) == 1 || string_pos("cocu", _nx_s) == 1 || string_pos("ırk", _nx_s) == 1 || string_pos("tür", _nx_s) == 1 || string_pos("beden", _nx_s) == 1 || string_pos("vücu", _nx_s) == 1 || string_pos("kan", _nx_s) == 1)
+                var _nx_pos = _i;
+                while (_nx_pos <= _len && (string_char_at(_src, _nx_pos) == " " || string_char_at(_src, _nx_pos) == "&"))
                 {
-                    _skip_insan = 1;
+                    _nx_pos += 1;
+                }
+                if (_nx_pos <= _len)
+                {
+                    var _nx_s = string_lower(string_copy(_src, _nx_pos, min(6, (_len - _nx_pos) + 1)));
+                    if (string_pos("ruh", _nx_s) == 1 || string_pos("çocu", _nx_s) == 1 || string_pos("cocu", _nx_s) == 1 || string_pos("ırk", _nx_s) == 1 || string_pos("tür", _nx_s) == 1 || string_pos("beden", _nx_s) == 1 || string_pos("vücu", _nx_s) == 1 || string_pos("kan", _nx_s) == 1 || string_pos("avla", _nx_s) == 1 || string_pos("yaka", _nx_s) == 1 || string_pos("gibi", _nx_s) == 1 || string_pos("şekl", _nx_s) == 1 || string_pos("sekl", _nx_s) == 1 || string_pos("olma", _nx_s) == 1 || string_pos("oldu", _nx_s) == 1 || string_pos("deği", _nx_s) == 1 || string_pos("degi", _nx_s) == 1 || string_pos("hak", _nx_s) == 1 || string_pos("yüz", _nx_s) == 1)
+                    {
+                        _skip_insan = 1;
+                    }
                 }
             }
             if (!_skip_insan)
@@ -354,26 +463,59 @@ while (_i <= _len)
                 _rep = ds_map_find_value(_pmap, _wl);
             }
         }
-        else if (_wlen >= 8)
+        else if (_wlen >= 7)
         {
+            var _s5 = string_copy(_wl, _wlen - 4, 5);
             var _s6 = string_copy(_wl, _wlen - 5, 6);
-            if (_s6 == "yorsun" || _s6 == "yordun" || _s6 == "muşsun")
+            if (_s6 == "yorsun" || _s6 == "yordun" || _s6 == "muşsun" || _s5 == "ursun")
             {
                 _rep = _wl + "uz";
             }
-            else if (_s6 == "yorsan" || _s6 == "mışsın")
+            else if (_s6 == "yorsan" || _s6 == "mışsın" || _s5 == "arsın" || _s5 == "ırsın" || _s6 == "mazsın")
             {
                 _rep = _wl + "ız";
             }
-            else if (_s6 == "mişsin")
+            else if (_s6 == "mişsin" || _s5 == "ersin" || _s5 == "irsin" || _s6 == "mezsin")
             {
                 _rep = _wl + "iz";
             }
-            else if (_s6 == "müşsün")
+            else if (_s6 == "müşsün" || _s5 == "ürsün")
             {
                 _rep = _wl + "üz";
             }
-            else if (_wlen >= 9)
+            else if (_s5 == "dığın" || _s5 == "tığın")
+            {
+                _rep = _wl + "ız";
+            }
+            else if (_s5 == "diğin" || _s5 == "tiğin")
+            {
+                _rep = _wl + "iz";
+            }
+            else if (_s5 == "duğun" || _s5 == "tuğun")
+            {
+                _rep = _wl + "uz";
+            }
+            else if (_s5 == "düğün" || _s5 == "tüğün")
+            {
+                _rep = _wl + "üz";
+            }
+            else if (_s6 == "dığını" || _s6 == "tığını")
+            {
+                _rep = string_copy(_wl, 1, _wlen - 1) + "ızı";
+            }
+            else if (_s6 == "diğini" || _s6 == "tiğini")
+            {
+                _rep = string_copy(_wl, 1, _wlen - 1) + "izi";
+            }
+            else if (_s6 == "duğunu" || _s6 == "tuğunu")
+            {
+                _rep = string_copy(_wl, 1, _wlen - 1) + "uzu";
+            }
+            else if (_s6 == "düğünü" || _s6 == "tüğünü")
+            {
+                _rep = string_copy(_wl, 1, _wlen - 1) + "üzü";
+            }
+            else if (_wlen >= 8)
             {
                 var _s7 = string_copy(_wl, _wlen - 6, 7);
                 if (_s7 == "acaksın" || _s7 == "malısın" || _s7 == "amazsın")
@@ -384,7 +526,31 @@ while (_i <= _len)
                 {
                     _rep = _wl + "iz";
                 }
-                else if (_wlen >= 11)
+                else if (_s6 == "acağın")
+                {
+                    _rep = _wl + "ız";
+                }
+                else if (_s6 == "eceğin")
+                {
+                    _rep = _wl + "iz";
+                }
+                else if (_s7 == "acağını")
+                {
+                    _rep = string_copy(_wl, 1, _wlen - 1) + "ızı";
+                }
+                else if (_s7 == "eceğini")
+                {
+                    _rep = string_copy(_wl, 1, _wlen - 1) + "izi";
+                }
+                else if (_s7 == "acağına")
+                {
+                    _rep = string_copy(_wl, 1, _wlen - 1) + "ıza";
+                }
+                else if (_s7 == "eceğine")
+                {
+                    _rep = string_copy(_wl, 1, _wlen - 1) + "ize";
+                }
+                else if (_wlen >= 10)
                 {
                     var _s9 = string_copy(_wl, _wlen - 8, 9);
                     if (_s9 == "abilirsin" || _s9 == "ebilirsin")

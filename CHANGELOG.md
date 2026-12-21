@@ -1,5 +1,25 @@
 # Değişiklik Günlüğü (Changelog)
 
+## v3.1.3 (2026-12-21 — Toriel, Sans/Lambalar, Yatak, Hasar Dengesi & Türkçe Çoğul)
+- **Toriel & Tüm Büyük Boss Ön-Savaş Kilitlenmesi + Erken Alarm Düzeltmesi (`obj_battler_Alarm_3`, `scr_mp_step`, `obj_torieltrigger10/11/12`):**
+  - Host ve arkadaş aynı anda bir boss'un `obj_battler` geçişine girdiğinde ikisinin de `BATTLE_PREP` bekleyerek karşılıklı `1/2` ekranında kilitlenmesi (`BATTLE_PREP` / `BATTLE_START` deadlock) tamamen giderildi — artık 17 ms içinde eş zamanlı savaşa girilir.
+  - Co-op beklemesi sırasında `obj_battler_Alarm_3` odadaki kalıcı olmayan tüm post-savaş alarmlarını dondurarak Toriel'in savaş öncesi erken kaçış/bitiş diyaloğu açmasını (`obj_torieltrigger12_Alarm_2`) ve benzeri boss hatalarını tamamen önler.
+  - `obj_torieltrigger10` / `11` bodrum tetikleyicileri 60 FPS ve Co-op `plot` senkronuna uyumlu hâle getirildi.
+- **Sans Köprü Tokalaşması & Kişi Sayısına Göre Ekstra Lambalar (`obj_darksans1`, `obj_convenientlamp_Draw_0`, `obj_mainchara_actor_Draw_0`):**
+  - Sans el sıkışma sahnesinde özel skin takılıyken klasik Frisk görünmesi düzeltildi (aktif skinin eliyle tokalaşır).
+  - Köprüde arkadaşlar ve botlar Sans'ın gölgesinin üstüne binmek yerine oyuncunun yanında düzenli sıralanır; `obj_mainchara_actor_Draw_0` ile derinlik sıralaması korunur.
+  - **"Tam Size Göre Şekillenmiş Lambalar":** Co-op'ta oyuncu/bot sayısına göre (2–6 kişi) yan yana ekstra lamba çizilir, herkes kendi lambasının arkasına saklanır ve saklanırken isim etiketleri gizlenir.
+- **Toriel Yatak Odası Uyku Matları (`obj_asrielbed`, `scr_mp_bot_ow_update`, `scr_mp_draw_peers`):**
+  - Oyuncu Toriel'in yatağına uzandığında botlar ve takım arkadaşları yatağın üstüne binmek yerine halının üzerinde kendi yastıklı uyku matlarında `zZz` animasyonuyla dinlenir.
+- **Co-op & Bot Eş Zamanlı Saldırı Hasar Dengelemesi (`obj_targetchoice_Step_0`, `obj_targetchoiceshoe_Step_0`, `obj_target_Draw_0`, `obj_battlecontroller_Step_0`):**
+  - 2–6 gerçek oyuncu veya 1–3 bot aynı anda saldırdığında her oyuncunun tek başına tam hasar + çarpan vurup bossları tek atması engellendi; toplam takım hasarı oyuncu sayısına göre adil biçimde paylaştırılır (2 kişi toplam `x1.25`, 3 kişi `x1.40`, 4+ kişi `x1.55`).
+  - Oyuncu vurduğunda takım hasar göstergesinin düşmesi hatası düzeltildi; artık toplam birikimli takım kombo hasarı (`Takim: -XX HP`) gösterilir.
+- **Türkçe Co-op Çoğul Motoru Yenilemesi (`scr_mp_plural_tr`, Yalnızca Co-op'ta Aktif):**
+  - Çoğul ekleri **yalnızca Co-op modunda** çalışır (Tek Oyunculu modda hiçbir metin çoğullaştırılmaz).
+  - Robotik `"sizler / sizlersiniz / sizlersiz"` yerine doğal Türkçe `"siz / sizi / size / sizin / sizsiniz / sizsiz"` zamirlerine geçildi (`Frisk` → `"sizler"` korundu).
+  - Sans ↔ Papyrus özel konuşmalarında (`mp_no_plural`) ve `"kardeşim"` kelimesinde oluşan hatalı `"KARDEŞLERİM / SİZ HÂLÂ"` çoğulları kaldırıldı; `"insan avlamak / insan şeklinde"` gibi tamlamalar korundu.
+  - Eksik 2. tekil iyelikler (`arkanı → arkanızı`, `ruhunu → ruhunuzu`, `elini → elinizi`), emirler (`dön → dönün`, `elimi sık → elimi sıkın`, `içinden geç → içinden geçin`) ve fiil ekleri (`-acağını → -acağınızı`, `-dığını → -dığınızı`, `-ırsın/-irsin/-arsın/-ersin`) eklendi.
+
 ## v3.1.2 (2026-12-21 — Falling Animations & F8 Speed Bug Fix)
 - **`[F8]` Bot Savaşı Hızlanma Hatası Düzeltmesi (`obj_time_Step_1` & `scr_mp_step`):** Test botlarıyla savaş başlatmak için kullanılan `F8` tuşunun `obj_time_Step_1` içindeki eski yüzey sıfırlama kısayoluyla çakışarak `display_reset(0, 0)` (VSync kapatma) çağırıp karakteri ve botları 2x–3x hızlandırması tamamen giderildi. Alt-Tab odak yenileme ve manuel yüzey sıfırlama (`F11` olarak taşındı) artık VSync açık (`display_reset(0, true)`) ve `room_speed = 30 * global.fps_scale` korumalı çalışır.
 - **Harabeler & Tüm Oyun Düşme Animasyonları 60 FPS Düzeltmesi:**
