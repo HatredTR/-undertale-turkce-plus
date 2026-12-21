@@ -21,13 +21,40 @@
 
 ## 📸 Ekran Görüntüleri
 
-| Host Yönetim Paneli (`[F10]`) | Büyük Boss Co-op Sistemi |
+<div align="center">
+
+### Ana Menü
+![Ana Menü](docs/screenshots/ana_menu.png)
+
+</div>
+
+### 🤝 Steam Co-op, Lobi, Savaş & Host Paneli
+| Çok Oyunculu Lobi (Turuncu Tema) | Co-op Boss Savaşı & Özel Ruhlar |
+| :---: | :---: |
+| ![Çok Oyunculu Lobi](docs/screenshots/coop_lobi.png) | ![Co-op Savaş](docs/screenshots/coop_savas.png) |
+
+| Oyun İçi Host Yönetim Paneli (`[F10]`) | Büyük Boss Co-op (Tüm Oyuncular Gerekli) |
 | :---: | :---: |
 | ![Host Panel](docs/screenshots/host_panel.png) | ![Büyük Boss Co-op](docs/screenshots/buyuk_boss_coop.png) |
 
-| 2 Sekmeli Skin & Ruh Stüdyosu (`[F5]`) | Hakkında & Otomatik Güncelleyici |
+### 🎨 Skin & Ruh Stüdyosu (`[F5]`)
+| Skinler & Dahili `.xdelta` Seçici | 11 Özel Ruh (Canavar Ruhu & İnsan Ruhları) |
 | :---: | :---: |
-| ![Skin ve Ruh Stüdyosu](docs/screenshots/skin_ruh_studyosu.png) | ![Otomatik Güncelleyici](docs/screenshots/hakkimizda_guncelleyici.png) |
+| ![Skin Stüdyosu](docs/screenshots/skin_ruh_studyosu.png) | ![Ruh Stüdyosu](docs/screenshots/ruh_studyosu.png) |
+
+### 🏆 Başarımlar, Ayarlar, Hata/Öneri & Güncelleyici
+| 37 Başarım (`NORMAL \| CO-OP`) | Gelişmiş Türkçe Ayarlar Menüsü |
+| :---: | :---: |
+| ![Co-op Başarımlar](docs/screenshots/basarimlar_coop.png) | ![Ayarlar Menüsü](docs/screenshots/ayarlar_menusu.png) |
+
+| Oyun İçi Hata & Öneri Bildirimi | Hakkında & Otomatik Güncelleyici |
+| :---: | :---: |
+| ![Hata ve Öneri Bildirimi](docs/screenshots/hata_oneri.png) | ![Otomatik Güncelleyici](docs/screenshots/hakkimizda_guncelleyici.png) |
+
+### 🙌 Emeği Geçenler (Credits)
+| Geliştirme & Kodlama Yardımı | Playtesters Ekibi |
+| :---: | :---: |
+| ![Credits Ekip](docs/screenshots/credits_ekip.png) | ![Credits Playtesters](docs/screenshots/credits_playtesters.png) |
 
 ---
 
