@@ -137,25 +137,32 @@ goto :eof
 echo [OK] Oyun klasoru: "%GAME_DIR%"
 echo.
 
-if exist "%GAME_DIR%\data.win.yedek" goto USE_BACKUP
-echo [1/3] Orijinal data.win yedekleniyor ^(data.win.yedek^)...
-copy /y "%GAME_DIR%\data.win" "%GAME_DIR%\data.win.yedek" >nul
-goto APPLY_PATCH
+set "PATCHED=0"
+if exist "%GAME_DIR%\data.win.yedek" (
+    echo [1/3] Mevcut yedek deneniyor ^(data.win.yedek^)...
+    echo [2/3] UNDERTALE: TURKCE PLUS v3.0 yamasi uygulaniyor...
+    "%XD_EXE%" -d -f -s "%GAME_DIR%\data.win.yedek" "%PATCH_FILE%" "%GAME_DIR%\data.win.tmp" >nul 2>&1
+    if not errorlevel 1 set "PATCHED=1"
+)
 
-:USE_BACKUP
-echo [1/3] Mevcut orijinal yedek kullaniliyor ^(data.win.yedek^)...
+if "%PATCHED%"=="1" goto PATCH_OK
 
-:APPLY_PATCH
+if exist "%GAME_DIR%\data.win.yedek" echo [BILGI] Mevcut data.win.yedek uyumsuz, guncel data.win uzerinden deneniyor...
+if not exist "%GAME_DIR%\data.win.yedek" echo [1/3] Orijinal data.win uzerinden yama deneniyor...
 echo [2/3] UNDERTALE: TURKCE PLUS v3.0 yamasi uygulaniyor...
-"%XD_EXE%" -d -f -s "%GAME_DIR%\data.win.yedek" "%PATCH_FILE%" "%GAME_DIR%\data.win.tmp"
-if not errorlevel 1 goto PATCH_OK
+"%XD_EXE%" -d -f -s "%GAME_DIR%\data.win" "%PATCH_FILE%" "%GAME_DIR%\data.win.tmp"
+if not errorlevel 1 (
+    copy /y "%GAME_DIR%\data.win" "%GAME_DIR%\data.win.yedek" >nul
+    goto PATCH_OK
+)
 
 if exist "%GAME_DIR%\data.win.tmp" del /f /q "%GAME_DIR%\data.win.tmp"
+if exist "%GAME_DIR%\data.win.yedek" del /f /q "%GAME_DIR%\data.win.yedek"
 echo.
-echo [HATA] Yama uygulanamadi!
-echo Sebep: data.win dosyan temiz Steam v1.08 surumu olmayabilir.
+echo [HATA] Yama uygulanamadi! ^(Bozuk yedek temizlendi^)
+echo Sebep: data.win dosyan temiz Steam v1.08 surumu degil ^(eski mod/yama kalmis olabilir^).
 echo Cozum: Steam'de Undertale'a sag tikla -^> Ozellikler -^> Yuklu Dosyalar
-echo        -^> "Oyun dosyalarinin butunlugunu dogrula" yap, sonra tekrar calistir.
+echo        -^> "Oyun dosyalarinin butunlugunu dogrula" yap, sonra KUR_WINDOWS.bat'i tekrar calistir.
 echo.
 pause
 exit /b 1
@@ -365,21 +372,38 @@ done
 echo "[OK] Oyun klasoru: $GAME_DIR"
 echo ""
 
-if [ ! -f "$GAME_DIR/data.win.yedek" ]; then
-    echo "[1/3] Orijinal data.win yedekleniyor (data.win.yedek)..."
-    cp -a "$GAME_DIR/data.win" "$GAME_DIR/data.win.yedek"
+PATCHED=0
+if [ -f "$GAME_DIR/data.win.yedek" ]; then
+    echo "[1/3] Mevcut yedek deneniyor (data.win.yedek)..."
+    echo "[2/3] UNDERTALE: TURKCE PLUS v3.0 yamasi uygulaniyor..."
+    if xdelta3 -d -f -s "$GAME_DIR/data.win.yedek" "$PATCH_FILE" "$GAME_DIR/data.win.tmp" 2>/dev/null; then
+        PATCHED=1
+    else
+        echo "[BILGI] Mevcut data.win.yedek uyumsuz, guncel data.win uzerinden deneniyor..."
+    fi
 else
-    echo "[1/3] Mevcut orijinal yedek kullaniliyor (data.win.yedek)..."
+    echo "[1/3] Orijinal data.win uzerinden yama hazirlaniyor..."
+    echo "[2/3] UNDERTALE: TURKCE PLUS v3.0 yamasi uygulaniyor..."
 fi
 
-echo "[2/3] UNDERTALE: TURKCE PLUS v3.0 yamasi uygulaniyor..."
-if ! xdelta3 -d -f -s "$GAME_DIR/data.win.yedek" "$PATCH_FILE" "$GAME_DIR/data.win.tmp"; then
-    rm -f "$GAME_DIR/data.win.tmp"
+if [ "$PATCHED" -eq 0 ]; then
+    if xdelta3 -d -f -s "$GAME_DIR/data.win" "$PATCH_FILE" "$GAME_DIR/data.win.tmp"; then
+        cp -f "$GAME_DIR/data.win" "$GAME_DIR/data.win.yedek"
+        PATCHED=1
+    fi
+fi
+
+if [ "$PATCHED" -eq 0 ]; then
+    rm -f "$GAME_DIR/data.win.tmp" "$GAME_DIR/data.win.yedek"
+    CUR_MD5="$(md5sum "$GAME_DIR/data.win" 2>/dev/null | awk '{print $1}' || echo bilinmiyor)"
     echo ""
-    echo "[HATA] Yama uygulanamadi!"
-    echo "Sebep: data.win dosyan temiz Steam v1.08 surumu olmayabilir."
-    echo "Cozum: Steam'de Undertale -> Ozellikler -> Yuklu Dosyalar ->"
-    echo "       'Oyun dosyalarinin butunlugunu dogrula' yapip tekrar dene."
+    echo "[HATA] Yama uygulanamadi! (Bozuk data.win.yedek otomatik temizlendi)"
+    echo "Mevcut data.win MD5 : $CUR_MD5"
+    echo "Beklenen v1.08 MD5  : 5903fc5cb042a728d4ad8ee9e949c6eb"
+    echo "Sebep: data.win dosyan temiz Steam Windows v1.08 surumu degil (eski mod kalmis olabilir)."
+    echo "Cozum: Steam'de Undertale -> Ozellikler -> Uyumluluk -> Proton secili olsun,"
+    echo "       ardindan Yuklu Dosyalar -> 'Oyun dosyalarinin butunlugunu dogrula' yapip"
+    echo "       ./KUR_LINUX.sh dosyasini tekrar calistir."
     pause_exit 1
 fi
 
