@@ -97,8 +97,10 @@ for (var _bi = 0; _bi < _bn; _bi += 1)
             }
             _acc_d += _seg_d;
         }
+        var _is_phs = variable_global_exists("phasing") && global.phasing == 1;
+        var _is_fall = _is_phs && _bpl.image_alpha < 0.9;
         var _fdist = point_distance(global.mp_p_x[_bi], global.mp_p_y[_bi], _ftx, _fty);
-        var _wspd = 3.2 / _bfps;
+        var _wspd = (_is_phs ? 10.5 : 3.2) / _bfps;
         if (_rm_changed || _fdist > 110)
         {
             global.mp_p_x[_bi] = _ftx;
@@ -106,7 +108,7 @@ for (var _bi = 0; _bi < _bn; _bi += 1)
             global.mp_bot_anim[_bi] = 0;
             global.mp_bot_still[_bi] = 99;
             global.mp_p_frame[_bi] = 0;
-            global.mp_p_face[_bi] = _ftfc;
+            global.mp_p_face[_bi] = _is_fall ? ((global.facing + _bi + 1) % 4) : _ftfc;
         }
         else if (_fdist > 0.25)
         {
@@ -115,35 +117,52 @@ for (var _bi = 0; _bi < _bn; _bi += 1)
             var _step = min(_fdist, _wspd);
             global.mp_p_x[_bi] += (_dxw / _fdist) * _step;
             global.mp_p_y[_bi] += (_dyw / _fdist) * _step;
-            if (_fdist >= 0.35)
+            if (_is_fall)
             {
-                if (abs(_dxw) > (abs(_dyw) + 0.1))
-                {
-                    global.mp_p_face[_bi] = (_dxw > 0) ? 1 : 3;
-                }
-                else if (abs(_dyw) > (abs(_dxw) + 0.1))
-                {
-                    global.mp_p_face[_bi] = (_dyw > 0) ? 0 : 2;
-                }
+                global.mp_p_face[_bi] = (global.facing + _bi + 1) % 4;
+                global.mp_p_frame[_bi] = 0;
+                global.mp_bot_still[_bi] = 0;
             }
-            global.mp_bot_anim[_bi] += 0.2 / _bfps;
-            if (global.mp_bot_anim[_bi] >= 4)
+            else
             {
-                global.mp_bot_anim[_bi] -= 4;
+                if (_fdist >= 0.35)
+                {
+                    if (abs(_dxw) > (abs(_dyw) + 0.1))
+                    {
+                        global.mp_p_face[_bi] = (_dxw > 0) ? 1 : 3;
+                    }
+                    else if (abs(_dyw) > (abs(_dxw) + 0.1))
+                    {
+                        global.mp_p_face[_bi] = (_dyw > 0) ? 0 : 2;
+                    }
+                }
+                global.mp_bot_anim[_bi] += 0.2 / _bfps;
+                if (global.mp_bot_anim[_bi] >= 4)
+                {
+                    global.mp_bot_anim[_bi] -= 4;
+                }
+                global.mp_p_frame[_bi] = floor(global.mp_bot_anim[_bi]) % 4;
+                global.mp_bot_still[_bi] = 0;
             }
-            global.mp_p_frame[_bi] = floor(global.mp_bot_anim[_bi]) % 4;
-            global.mp_bot_still[_bi] = 0;
         }
         else
         {
             global.mp_p_x[_bi] = _ftx;
             global.mp_p_y[_bi] = _fty;
-            global.mp_bot_still[_bi] += 1;
-            if (global.mp_bot_still[_bi] >= floor(3 * _bfps))
+            if (_is_fall)
             {
-                global.mp_bot_anim[_bi] = 0;
+                global.mp_p_face[_bi] = (global.facing + _bi + 1) % 4;
                 global.mp_p_frame[_bi] = 0;
-                global.mp_p_face[_bi] = _ftfc;
+            }
+            else
+            {
+                global.mp_bot_still[_bi] += 1;
+                if (global.mp_bot_still[_bi] >= floor(3 * _bfps))
+                {
+                    global.mp_bot_anim[_bi] = 0;
+                    global.mp_p_frame[_bi] = 0;
+                    global.mp_p_face[_bi] = _ftfc;
+                }
             }
         }
     }

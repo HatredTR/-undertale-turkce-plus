@@ -82,22 +82,34 @@ for (var _k = 0; _k < _ocnt; _k += 1)
     {
         _didx = 3;
     }
+    var _bot_on = variable_global_exists("mp_bot_active") && global.mp_bot_active == 1;
+    if (_bot_on && !obj_mainchara.visible)
+    {
+        continue;
+    }
     var _pspr = global.mp_p_spr[(_mi * 4) + _didx];
     var _px = floor(global.mp_p_x[_mi]);
     var _py = floor(global.mp_p_y[_mi]);
     var _palp = (global.mp_p_btl[_mi] == 1) ? 0.55 : 1;
+    var _pang = 0;
+    if (_bot_on)
+    {
+        _palp *= obj_mainchara.image_alpha;
+        _pang = obj_mainchara.image_angle;
+    }
     if (sprite_exists(_pspr))
     {
         var _pnum = max(1, sprite_get_number(_pspr));
-        draw_sprite_ext(_pspr, floor(global.mp_p_frame[_mi]) % _pnum, _px, _py, 1, 1, 0, c_white, _palp);
+        draw_sprite_ext(_pspr, floor(global.mp_p_frame[_mi]) % _pnum, _px, _py, 1, 1, _pang, c_white, _palp);
     }
 }
 if (_pass != 0)
 {
     scr_setfont(fnt_small);
+    var _bot_on_n = variable_global_exists("mp_bot_active") && global.mp_bot_active == 1;
     for (var _ni = 0; _ni < _pc; _ni += 1)
     {
-        if (global.mp_p_room[_ni] != room)
+        if (global.mp_p_room[_ni] != room || (_bot_on_n && !obj_mainchara.visible))
         {
             continue;
         }

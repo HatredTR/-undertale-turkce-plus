@@ -1614,7 +1614,7 @@ if (_real_in_lobby == 1)
             {
                 var _wfi = floor(real(_ep[2]));
                 var _wfv = real(_ep[3]);
-                if (_wfi >= 20 && _wfi < 512 && _wfi != 24 && _wfi != 28)
+                if (_wfi >= 20 && _wfi < 512 && _wfi != 24 && _wfi != 25 && _wfi != 28 && _wfi != 376 && _wfi != 388)
                 {
                     global.flag[_wfi] = _wfv;
                     if (variable_global_exists("mp_sync_fready") && global.mp_sync_fready == 1)
@@ -1630,6 +1630,47 @@ if (_real_in_lobby == 1)
                                 con = 2;
                                 event_user(0);
                             }
+                        }
+                    }
+                }
+            }
+            else if (_cmd == "FALL_HOLE" && _ep[2] != "" && _ep[3] != "" && _ep[4] != "")
+            {
+                var _fhrm = floor(real(_ep[2]));
+                var _fhx = real(_ep[3]);
+                var _fhy = real(_ep[4]);
+                if (room == _fhrm && instance_number(obj_cosmetichole) < 200)
+                {
+                    var _fhdup = 0;
+                    with (obj_cosmetichole)
+                    {
+                        if (point_distance(x, y, _fhx, _fhy) < 4)
+                        {
+                            _fhdup = 1;
+                        }
+                    }
+                    if (_fhdup == 0)
+                    {
+                        instance_create(_fhx, _fhy, obj_cosmetichole);
+                        snd_play(snd_noise);
+                    }
+                }
+            }
+            else if (_cmd == "FALL_SOLVE" && _ep[2] != "")
+            {
+                var _fsrm = floor(real(_ep[2]));
+                if (room == _fsrm && room == room_ruins10)
+                {
+                    if (instance_exists(obj_holedown))
+                    {
+                        snd_play(snd_hero);
+                        with (obj_cosmetichole)
+                        {
+                            destroyme = 1;
+                        }
+                        with (obj_holedown)
+                        {
+                            instance_destroy();
                         }
                     }
                 }
@@ -1766,7 +1807,7 @@ if (_real_in_lobby == 1)
             {
                 var _di = global.mp_sync_dump_idx;
                 global.mp_sync_dump_idx += 1;
-                if (_di != 24 && _di != 25 && _di != 28 && global.flag[_di] != 0)
+                if (_di != 24 && _di != 25 && _di != 28 && _di != 376 && _di != 388 && global.flag[_di] != 0)
                 {
                     external_call(global.mp_fn_send_event, "W_FLAG|" + string(_di) + "|" + string(global.flag[_di]));
                     _dsent += 1;
@@ -1792,7 +1833,7 @@ if (_real_in_lobby == 1)
             var _fsent = 0;
             for (var _fi = 20; _fi < 512; _fi += 1)
             {
-                if (_fi != 24 && _fi != 25 && _fi != 28 && global.flag[_fi] != global.mp_sync_flags[_fi])
+                if (_fi != 24 && _fi != 25 && _fi != 28 && _fi != 376 && _fi != 388 && global.flag[_fi] != global.mp_sync_flags[_fi])
                 {
                     global.mp_sync_flags[_fi] = global.flag[_fi];
                     external_call(global.mp_fn_send_event, "W_FLAG|" + string(_fi) + "|" + string(global.flag[_fi]));
@@ -2064,7 +2105,7 @@ if (_real_in_lobby == 1)
             }
         }
     }
-    if (global.mp_peer_cnt > 0 && global.mp_cs_cd <= 0 && global.mp_cs_peer_lock == 0 && global.mp_cs_held == 0 && (!variable_global_exists("mp_dlg_locked_me") || global.mp_dlg_locked_me == 0) && (!variable_global_exists("mp_host_menu") || global.mp_host_menu == 0) && (!variable_global_exists("mp_skin_menu") || global.mp_skin_menu == 0) && global.gamein == 1 && !_in_any_btl && global.mp_btl_sync_state == 0 && global.mp_chat_open == 0 && instance_exists(obj_mainchara) && global.msc != 15 && room != room_intromenu && room != room_settings && room != room_savesettings)
+    if (global.mp_peer_cnt > 0 && global.mp_cs_cd <= 0 && global.mp_cs_peer_lock == 0 && global.mp_cs_held == 0 && (!variable_global_exists("mp_dlg_locked_me") || global.mp_dlg_locked_me == 0) && (!variable_global_exists("mp_host_menu") || global.mp_host_menu == 0) && (!variable_global_exists("mp_skin_menu") || global.mp_skin_menu == 0) && (!variable_global_exists("phasing") || global.phasing == 0) && !instance_exists(obj_falltransition) && !instance_exists(obj_conveyorsnapper) && global.gamein == 1 && !_in_any_btl && global.mp_btl_sync_state == 0 && global.mp_chat_open == 0 && instance_exists(obj_mainchara) && obj_mainchara.y >= 0 && global.msc != 15 && room != room_intromenu && room != room_settings && room != room_savesettings)
     {
         if ((global.mp_prev_inter == 0 || global.mp_prev_inter == 3) && (global.interact == 1 || global.interact == 2 || global.interact == 6 || global.interact == 99))
         {
@@ -2660,6 +2701,10 @@ else if (global.mp_bot_cnt > 0)
     }
     if (_ow_ok && keyboard_check_pressed(vk_f8))
     {
+        if (variable_global_exists("fps_scale") && global.fps_scale > 0)
+        {
+            room_speed = 30 * global.fps_scale;
+        }
         if (room == room_area1_2)
         {
             global.mp_btl_sync_target_rm = 307;

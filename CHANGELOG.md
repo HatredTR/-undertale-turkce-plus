@@ -1,5 +1,16 @@
 # Değişiklik Günlüğü (Changelog)
 
+## v3.1.2 (2026-12-21 — Falling Animations & F8 Speed Bug Fix)
+- **`[F8]` Bot Savaşı Hızlanma Hatası Düzeltmesi (`obj_time_Step_1` & `scr_mp_step`):** Test botlarıyla savaş başlatmak için kullanılan `F8` tuşunun `obj_time_Step_1` içindeki eski yüzey sıfırlama kısayoluyla çakışarak `display_reset(0, 0)` (VSync kapatma) çağırıp karakteri ve botları 2x–3x hızlandırması tamamen giderildi. Alt-Tab odak yenileme ve manuel yüzey sıfırlama (`F11` olarak taşındı) artık VSync açık (`display_reset(0, true)`) ve `room_speed = 30 * global.fps_scale` korumalı çalışır.
+- **Harabeler & Tüm Oyun Düşme Animasyonları 60 FPS Düzeltmesi:**
+  - Harabeler renkli anahtar çukur odaları (`obj_redswitch_1`, `obj_blueswitch_1`, `obj_greenswitch_1`) 60 FPS'te 2 kat hızlı düşme/dönme alarmları ve `vspeed` değerleri `global.fps_scale` ile ölçeklendi.
+  - Hotland yürüyen bant düşme ve tavan geçişleri (`obj_conveyorpuzzle1`, `obj_conveyorsnapper`), Şelale Undyne köprü düşüşü yerçekimi (`obj_undyneencounter4` çift bölünmüş `tgrav`) ve Şelale Feribot (`obj_purpledude`) animasyonları 60 FPS'e tam uyumlu hâle getirildi.
+- **Co-op Çukur / Düşme Senkronizasyonu & Test Bot Görselleri (`FALL_HOLE`, `FALL_SOLVE`, `scr_mp_bot_ow_update`, `scr_mp_draw_peers`):**
+  - Harabeler çatlak zemin (`room_ruins10` `obj_holedown`) ve renkli anahtar delikleri artık Co-op'ta tüm oyuncuların ekranında anlık senkronize açılır; 10 çatlakla bulmaca çözüldüğünde tüm takımda açılır.
+  - Yerel tavan düşüş bayrakları (`flag[376]`, `flag[388]`) `W_FLAG` yayınından çıkarıldı ve `phasing == 1` düşüşleri sırasında `CS_GO` ara sahne ışınlamasının tetiklenip arkadaşları tavana çekmesi engellendi.
+  - Test Botları düşme animasyonlarında takılmadan oyuncuyu takip edip döner, yarı saydamlık (`image_alpha`) ve Undyne köprüsü açısına (`image_angle`) uyum sağlar; `obj_holeup` tırmanışında oyuncu gizliyken duvarlardan havada süzülmez.
+- **Özel Skin Yatma & Pencere Başlığı Düzeltmeleri:** True Pacifist uyanma sahnesinde (`obj_friendc_event_Draw_0`) özel skin takılıyken klasik Frisk yerine aktif skin kullanılır; oda değişiminde pencere başlığı (`obj_screen_Other_4`) güncel `v3.1.2` sürümünü gösterir.
+
 ## v3.1.1 (2026-12-21 — Co-op Bug Fix)
 - **Host Başlamadan Giriş Engeli & Bekleme Paneli:** Co-op lobisinde Host olmayan oyuncular artık Host oyunu başlatmadan kayıt slotlarına veya Ana Menü'den `Devam et / Oyuna başla` seçeneğine girip tek başına başlatamaz; şık **`HOST BEKLENİYOR...`** ekranı gösterilir ve Host oyunu açtığında tüm lobi (oda, konum ve hikâye `plot` değeriyle birlikte) anında otomatik katılır.
 - **Yanlış "Yeni Oyun / Bilgilendirme" Ekranı Düzeltmesi:** Co-op oturumu sonrası Ana Menü'ye dönüldüğünde boş `Default` klasörünün gerçek Singleplayer `file0` kaydını gölgelemesi ve root `file0` yedeklemeden `MP_Slot1`'e geçiş yapılması hataları giderildi (`scr_mp_restore_sp_slot`, `obj_intromenu_Create_0`, `obj_savemanager_Draw_0`).

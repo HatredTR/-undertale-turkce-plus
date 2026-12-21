@@ -3,11 +3,11 @@
 Regenerated after every save. Change history: the numbered folders next to this file.
 
 
-Generated 2026-12-21 20:48:00. Assets are paired by name first, then by content.
+Generated 2026-12-21 21:37:08. Assets are paired by name first, then by content.
 
 | type | added | removed | changed |
 |---|---:|---:|---:|
-| code | 25 | 1 | 102 |
+| code | 25 | 1 | 116 |
 | object | 0 | 0 | 7 |
 | script | 18 | 0 | 0 |
 | sprite | 10 | 0 | 0 |
@@ -1899,6 +1899,28 @@ Generated 2026-12-21 20:48:00. Assets are paired by name first, then by content.
  canmove = 0;
 ```
 
+### ~ `gml_Object_obj_blueswitch_1_Alarm_0` (changed)
+```diff
+--- vanilla/gml_Object_obj_blueswitch_1_Alarm_0
++++ modded/gml_Object_obj_blueswitch_1_Alarm_0
+@@ -2,9 +2,13 @@
+ {
+     global.interact = 4;
+     global.phasing = 1;
+-    alarm[1] = 30;
+-    alarm[2] = 30;
++    alarm[1] = 30 * global.fps_scale;
++    alarm[2] = 30 * global.fps_scale;
+     instance_create(obj_mainchara.x, obj_mainchara.y + 20, obj_cosmetichole);
++    if (variable_global_exists("mp_state") && global.mp_state == 3 && (!variable_global_exists("mp_bot_active") || global.mp_bot_active == 0) && variable_global_exists("mp_fn_send_event") && global.mp_fn_send_event >= 0)
++    {
++        external_call(global.mp_fn_send_event, "FALL_HOLE|" + string(room) + "|" + string(round(obj_mainchara.x)) + "|" + string(round(obj_mainchara.y + 20)));
++    }
+ }
+ else
+ {
+```
+
 ### ~ `gml_Object_obj_bulletbomb_Collision_740` (changed)
 ```diff
 --- vanilla/gml_Object_obj_bulletbomb_Collision_740
@@ -2061,6 +2083,78 @@ Generated 2026-12-21 20:48:00. Assets are paired by name first, then by content.
  }
 ```
 
+### ~ `gml_Object_obj_conveyorpuzzle1_Alarm_3` (changed)
+```diff
+--- vanilla/gml_Object_obj_conveyorpuzzle1_Alarm_3
++++ modded/gml_Object_obj_conveyorpuzzle1_Alarm_3
+@@ -3,4 +3,4 @@
+ {
+     global.facing = 0;
+ }
+-alarm[3] = 4;
++alarm[3] = 4 * global.fps_scale;
+```
+
+### ~ `gml_Object_obj_conveyorpuzzle1_Alarm_4` (changed)
+```diff
+--- vanilla/gml_Object_obj_conveyorpuzzle1_Alarm_4
++++ modded/gml_Object_obj_conveyorpuzzle1_Alarm_4
+@@ -1,2 +1,2 @@
+ instance_create(0, 0, obj_unfader);
+-alarm[5] = 10;
++alarm[5] = 10 * global.fps_scale;
+```
+
+### ~ `gml_Object_obj_conveyorpuzzle1_Other_10` (changed)
+```diff
+--- vanilla/gml_Object_obj_conveyorpuzzle1_Other_10
++++ modded/gml_Object_obj_conveyorpuzzle1_Other_10
+@@ -1,7 +1,7 @@
+-alarm[3] = 4;
++alarm[3] = 4 * global.fps_scale;
+ obj_mainchara.image_alpha = 0.5;
+-obj_mainchara.vspeed = 4;
++obj_mainchara.vspeed = 4 / global.fps_scale;
+ global.interact = 3;
+ global.phasing = 1;
+-alarm[4] = 5;
++alarm[4] = 5 * global.fps_scale;
+ global.flag[376] = obj_mainchara.x;
+```
+
+### ~ `gml_Object_obj_conveyorsnapper_Alarm_3` (changed)
+```diff
+--- vanilla/gml_Object_obj_conveyorsnapper_Alarm_3
++++ modded/gml_Object_obj_conveyorsnapper_Alarm_3
+@@ -5,5 +5,5 @@
+     {
+         global.facing = 0;
+     }
+-    alarm[3] = 5;
++    alarm[3] = 5 * global.fps_scale;
+ }
+```
+
+### ~ `gml_Object_obj_conveyorsnapper_Create_0` (changed)
+```diff
+--- vanilla/gml_Object_obj_conveyorsnapper_Create_0
++++ modded/gml_Object_obj_conveyorsnapper_Create_0
+@@ -4,10 +4,10 @@
+     obj_mainchara.x = global.flag[376] - 200;
+     obj_mainchara.y = -20;
+     obj_mainchara.image_alpha = 0.5;
+-    obj_mainchara.vspeed = 6;
++    obj_mainchara.vspeed = 6 / global.fps_scale;
+     con = 1;
+-    alarm[3] = 4;
+-    alarm[4] = 25;
++    alarm[3] = 4 * global.fps_scale;
++    alarm[4] = 25 * global.fps_scale;
+     global.phasing = 1;
+     global.flag[376] = 0;
+ }
+```
+
 ### ~ `gml_Object_obj_ebottfadein_Step_0` (changed)
 ```diff
 --- vanilla/gml_Object_obj_ebottfadein_Step_0
@@ -2101,6 +2195,29 @@ Generated 2026-12-21 20:48:00. Assets are paired by name first, then by content.
 +}
 ```
 
+### ~ `gml_Object_obj_friendc_event_Draw_0` (changed)
+```diff
+--- vanilla/gml_Object_obj_friendc_event_Draw_0
++++ modded/gml_Object_obj_friendc_event_Draw_0
+@@ -13,7 +13,15 @@
+     obj_mainchara.y = 125;
+     global.facing = 3;
+     obj_mainchara.visible = false;
+-    mc = scr_marker(obj_mainchara.x, obj_mainchara.y, spr_mainchara_lie);
++    if (variable_global_exists("skin_active_name") && global.skin_active_name != "")
++    {
++        mc = scr_marker(obj_mainchara.x + 2, obj_mainchara.y + 22, spr_maincharad);
++        mc.image_angle = 90;
++    }
++    else
++    {
++        mc = scr_marker(obj_mainchara.x, obj_mainchara.y, spr_mainchara_lie);
++    }
+     mc.visible = false;
+ }
+ if (con == 1.9 && instance_exists(OBJ_WRITER))
+```
+
 ### ~ `gml_Object_obj_gaster_room_Create_0` (changed)
 ```diff
 --- vanilla/gml_Object_obj_gaster_room_Create_0
@@ -2112,6 +2229,28 @@ Generated 2026-12-21 20:48:00. Assets are paired by name first, then by content.
  ch = choose(0, 1, 2, 3);
  global.msc = 0;
  global.typer = 666;
+```
+
+### ~ `gml_Object_obj_greenswitch_1_Alarm_0` (changed)
+```diff
+--- vanilla/gml_Object_obj_greenswitch_1_Alarm_0
++++ modded/gml_Object_obj_greenswitch_1_Alarm_0
+@@ -6,9 +6,13 @@
+     {
+         global.flag[51] += 1;
+     }
+-    alarm[1] = 30;
+-    alarm[2] = 30;
++    alarm[1] = 30 * global.fps_scale;
++    alarm[2] = 30 * global.fps_scale;
+     instance_create(obj_mainchara.x, obj_mainchara.y + 20, obj_cosmetichole);
++    if (variable_global_exists("mp_state") && global.mp_state == 3 && (!variable_global_exists("mp_bot_active") || global.mp_bot_active == 0) && variable_global_exists("mp_fn_send_event") && global.mp_fn_send_event >= 0)
++    {
++        external_call(global.mp_fn_send_event, "FALL_HOLE|" + string(room) + "|" + string(round(obj_mainchara.x)) + "|" + string(round(obj_mainchara.y + 20)));
++    }
+ }
+ else
+ {
 ```
 
 ### ~ `gml_Object_obj_grillbynpc_sansdate_Step_0` (changed)
@@ -2508,6 +2647,34 @@ Generated 2026-12-21 20:48:00. Assets are paired by name first, then by content.
      }
      if (hspeed < (-0.5 / global.fps_scale) && hspeed > (-8 / global.fps_scale))
      {
+```
+
+### ~ `gml_Object_obj_holedown_Collision_1576` (changed)
+```diff
+--- vanilla/gml_Object_obj_holedown_Collision_1576
++++ modded/gml_Object_obj_holedown_Collision_1576
+@@ -5,6 +5,10 @@
+     alarm[0] = 10 * global.fps_scale;
+     ns = 1;
+     instance_create(other.x, other.y + 20, obj_cosmetichole);
++    if (variable_global_exists("mp_state") && global.mp_state == 3 && (!variable_global_exists("mp_bot_active") || global.mp_bot_active == 0) && variable_global_exists("mp_fn_send_event") && global.mp_fn_send_event >= 0)
++    {
++        external_call(global.mp_fn_send_event, "FALL_HOLE|" + string(room) + "|" + string(round(other.x)) + "|" + string(round(other.y + 20)));
++    }
+     if (instance_number(obj_cosmetichole) > 10 && room == room_ruins10)
+     {
+         ns = 0;
+@@ -12,6 +16,10 @@
+         with (obj_cosmetichole)
+         {
+             destroyme = 1;
++        }
++        if (variable_global_exists("mp_state") && global.mp_state == 3 && (!variable_global_exists("mp_bot_active") || global.mp_bot_active == 0) && variable_global_exists("mp_fn_send_event") && global.mp_fn_send_event >= 0)
++        {
++            external_call(global.mp_fn_send_event, "FALL_SOLVE|" + string(room));
+         }
+         global.interact = 0;
+         global.phasing = 0;
 ```
 
 ### ~ `gml_Object_obj_intromenu_Create_0` (changed)
@@ -4737,6 +4904,109 @@ Generated 2026-12-21 20:48:00. Assets are paired by name first, then by content.
  }
 ```
 
+### ~ `gml_Object_obj_purpledude_Step_1` (changed)
+```diff
+--- vanilla/gml_Object_obj_purpledude_Step_1
++++ modded/gml_Object_obj_purpledude_Step_1
+@@ -3,7 +3,7 @@
+ {
+     global.interact = 1;
+     con = 2;
+-    alarm[4] = 20;
++    alarm[4] = 20 * global.fps_scale;
+ }
+ if (con == 2)
+ {
+@@ -12,7 +12,7 @@
+ if (con == 3)
+ {
+     global.phasing = 1;
+-    obj_mainchara.vspeed = 3;
++    obj_mainchara.vspeed = 3 / global.fps_scale;
+     con = 4;
+ }
+ if (con == 4)
+@@ -21,28 +21,28 @@
+     {
+         obj_mainchara.vspeed = 0;
+         con = 5;
+-        alarm[4] = 20;
++        alarm[4] = 20 * global.fps_scale;
+     }
+ }
+ if (con == 6)
+ {
+     pil = instance_create(x + 10, y + 20, obj_waterpillar);
+     con = 7;
+-    alarm[4] = 3;
++    alarm[4] = 3 * global.fps_scale;
+ }
+ if (con == 8)
+ {
+     visible = false;
+     obj_mainchara.visible = false;
+     con = 9;
+-    alarm[4] = 30;
++    alarm[4] = 30 * global.fps_scale;
+ }
+ if (con == 10)
+ {
+     instance_create(0, 0, obj_unfader);
+     con = 11;
+     global.entrance = 24;
+-    alarm[4] = 10;
++    alarm[4] = 10 * global.fps_scale;
+ }
+ if (con == 12)
+ {
+@@ -60,7 +60,7 @@
+ if (con == 20)
+ {
+     con = 21;
+-    alarm[4] = 20;
++    alarm[4] = 20 * global.fps_scale;
+ }
+ if (con == 21)
+ {
+@@ -74,22 +74,22 @@
+ {
+     pil = instance_create(x + 10, y + 20, obj_waterpillar);
+     con = 23;
+-    alarm[4] = 3;
++    alarm[4] = 3 * global.fps_scale;
+ }
+ if (con == 24)
+ {
+     obj_mainchara.visible = true;
+     visible = true;
+     con = 25;
+-    alarm[4] = 20;
++    alarm[4] = 20 * global.fps_scale;
+ }
+ if (con == 26)
+ {
+     global.phasing = 1;
+-    obj_mainchara.image_speed = 0.25;
++    obj_mainchara.image_speed = 0.25 / global.fps_scale;
+     global.facing = 2;
+-    obj_mainchara.vspeed = -3;
+-    alarm[4] = 6;
++    obj_mainchara.vspeed = -3 / global.fps_scale;
++    alarm[4] = 6 * global.fps_scale;
+     con = 27;
+ }
+ if (con == 28)
+@@ -98,7 +98,7 @@
+     global.facing = 0;
+     obj_mainchara.image_speed = 0;
+     con = 29;
+-    alarm[4] = 20;
++    alarm[4] = 20 * global.fps_scale;
+     global.phasing = 0;
+ }
+ if (con == 30)
+```
+
 ### ~ `gml_Object_obj_rainbowbolt_realgen_Create_0` (changed)
 ```diff
 --- vanilla/gml_Object_obj_rainbowbolt_realgen_Create_0
@@ -4772,6 +5042,61 @@ Generated 2026-12-21 20:48:00. Assets are paired by name first, then by content.
      with (obj_rainbowbolt_realgen)
      {
          l_buffer = 1;
+```
+
+### ~ `gml_Object_obj_redswitch_1_Alarm_0` (changed)
+```diff
+--- vanilla/gml_Object_obj_redswitch_1_Alarm_0
++++ modded/gml_Object_obj_redswitch_1_Alarm_0
+@@ -6,10 +6,14 @@
+     {
+         global.flag[51] += 1;
+     }
+-    alarm[1] = 30;
+-    alarm[2] = 30;
++    alarm[1] = 30 * global.fps_scale;
++    alarm[2] = 30 * global.fps_scale;
+     snd_play(snd_noise);
+     instance_create(obj_mainchara.x, obj_mainchara.y + 20, obj_cosmetichole);
++    if (variable_global_exists("mp_state") && global.mp_state == 3 && (!variable_global_exists("mp_bot_active") || global.mp_bot_active == 0) && variable_global_exists("mp_fn_send_event") && global.mp_fn_send_event >= 0)
++    {
++        external_call(global.mp_fn_send_event, "FALL_HOLE|" + string(room) + "|" + string(round(obj_mainchara.x)) + "|" + string(round(obj_mainchara.y + 20)));
++    }
+ }
+ else
+ {
+```
+
+### ~ `gml_Object_obj_redswitch_1_Alarm_1` (changed)
+```diff
+--- vanilla/gml_Object_obj_redswitch_1_Alarm_1
++++ modded/gml_Object_obj_redswitch_1_Alarm_1
+@@ -3,11 +3,11 @@
+     global.facing += 1;
+     obj_solidparent.solid = 0;
+     obj_readablesolid.solid = 0;
+-    obj_mainchara.vspeed = 5;
++    obj_mainchara.vspeed = 5 / global.fps_scale;
+     obj_mainchara.image_alpha = 0.5;
+     if (global.facing > 3)
+     {
+         global.facing = 0;
+     }
+-    alarm[1] = 4;
++    alarm[1] = 4 * global.fps_scale;
+ }
+```
+
+### ~ `gml_Object_obj_redswitch_1_Alarm_2` (changed)
+```diff
+--- vanilla/gml_Object_obj_redswitch_1_Alarm_2
++++ modded/gml_Object_obj_redswitch_1_Alarm_2
+@@ -1,4 +1,4 @@
+ snd_play(snd_fall2);
+ global.interact = 3;
+ instance_create(0, 0, obj_unfader);
+-alarm[3] = 20;
++alarm[3] = 20 * global.fps_scale;
 ```
 
 ### ~ `gml_Object_obj_sans_prefinaldate_Alarm_2` (changed)
@@ -6951,7 +7276,7 @@ Generated 2026-12-21 20:48:00. Assets are paired by name first, then by content.
 +++ modded/gml_Object_obj_screen_Other_4
 @@ -1,4 +1,4 @@
 -window_set_caption("UNDERTALE");
-+window_set_caption("UNDERTALE: TÜRKÇE PLUS v3.1");
++window_set_caption("UNDERTALE: TÜRKÇE PLUS v3.1.2");
  if (room == room_fire_operatest)
  {
      window_set_caption("UNDERTALE Müzikali");
@@ -11202,8 +11527,8 @@ Generated 2026-12-21 20:48:00. Assets are paired by name first, then by content.
  global.mod_name = "UNDERTALE: TÜRKÇE PLUS";
 -global.mod_version = "v1.5";
 -window_set_caption("UNDERTALE: TÜRKÇE PLUS v1.5");
-+global.mod_version = "v3.1.1";
-+window_set_caption("UNDERTALE: TÜRKÇE PLUS v3.1.1");
++global.mod_version = "v3.1.2";
++window_set_caption("UNDERTALE: TÜRKÇE PLUS v3.1.2");
 ```
 
 ### ~ `gml_Object_obj_time_Draw_77` (changed)
@@ -11302,7 +11627,7 @@ Generated 2026-12-21 20:48:00. Assets are paired by name first, then by content.
      _cc[_cn] = 65535;
      _cn++;
 -    _cl[_cn] = "Sürüm v1.5  |  60 FPS + SaveMod";
-+    _cl[_cn] = "Sürüm v3.1.1  |  60 FPS + SaveMod + Co-op";
++    _cl[_cn] = "Sürüm v3.1.2  |  60 FPS + SaveMod + Co-op";
      _cc[_cn] = 16776960;
      _cn++;
      _cl[_cn] = "";
@@ -12140,10 +12465,29 @@ Generated 2026-12-21 20:48:00. Assets are paired by name first, then by content.
      }
  }
  if (!variable_global_exists("btl_hint_t"))
-@@ -410,25 +434,6 @@
+@@ -394,40 +418,25 @@
+             var _rsh = (variable_global_exists("opt_last_sh") && global.opt_last_sh >= 240) ? global.opt_last_sh : 480;
+             application_surface_enable(true);
+             application_surface_draw_enable(false);
+-            display_reset(0, 0);
++            display_reset(0, 1);
+             surface_resize(application_surface, _rsw, _rsh);
+         }
+         texture_set_interpolation(false);
+     }
+ }
+-if (keyboard_check_pressed(vk_f8) && window_get_width() > 0 && window_get_height() > 0)
++if (keyboard_check_pressed(vk_f11) && window_get_width() > 0 && window_get_height() > 0)
+ {
+     var _fsw = (variable_global_exists("opt_last_sw") && global.opt_last_sw >= 320) ? global.opt_last_sw : 640;
+     var _fsh = (variable_global_exists("opt_last_sh") && global.opt_last_sh >= 240) ? global.opt_last_sh : 480;
+-    display_reset(0, 0);
++    display_reset(0, 1);
+     application_surface_enable(true);
+     application_surface_draw_enable(false);
      surface_resize(application_surface, _fsw, _fsh);
      texture_set_interpolation(false);
- }
+-}
 -if (!variable_global_exists("battle_settings_return"))
 -{
 -    global.battle_settings_return = 0;
@@ -12162,11 +12506,14 @@ Generated 2026-12-21 20:48:00. Assets are paired by name first, then by content.
 -    global.btl_prev_ow_room = variable_global_exists("currentroom") ? global.currentroom : 0;
 -    room_persistent = true;
 -    room_goto(room_settings);
--}
++    if (variable_global_exists("fps_scale") && global.fps_scale > 0)
++    {
++        room_speed = 30 * global.fps_scale;
++    }
+ }
  if (!variable_global_exists("fasttext"))
  {
-     global.fasttext = 0;
-@@ -462,39 +467,167 @@
+@@ -462,39 +471,167 @@
      global.rm_l = 0;
      global.rm_r = 0;
  }
@@ -12354,7 +12701,7 @@ Generated 2026-12-21 20:48:00. Assets are paired by name first, then by content.
      var _vu = global.key_up != 38 && keyboard_check(global.key_up);
      var _vd = global.key_down != 40 && keyboard_check(global.key_down);
      var _vl = global.key_left != 37 && keyboard_check(global.key_left);
-@@ -522,6 +655,14 @@
+@@ -522,6 +659,14 @@
          {
              _vr = 1;
          }
@@ -12369,7 +12716,7 @@ Generated 2026-12-21 20:48:00. Assets are paired by name first, then by content.
      }
      if (_vu && !global.rm_u)
      {
-@@ -636,18 +777,14 @@
+@@ -636,18 +781,14 @@
  var _fs_in_bmenu = room == room_battle && variable_global_exists("mnfight") && variable_global_exists("myfight") && global.mnfight == 0 && global.myfight == 0;
  var _fs_ctrl_ok = global.key_up != 17 && global.key_down != 17 && global.key_left != 17 && global.key_right != 17 && global.key_confirm != 17 && global.key_cancel != 17;
  var _fs_menu_held = keyboard_check(global.key_menu) || (_fs_ctrl_ok && 0);
@@ -12392,7 +12739,7 @@ Generated 2026-12-21 20:48:00. Assets are paired by name first, then by content.
  {
      _fs_menu_held = 1;
  }
-@@ -766,25 +903,17 @@
+@@ -766,25 +907,17 @@
      global.tickphase = 0;
      global.tick30 = 1;
      room_speed = 30 * global.fps_scale;
@@ -12423,7 +12770,7 @@ Generated 2026-12-21 20:48:00. Assets are paired by name first, then by content.
      for (i = 0; i < 8; i++)
      {
          global.dock_item[i] = ini_read_string("Dock", "Dock_item" + string(i), "");
-@@ -799,10 +928,7 @@
+@@ -799,10 +932,7 @@
          global.saview = "list";
          ini_write_string("General", "view", "list");
      }
@@ -12435,7 +12782,7 @@ Generated 2026-12-21 20:48:00. Assets are paired by name first, then by content.
      global.drawer = drawer;
      if (sb_i >= 0)
      {
-@@ -829,6 +955,16 @@
+@@ -829,6 +959,16 @@
          global.joy_dir = jd_i;
      }
      ossafe_ini_close();
@@ -12452,7 +12799,7 @@ Generated 2026-12-21 20:48:00. Assets are paired by name first, then by content.
      scr_enable_screen_border(global.screen_border_id > 0);
      if (global.screen_border_id > 0 && !window_get_fullscreen() && window_get_width() < 960)
      {
-@@ -843,6 +979,7 @@
+@@ -843,6 +983,7 @@
          }
          global.joy_dir = 0;
      }
@@ -12460,7 +12807,7 @@ Generated 2026-12-21 20:48:00. Assets are paired by name first, then by content.
      ossafe_ini_open("undertale.ini");
      fskip = ini_read_real("FFFFF", "E", -1);
      ftime = ini_read_real("FFFFF", "F", -1);
-@@ -887,7 +1024,7 @@
+@@ -887,7 +1028,7 @@
  {
      time += (1 / global.fps_scale);
  }
@@ -12469,7 +12816,7 @@ Generated 2026-12-21 20:48:00. Assets are paired by name first, then by content.
  {
      if (jt == 0)
      {
-@@ -903,7 +1040,7 @@
+@@ -903,7 +1044,7 @@
              }
          }
      }
@@ -12478,7 +12825,7 @@ Generated 2026-12-21 20:48:00. Assets are paired by name first, then by content.
      {
          if (j_ch != 1)
          {
-@@ -918,13 +1055,13 @@
+@@ -918,13 +1059,13 @@
          }
      }
      jt += 1;
@@ -12494,7 +12841,7 @@ Generated 2026-12-21 20:48:00. Assets are paired by name first, then by content.
  {
      j_fr_p = j_fr;
      j_fl_p = j_fl;
-@@ -1158,19 +1295,19 @@
+@@ -1158,19 +1299,19 @@
  {
      if (try_up)
      {
@@ -12518,7 +12865,7 @@ Generated 2026-12-21 20:48:00. Assets are paired by name first, then by content.
      }
  }
  else
-@@ -1241,19 +1378,20 @@
+@@ -1241,19 +1382,20 @@
          }
      }
  }
@@ -12954,536 +13301,62 @@ Generated 2026-12-21 20:48:00. Assets are paired by name first, then by content.
 +}
 ```
 
-### ~ `gml_Object_obj_vsflowey_heartdefeated_Alarm_2` (changed)
+### ~ `gml_Object_obj_undyneencounter4_Step_0` (changed)
 ```diff
---- vanilla/gml_Object_obj_vsflowey_heartdefeated_Alarm_2
-+++ modded/gml_Object_obj_vsflowey_heartdefeated_Alarm_2
-@@ -2,16 +2,9 @@
- alarm[3] = 80 * global.fps_scale;
- if (ll > 2)
- {
--    if (global.osflavor <= 2)
--    {
--        game_end();
--    }
--    else
--    {
--        caster_stop(all);
--        force_black_screen = 1;
--        alarm[4] = 150 * global.fps_scale;
--    }
-+    caster_stop(all);
-+    force_black_screen = 1;
-+    alarm[4] = 90 * global.fps_scale;
+--- vanilla/gml_Object_obj_undyneencounter4_Step_0
++++ modded/gml_Object_obj_undyneencounter4_Step_0
+@@ -97,7 +97,7 @@
+     dir = 0;
+     int = 1;
+     tspeed = 1;
+-    tgrav = 0.2 / (global.fps_scale * global.fps_scale);
++    tgrav = 0.2 / global.fps_scale;
  }
- else
+ if (con == 12 && global.tick30)
  {
 ```
+
+### ~ `gml_Object_obj_vsflowey_heartdefeated_Alarm_2` (changed)
+(+3/-10 lines; full diff omitted)
 
 ### ~ `gml_Object_obj_vsflowey_heartdefeated_Alarm_6` (changed)
-```diff
---- vanilla/gml_Object_obj_vsflowey_heartdefeated_Alarm_6
-+++ modded/gml_Object_obj_vsflowey_heartdefeated_Alarm_6
-@@ -1,11 +1,6 @@
--if (global.osflavor <= 2)
--{
--    game_end();
--}
--else
--{
--    caster_stop(all);
--    audio_sound_gain(audio_play_sound(snd_gameover_broken, 666, true), 0.6, 0);
--    scr_fakecrash_init();
--    in_fakecrash = 1;
--}
-+caster_stop(all);
-+var _svg = variable_global_exists("sfx_vol") ? global.sfx_vol : 1;
-+audio_sound_gain(snd_gameover_broken, 0.6 * _svg, 0);
-+audio_sound_gain(audio_play_sound(snd_gameover_broken, 666, true), 0.6 * _svg, 0);
-+scr_fakecrash_init();
-+in_fakecrash = 1;
-```
+(+6/-11 lines; full diff omitted)
 
 ### ~ `gml_Object_obj_vsflowey_heartdefeated_Step_2` (changed)
-```diff
---- vanilla/gml_Object_obj_vsflowey_heartdefeated_Step_2
-+++ modded/gml_Object_obj_vsflowey_heartdefeated_Step_2
-@@ -2,6 +2,16 @@
- {
-     if (global.savedata_async_id == -1)
-     {
--        game_restart();
-+        if (variable_global_exists("mp_state") && global.mp_state == 3)
-+        {
-+            caster_free(all);
-+            audio_stop_all();
-+            room_persistent = false;
-+            room_goto(room_f_start);
-+        }
-+        else
-+        {
-+            game_restart();
-+        }
-     }
- }
-```
+(+11/-1 lines; full diff omitted)
 
 ### ~ `gml_Object_obj_wallswitchcut1_Step_0` (changed)
-```diff
---- vanilla/gml_Object_obj_wallswitchcut1_Step_0
-+++ modded/gml_Object_obj_wallswitchcut1_Step_0
-@@ -3,4 +3,8 @@
-     on = 2;
-     image_index = 1;
-     snd_play(snd_noise);
-+    if (variable_global_exists("mp_state") && global.mp_state == 3 && global.mp_peer_cnt > 0 && (!variable_global_exists("mp_bot_active") || global.mp_bot_active == 0) && variable_global_exists("mp_fn_send_event") && global.mp_fn_send_event >= 0)
-+    {
-+        external_call(global.mp_fn_send_event, "ROOM_SW2|" + string(room) + "|wallswitch");
-+    }
- }
-```
+(+4/-0 lines; full diff omitted)
 
 ### ~ `gml_Script_caster_free` (changed)
-```diff
---- vanilla/gml_Script_caster_free
-+++ modded/gml_Script_caster_free
-@@ -9,6 +9,10 @@
-     {
-         ds_map_delete(global.mus_base_vol, argument0);
-     }
-+    if (variable_global_exists("sfx_base_vol") && ds_map_exists(global.sfx_base_vol, argument0))
-+    {
-+        ds_map_delete(global.sfx_base_vol, argument0);
-+    }
- }
- else
- {
-@@ -17,5 +21,9 @@
-     if (variable_global_exists("mus_base_vol"))
-     {
-         ds_map_clear(global.mus_base_vol);
-+    }
-+    if (variable_global_exists("sfx_base_vol"))
-+    {
-+        ds_map_clear(global.sfx_base_vol);
-     }
- }
-```
+(+8/-0 lines; full diff omitted)
 
 ### ~ `gml_Script_caster_get_volume` (changed)
-```diff
---- vanilla/gml_Script_caster_get_volume
-+++ modded/gml_Script_caster_get_volume
-@@ -2,4 +2,8 @@
- {
-     return ds_map_find_value(global.mus_base_vol, argument0);
- }
-+if (variable_global_exists("sfx_base_vol") && ds_map_exists(global.sfx_base_vol, argument0))
-+{
-+    return ds_map_find_value(global.sfx_base_vol, argument0);
-+}
- return audio_sound_get_gain(argument0);
-```
+(+4/-0 lines; full diff omitted)
 
 ### ~ `gml_Script_caster_loop` (changed)
-```diff
---- vanilla/gml_Script_caster_loop
-+++ modded/gml_Script_caster_loop
-@@ -2,16 +2,41 @@
- {
-     global.music_vol = 1;
- }
-+if (!variable_global_exists("sfx_vol"))
-+{
-+    global.sfx_vol = 1;
-+}
- if (!variable_global_exists("mus_base_vol"))
- {
-     global.mus_base_vol = ds_map_create();
- }
-+if (!variable_global_exists("sfx_base_vol"))
-+{
-+    global.sfx_base_vol = ds_map_create();
-+}
- if (audio_is_playing(argument0))
- {
-     audio_stop_sound(argument0);
- }
-+var _is_s = scr_audio_is_sfx(argument0);
-+var _mv = _is_s ? global.sfx_vol : global.music_vol;
-+if (audio_exists(argument0))
-+{
-+    audio_sound_gain(argument0, argument1 * _mv, 0);
-+}
- this_song_i = audio_play_sound(argument0, 120, true);
-+audio_sound_pitch(this_song_i, argument2);
- audio_sound_pitch(argument0, argument2);
--ds_map_replace(global.mus_base_vol, argument0, argument1);
--audio_sound_gain(argument0, argument1 * global.music_vol, 0);
-+audio_sound_gain(this_song_i, argument1 * _mv, 0);
-+audio_sound_gain(argument0, argument1 * _mv, 0);
-+if (_is_s)
-+{
-+    ds_map_replace(global.sfx_base_vol, argument0, argument1);
-+    ds_map_replace(global.sfx_base_vol, this_song_i, argument1);
-+}
-+else
-+{
-+    ds_map_replace(global.mus_base_vol, argument0, argument1);
-+    ds_map_replace(global.mus_base_vol, this_song_i, argument1);
-+}
- return this_song_i;
-```
+(+27/-2 lines; full diff omitted)
 
 ### ~ `gml_Script_caster_play` (changed)
-```diff
---- vanilla/gml_Script_caster_play
-+++ modded/gml_Script_caster_play
-@@ -2,12 +2,37 @@
- {
-     global.music_vol = 1;
- }
-+if (!variable_global_exists("sfx_vol"))
-+{
-+    global.sfx_vol = 1;
-+}
- if (!variable_global_exists("mus_base_vol"))
- {
-     global.mus_base_vol = ds_map_create();
- }
-+if (!variable_global_exists("sfx_base_vol"))
-+{
-+    global.sfx_base_vol = ds_map_create();
-+}
-+var _is_s = scr_audio_is_sfx(argument0);
-+var _mv = _is_s ? global.sfx_vol : global.music_vol;
-+if (audio_exists(argument0))
-+{
-+    audio_sound_gain(argument0, argument1 * _mv, 0);
-+}
- this_song_i = audio_play_sound(argument0, 100, false);
-+audio_sound_pitch(this_song_i, argument2);
- audio_sound_pitch(argument0, argument2);
--ds_map_replace(global.mus_base_vol, argument0, argument1);
--audio_sound_gain(argument0, argument1 * global.music_vol, 0);
-+audio_sound_gain(this_song_i, argument1 * _mv, 0);
-+audio_sound_gain(argument0, argument1 * _mv, 0);
-+if (_is_s)
-+{
-+    ds_map_replace(global.sfx_base_vol, argument0, argument1);
-+    ds_map_replace(global.sfx_base_vol, this_song_i, argument1);
-+}
-+else
-+{
-+    ds_map_replace(global.mus_base_vol, argument0, argument1);
-+    ds_map_replace(global.mus_base_vol, this_song_i, argument1);
-+}
- return this_song_i;
-```
+(+27/-2 lines; full diff omitted)
 
 ### ~ `gml_Script_caster_play_l` (changed)
-```diff
---- vanilla/gml_Script_caster_play_l
-+++ modded/gml_Script_caster_play_l
-@@ -2,7 +2,33 @@
- {
-     global.music_vol = 1;
- }
-+if (!variable_global_exists("sfx_vol"))
-+{
-+    global.sfx_vol = 1;
-+}
-+if (!variable_global_exists("mus_base_vol"))
-+{
-+    global.mus_base_vol = ds_map_create();
-+}
-+if (!variable_global_exists("sfx_base_vol"))
-+{
-+    global.sfx_base_vol = ds_map_create();
-+}
-+var _is_s = scr_audio_is_sfx(argument0);
-+var _mv = _is_s ? global.sfx_vol : global.music_vol;
-+if (audio_exists(argument0))
-+{
-+    audio_sound_gain(argument0, argument1 * _mv, 0);
-+}
- this_song_i = audio_play_sound(argument0, 100, false);
- audio_sound_pitch(this_song_i, argument2);
--audio_sound_gain(this_song_i, argument1 * global.music_vol, 0);
-+audio_sound_gain(this_song_i, argument1 * _mv, 0);
-+if (_is_s)
-+{
-+    ds_map_replace(global.sfx_base_vol, this_song_i, argument1);
-+}
-+else
-+{
-+    ds_map_replace(global.mus_base_vol, this_song_i, argument1);
-+}
- return this_song_i;
-```
+(+27/-1 lines; full diff omitted)
 
 ### ~ `gml_Script_caster_set_volume` (changed)
-```diff
---- vanilla/gml_Script_caster_set_volume
-+++ modded/gml_Script_caster_set_volume
-@@ -2,9 +2,29 @@
- {
-     global.music_vol = 1;
- }
-+if (!variable_global_exists("sfx_vol"))
-+{
-+    global.sfx_vol = 1;
-+}
- if (!variable_global_exists("mus_base_vol"))
- {
-     global.mus_base_vol = ds_map_create();
- }
--ds_map_replace(global.mus_base_vol, argument0, argument1);
--audio_sound_gain(argument0, argument1 * global.music_vol, 0);
-+if (!variable_global_exists("sfx_base_vol"))
-+{
-+    global.sfx_base_vol = ds_map_create();
-+}
-+var _is_s = scr_audio_is_sfx(argument0);
-+var _mv = _is_s ? global.sfx_vol : global.music_vol;
-+if (_is_s)
-+{
-+    ds_map_replace(global.sfx_base_vol, argument0, argument1);
-+}
-+else
-+{
-+    ds_map_replace(global.mus_base_vol, argument0, argument1);
-+}
-+if (audio_exists(argument0))
-+{
-+    audio_sound_gain(argument0, argument1 * _mv, 0);
-+}
-```
+(+22/-2 lines; full diff omitted)
 
 ### ~ `gml_Script_control_update` (changed)
-```diff
---- vanilla/gml_Script_control_update
-+++ modded/gml_Script_control_update
-@@ -22,12 +22,19 @@
- var _shift_ok = _ku != 16 && _kd != 16 && _kl != 16 && _kr != 16 && _k0 != 16 && _k2 != 16;
- var _ctrl_ok = _ku != 17 && _kd != 17 && _kl != 17 && _kr != 17 && _k0 != 17 && _k1 != 17;
- var _gpid = -1;
--for (var _gi = 0; _gi < 4; _gi++)
-+if (variable_global_exists("gp_active_id") && global.gp_active_id >= 0 && gamepad_is_connected(global.gp_active_id))
- {
--    if (gamepad_is_connected(_gi))
-+    _gpid = global.gp_active_id;
-+}
-+else
-+{
-+    for (var _gi = 0; _gi < 12; _gi++)
-     {
--        _gpid = _gi;
--        break;
-+        if (gamepad_is_connected(_gi))
-+        {
-+            _gpid = _gi;
-+            break;
-+        }
-     }
- }
- var new_state = keyboard_check(_k0) || (_enter_ok && keyboard_check(vk_enter));
-@@ -35,50 +42,41 @@
- {
-     new_state = new_state || gamepad_button_check(0, global.button0);
- }
--else
-+else if (_gpid >= 0)
- {
--    if (_gpid >= 0)
--    {
--        new_state = new_state || gamepad_button_check(_gpid, global.gp_btn0);
--    }
--    if (obj_time.j_ch > 0)
--    {
--        new_state = new_state || joystick_check_button(obj_time.j_ch, global.button0);
--    }
-+    new_state = new_state || gamepad_button_check(_gpid, global.gp_btn0);
- }
-+else if (obj_time.j_ch > 0)
-+{
-+    new_state = new_state || joystick_check_button(obj_time.j_ch, global.button0);
-+}
- global.control_new_state[0] = new_state;
- new_state = keyboard_check(_k1) || (_shift_ok && keyboard_check(vk_shift));
- if (global.osflavor >= 4)
- {
-     new_state = new_state || gamepad_button_check(0, global.button1);
- }
--else
-+else if (_gpid >= 0)
- {
--    if (_gpid >= 0)
--    {
--        new_state = new_state || gamepad_button_check(_gpid, global.gp_btn1);
--    }
--    if (obj_time.j_ch > 0)
--    {
--        new_state = new_state || joystick_check_button(obj_time.j_ch, global.button1);
--    }
-+    new_state = new_state || gamepad_button_check(_gpid, global.gp_btn1);
- }
-+else if (obj_time.j_ch > 0)
-+{
-+    new_state = new_state || joystick_check_button(obj_time.j_ch, global.button1);
-+}
- global.control_new_state[1] = new_state;
- new_state = keyboard_check(_k2) || (_ctrl_ok && keyboard_check(vk_control));
- if (global.osflavor >= 4)
- {
-     new_state = new_state || gamepad_button_check(0, global.button2);
- }
--else
-+else if (_gpid >= 0)
- {
--    if (_gpid >= 0)
--    {
--        new_state = new_state || gamepad_button_check(_gpid, global.gp_btn2);
--    }
--    if (obj_time.j_ch > 0)
--    {
--        new_state = new_state || joystick_check_button(obj_time.j_ch, global.button2);
--    }
-+    new_state = new_state || gamepad_button_check(_gpid, global.gp_btn2);
-+}
-+else if (obj_time.j_ch > 0)
-+{
-+    new_state = new_state || joystick_check_button(obj_time.j_ch, global.button2);
- }
- global.control_new_state[2] = new_state;
- for (var i = 0; i <= 2; i++)
-```
+(+29/-31 lines; full diff omitted)
 
 ### ~ `gml_Script_ossafe_game_end` (changed)
-```diff
---- vanilla/gml_Script_ossafe_game_end
-+++ modded/gml_Script_ossafe_game_end
-@@ -1,8 +1,33 @@
--if (global.osflavor <= 2)
-+var _is_f_hijack = 0;
-+if (file_exists("undertale.ini"))
- {
--    game_end();
-+    ossafe_ini_open("undertale.ini");
-+    if (ini_read_real("FFFFF", "F", 0) == 1 || ini_read_real("FFFFF", "E", 0) >= 1)
-+    {
-+        _is_f_hijack = 1;
-+    }
-+    ossafe_ini_close();
- }
--else
-+if (variable_global_exists("mp_state") && global.mp_state == 3)
- {
-+    if (_is_f_hijack == 1)
-+    {
-+        if ((!variable_global_exists("mp_bot_active") || global.mp_bot_active == 0) && variable_global_exists("mp_fn_send_event") && global.mp_fn_send_event >= 0)
-+        {
-+            external_call(global.mp_fn_send_event, "FLOWEY_HIJACK|1");
-+        }
-+        caster_free(all);
-+        audio_stop_all();
-+        room_persistent = false;
-+        room_goto(room_f_start);
-+        exit;
-+    }
-+}
-+if (_is_f_hijack == 1 || global.osflavor > 2)
-+{
-     game_restart();
-+}
-+else
-+{
-+    game_end();
- }
-```
+(+28/-3 lines; full diff omitted)
 
 ### + `gml_Script_scr_audio_apply_vol` (added)
-```diff
---- (none)
-+++ gml_Script_scr_audio_apply_vol
-@@ -1,0 +1,50 @@
-+if (!variable_global_exists("music_vol"))
-+{
-+    global.music_vol = 1;
-+}
-+if (!variable_global_exists("sfx_vol"))
-+{
-+    global.sfx_vol = 1;
-+}
-+if (variable_global_exists("mus_base_vol"))
-+{
-+    var _mk = ds_map_find_first(global.mus_base_vol);
-+    var _msz = ds_map_size(global.mus_base_vol);
-+    for (var _mi = 0; _mi < _msz; _mi += 1)
-+    {
-+        if (audio_exists(_mk))
-+        {
-+            audio_sound_gain(_mk, ds_map_find_value(global.mus_base_vol, _mk) * global.music_vol, 0);
-+        }
-+        _mk = ds_map_find_next(global.mus_base_vol, _mk);
-+    }
-+}
-+if (variable_global_exists("sfx_base_vol"))
-+{
-+    var _sk = ds_map_find_first(global.sfx_base_vol);
-+    var _ssz = ds_map_size(global.sfx_base_vol);
-+    for (var _si = 0; _si < _ssz; _si += 1)
-+    {
-+        if (audio_exists(_sk))
-+        {
-+            audio_sound_gain(_sk, ds_map_find_value(global.sfx_base_vol, _sk) * global.sfx_vol, 0);
-+        }
-+        _sk = ds_map_find_next(global.sfx_base_vol, _sk);
-+    }
-+}
-+if (audio_is_playing(snd_mtt_prebomb))
-+{
-+    audio_sound_gain(snd_mtt_prebomb, global.sfx_vol, 0);
-+}
-+if (audio_is_playing(snd_gameover_broken))
-+{
-+    audio_sound_gain(snd_gameover_broken, 0.6 * global.sfx_vol, 0);
-+}
-+if (audio_is_playing(mus_f_noise))
-+{
-+    audio_sound_gain(mus_f_noise, 0.9 * global.music_vol, 0);
-+}
-+if (audio_is_playing(mus_smile))
-+{
-+    audio_sound_gain(mus_smile, global.music_vol, 0);
-+}
-```
+(+51/-0 lines; full diff omitted)
 
 ### + `gml_Script_scr_audio_is_sfx` (added)
-```diff
---- (none)
-+++ gml_Script_scr_audio_is_sfx
-@@ -1,0 +1,19 @@
-+var _snd = argument0;
-+if (_snd < 0 || !audio_exists(_snd))
-+{
-+    return 0;
-+}
-+if (_snd >= 100000)
-+{
-+    if (variable_global_exists("sfx_base_vol") && ds_map_exists(global.sfx_base_vol, _snd))
-+    {
-+        return 1;
-+    }
-+    return 0;
-+}
-+var _nm = audio_get_name(_snd);
-+if (string_copy(_nm, 1, 4) == "snd_" || string_copy(_nm, 1, 8) == "mus_sfx_")
-+{
-+    return 1;
-+}
-+return 0;
-```
+(+20/-0 lines; full diff omitted)
 
 ### ~ `gml_Script_scr_gettext` (changed)
 (+56/-6 lines; full diff omitted)
@@ -13498,10 +13371,10 @@ Generated 2026-12-21 20:48:00. Assets are paired by name first, then by content.
 (+21/-0 lines; full diff omitted)
 
 ### + `gml_Script_scr_mp_bot_ow_update` (added)
-(+189/-0 lines; full diff omitted)
+(+208/-0 lines; full diff omitted)
 
 ### + `gml_Script_scr_mp_draw_peers` (added)
-(+189/-0 lines; full diff omitted)
+(+201/-0 lines; full diff omitted)
 
 ### + `gml_Script_scr_mp_init` (added)
 (+273/-0 lines; full diff omitted)
@@ -13528,7 +13401,7 @@ Generated 2026-12-21 20:48:00. Assets are paired by name first, then by content.
 (+47/-0 lines; full diff omitted)
 
 ### + `gml_Script_scr_mp_step` (added)
-(+2822/-0 lines; full diff omitted)
+(+2867/-0 lines; full diff omitted)
 
 ### ~ `gml_Script_scr_msgup` (changed)
 (+1/-1 lines; full diff omitted)
@@ -13806,7 +13679,7 @@ Generated 2026-12-21 20:48:00. Assets are paired by name first, then by content.
 ## string
 
 ### ~ `(string table)` (changed)
-- 2929 new distinct strings, 0 no longer present
+- 2946 new distinct strings, 0 no longer present
 - + gp_active_id
 - + gp_connected
 - + gp_scan_t
