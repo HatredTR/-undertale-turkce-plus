@@ -3,7 +3,7 @@
 Regenerated after every save. Change history: the numbered folders next to this file.
 
 
-Generated 2026-12-21 16:48:31. Assets are paired by name first, then by content.
+Generated 2026-12-21 17:21:36. Assets are paired by name first, then by content.
 
 | type | added | removed | changed |
 |---|---:|---:|---:|
@@ -6066,13 +6066,17 @@ Generated 2026-12-21 16:48:31. Assets are paired by name first, then by content.
              snd_play(snd_squeak);
              dr_buf = 4;
          }
-@@ -706,17 +1848,277 @@
+@@ -706,17 +1848,283 @@
      {
          dr_scroll = dr_sel - 2;
      }
 -    if (_ok)
-+    if (_ok || _mp_top_fire >= 0)
++    if (_is_mp && global.mp_state == 3 && global.mp_is_host == 0 && mp_sub == 0 && variable_global_exists("mp_auto_join_host") && global.mp_auto_join_host == 1)
      {
++        _mp_top_fire = 0;
++    }
++    if (_ok || _mp_top_fire >= 0)
++    {
          control_clear(0);
 -        if (dr_area == 0)
 +        if (dr_area == 3 || _mp_top_fire >= 0)
@@ -6116,6 +6120,8 @@ Generated 2026-12-21 16:48:31. Assets are paired by name first, then by content.
 +            }
 +            else if (_tb == 0 && global.mp_is_host == 0)
 +            {
++                var _use_aj = variable_global_exists("mp_auto_join_host") && global.mp_auto_join_host == 1 && variable_global_exists("mp_auto_join_room") && room_exists(global.mp_auto_join_room) && global.mp_auto_join_room > 3;
++                global.mp_auto_join_host = 0;
 +                var _hj_i = -1;
 +                var _hj_btl = 0;
 +                for (var _hi2 = 0; _hi2 < global.mp_peer_cnt; _hi2 += 1)
@@ -6131,7 +6137,7 @@ Generated 2026-12-21 16:48:31. Assets are paired by name first, then by content.
 +                        break;
 +                    }
 +                }
-+                if (_hj_i >= 0)
++                if (_hj_i >= 0 || _use_aj)
 +                {
 +                    var _target_slot = "MP_Slot1";
 +                    if (_target_slot != dr_using)
@@ -6251,9 +6257,9 @@ Generated 2026-12-21 16:48:31. Assets are paired by name first, then by content.
 +                    global.inbattle = 0;
 +                    global.battle_settings_return = 0;
 +                    global.contned = 0;
-+                    global.mp_warp_room = global.mp_p_room[_hj_i];
-+                    global.mp_warp_x = global.mp_p_x[_hj_i];
-+                    global.mp_warp_y = global.mp_p_y[_hj_i];
++                    global.mp_warp_room = (_hj_i >= 0) ? global.mp_p_room[_hj_i] : global.mp_auto_join_room;
++                    global.mp_warp_x = (_hj_i >= 0) ? global.mp_p_x[_hj_i] : global.mp_auto_join_x;
++                    global.mp_warp_y = (_hj_i >= 0) ? global.mp_p_y[_hj_i] : global.mp_auto_join_y;
 +                    global.mp_warp_pending = 1;
 +                    global.filechoice = 0;
 +                    global.gamein = 1;
@@ -6266,8 +6272,8 @@ Generated 2026-12-21 16:48:31. Assets are paired by name first, then by content.
 +                    {
 +                        script_execute(SCR_GAMESTART);
 +                        global.charname = (global.mp_my_name != "") ? string_copy(global.mp_my_name, 1, 12) : "Frisk";
-+                        global.lv = max(1, global.mp_p_lv[_hj_i]);
-+                        global.maxhp = max(20, global.mp_p_mhp[_hj_i]);
++                        global.lv = (_hj_i >= 0) ? max(1, global.mp_p_lv[_hj_i]) : max(1, global.mp_auto_join_lv);
++                        global.maxhp = (_hj_i >= 0) ? max(20, global.mp_p_mhp[_hj_i]) : max(20, global.mp_auto_join_mhp);
 +                        global.hp = global.maxhp;
 +                    }
 +                    snd_play(snd_select);
@@ -6350,7 +6356,7 @@ Generated 2026-12-21 16:48:31. Assets are paired by name first, then by content.
          else if (dr_area == 1)
          {
              if (dr_btn == 0)
-@@ -735,12 +2137,13 @@
+@@ -735,12 +2143,13 @@
              }
              else if (dr_btn == 2)
              {
@@ -6366,7 +6372,7 @@ Generated 2026-12-21 16:48:31. Assets are paired by name first, then by content.
                  }
                  directory_create(_cand);
                  dr_sel = dr_count;
-@@ -761,8 +2164,39 @@
+@@ -761,8 +2170,39 @@
                  room_goto(room_settings);
                  exit;
              }
@@ -6406,7 +6412,7 @@ Generated 2026-12-21 16:48:31. Assets are paired by name first, then by content.
                  snd_play(snd_squeak);
                  room_goto(room_intromenu);
                  exit;
-@@ -773,9 +2207,9 @@
+@@ -773,9 +2213,9 @@
  draw_set_alpha(1);
  draw_set_halign(fa_left);
  draw_set_valign(fa_top);
@@ -6418,7 +6424,7 @@ Generated 2026-12-21 16:48:31. Assets are paired by name first, then by content.
  for (var _st = 0; _st < 10; _st++)
  {
      var _sx = ((_st * 37) + 19) % 312;
-@@ -783,8 +2217,8 @@
+@@ -783,8 +2223,8 @@
      draw_rectangle(_sx, _sy, _sx + 1, _sy + 1, false);
  }
  scr_setfont(fnt_maintext);
@@ -6429,7 +6435,7 @@ Generated 2026-12-21 16:48:31. Assets are paired by name first, then by content.
  if (dr_mode == 1)
  {
      _hdr = "KOPYALANACAK KAYDI SEÇ";
-@@ -801,12 +2235,142 @@
+@@ -801,12 +2241,142 @@
      _hcol = 255;
  }
  draw_set_color(_hcol);
@@ -6576,7 +6582,7 @@ Generated 2026-12-21 16:48:31. Assets are paired by name first, then by content.
  for (var _vi = 0; _vi < 3; _vi++)
  {
      var _idx = dr_scroll + _vi;
-@@ -814,19 +2378,19 @@
+@@ -814,19 +2384,19 @@
      {
          break;
      }
@@ -6601,7 +6607,7 @@ Generated 2026-12-21 16:48:31. Assets are paired by name first, then by content.
      }
      if (_is_src)
      {
-@@ -841,7 +2405,7 @@
+@@ -841,7 +2411,7 @@
      draw_rectangle(_cx1 + 1, _cy + 1, _cx2 - 1, _cy2 - 1, true);
      if (_is_sel)
      {
@@ -6610,7 +6616,7 @@ Generated 2026-12-21 16:48:31. Assets are paired by name first, then by content.
      }
      scr_setfont(fnt_maintext);
      var _num = "[" + string(_idx + 1) + "] ";
-@@ -854,8 +2418,8 @@
+@@ -854,8 +2424,8 @@
          {
              _nm = string_copy(_nm, 1, 9);
          }
@@ -6621,7 +6627,7 @@ Generated 2026-12-21 16:48:31. Assets are paired by name first, then by content.
          var _tm = dr_time[_idx];
          var _mn = floor(_tm / 1800);
          var _sc = floor(((_tm / 1800) - _mn) * 60);
-@@ -865,28 +2429,28 @@
+@@ -865,28 +2435,28 @@
          }
          var _scs = (_sc < 10) ? ("0" + string(_sc)) : string(_sc);
          var _ts = string(_mn) + ":" + _scs;
@@ -6657,7 +6663,7 @@ Generated 2026-12-21 16:48:31. Assets are paired by name first, then by content.
      }
  }
  scr_setfont(fnt_small);
-@@ -918,21 +2482,39 @@
+@@ -918,21 +2488,39 @@
      }
      draw_text(_r1x[_b1], 175, _r1lbl[_b1]);
  }
@@ -6707,7 +6713,7 @@ Generated 2026-12-21 16:48:31. Assets are paired by name first, then by content.
  }
  scr_setfont(fnt_small);
  if (dr_msg_t > 0)
-@@ -945,12 +2527,22 @@
+@@ -945,12 +2533,22 @@
      draw_set_color(c_gray);
      var _dkc = "Z";
      var _dkx = "X";
@@ -6757,7 +6763,7 @@ Generated 2026-12-21 16:48:31. Assets are paired by name first, then by content.
 +++ modded/gml_Object_obj_screen_Other_4
 @@ -1,4 +1,4 @@
 -window_set_caption("UNDERTALE");
-+window_set_caption("UNDERTALE: TÜRKÇE PLUS v3.0");
++window_set_caption("UNDERTALE: TÜRKÇE PLUS v3.1");
  if (room == room_fire_operatest)
  {
      window_set_caption("UNDERTALE Müzikali");
@@ -7502,7 +7508,7 @@ Generated 2026-12-21 16:48:31. Assets are paired by name first, then by content.
          _cc[_cn] = 65535;
          _cn++;
 -        _cl[_cn] = "Sürüm v1.5  |  60 FPS + SaveMod";
-+        _cl[_cn] = "Sürüm v3.0  |  60 FPS + SaveMod + Co-op";
++        _cl[_cn] = "Sürüm v3.1  |  60 FPS + SaveMod + Co-op";
          _cc[_cn] = 16776960;
          _cn++;
          _cl[_cn] = "";
@@ -10992,8 +10998,8 @@ Generated 2026-12-21 16:48:31. Assets are paired by name first, then by content.
  global.mod_name = "UNDERTALE: TÜRKÇE PLUS";
 -global.mod_version = "v1.5";
 -window_set_caption("UNDERTALE: TÜRKÇE PLUS v1.5");
-+global.mod_version = "v3.0";
-+window_set_caption("UNDERTALE: TÜRKÇE PLUS v3.0");
++global.mod_version = "v3.1";
++window_set_caption("UNDERTALE: TÜRKÇE PLUS v3.1");
 ```
 
 ### ~ `gml_Object_obj_time_Draw_77` (changed)
@@ -11092,7 +11098,7 @@ Generated 2026-12-21 16:48:31. Assets are paired by name first, then by content.
      _cc[_cn] = 65535;
      _cn++;
 -    _cl[_cn] = "Sürüm v1.5  |  60 FPS + SaveMod";
-+    _cl[_cn] = "Sürüm v3.0  |  60 FPS + SaveMod + Co-op";
++    _cl[_cn] = "Sürüm v3.1  |  60 FPS + SaveMod + Co-op";
      _cc[_cn] = 16776960;
      _cn++;
      _cl[_cn] = "";
@@ -13467,7 +13473,7 @@ Generated 2026-12-21 16:48:31. Assets are paired by name first, then by content.
 (+189/-0 lines; full diff omitted)
 
 ### + `gml_Script_scr_mp_init` (added)
-(+208/-0 lines; full diff omitted)
+(+215/-0 lines; full diff omitted)
 
 ### + `gml_Script_scr_mp_is_major_boss` (added)
 (+7/-0 lines; full diff omitted)
@@ -13491,7 +13497,7 @@ Generated 2026-12-21 16:48:31. Assets are paired by name first, then by content.
 (+47/-0 lines; full diff omitted)
 
 ### + `gml_Script_scr_mp_step` (added)
-(+2282/-0 lines; full diff omitted)
+(+2326/-0 lines; full diff omitted)
 
 ### ~ `gml_Script_scr_msgup` (changed)
 (+1/-1 lines; full diff omitted)
@@ -13769,7 +13775,7 @@ Generated 2026-12-21 16:48:31. Assets are paired by name first, then by content.
 ## string
 
 ### ~ `(string table)` (changed)
-- 2781 new distinct strings, 0 no longer present
+- 2799 new distinct strings, 0 no longer present
 - + gp_active_id
 - + gp_connected
 - + gp_scan_t

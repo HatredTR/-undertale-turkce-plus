@@ -27,6 +27,13 @@ if (!variable_global_exists("mp_dll_ready"))
     global.mp_boss_wait_bg = 0;
     global.mp_boss_wait_target = 306;
     global.mp_boss_wait_t = 0;
+    global.mp_host_in_game_sent = 0;
+    global.mp_auto_join_host = 0;
+    global.mp_auto_join_room = -1;
+    global.mp_auto_join_x = 140;
+    global.mp_auto_join_y = 140;
+    global.mp_auto_join_lv = 1;
+    global.mp_auto_join_mhp = 20;
     global.mp_is_host = 0;
     global.mp_member_cnt = 0;
     global.mp_status_msg = "";

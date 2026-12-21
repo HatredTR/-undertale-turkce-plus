@@ -1,5 +1,10 @@
 # Değişiklik Günlüğü (Changelog)
 
+## v3.1 (2026-12-21)
+- **Co-op Çökme Düzeltmesi (`_ep` Dizi Taşması):** `scr_mp_step` içinde `BATTLE_PREP` / `HOST_DECIDER` olay paketlerinin 4+ parametresinde oluşan `Variable Index [0,4] out of range` çökmesi giderildi (`_ep[0..7]` genişletildi).
+- **Host Oyunu Başlatınca Tüm Lobinin Otomatik Katılması:** Aynı Co-op lobisindeyken Host bir kayıt slotuna veya oyuna girdiğinde (`HOST_GAME_START`), lobideki tüm takım arkadaşları hiçbir tuşa basmadan otomatik olarak Host'un odasına ve konumuna katılır.
+- **Akıllı Kurulum Yedeği (`KUR_LINUX.sh` & `KUR_WINDOWS.bat`):** Eski/bozuk `data.win.yedek` varsa kurulum otomatik olarak temiz `data.win` üzerinden yama dener ve bozuk yedeği kendisi temizler.
+
 ## v3.0 (2026-12-21)
 - **GitHub Releases Tam Otomatik Güncelleyici:** Açılışta sessiz sürüm kontrolü, Ana Menü güncelleme bildirimi (`[U]`), Ayarlar → Hakkında → Güncellemeleri Kontrol Et, canlı `%` indirme, dahili `ut_xdelta_skin.dll` yamalama ve otomatik yeniden başlatma.
 - **6 Kişilik Steam Co-op & Çevrimiçi Lobi Tarayıcısı:** Lobi kurma ayarları (2–6 kişi, Herkese Açık/Arkadaşlar/Özel, lobi adı) + `CEVRIMICI` lobi listesi.

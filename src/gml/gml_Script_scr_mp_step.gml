@@ -701,10 +701,14 @@ if (_real_in_lobby == 1)
             _ep[1] = "";
             _ep[2] = "";
             _ep[3] = "";
-            while (_ec < 4)
+            _ep[4] = "";
+            _ep[5] = "";
+            _ep[6] = "";
+            _ep[7] = "";
+            while (_ec < 8)
             {
                 var _epos = string_pos("|", _er);
-                if (_epos > 0 && _ec < 3)
+                if (_epos > 0 && _ec < 7)
                 {
                     _ep[_ec] = string_copy(_er, 1, _epos - 1);
                     _er = string_delete(_er, 1, _epos);
@@ -1361,6 +1365,46 @@ if (_real_in_lobby == 1)
                         room_goto(room_fire_restaurant);
                     }
                 }
+            }
+            else if (_cmd == "HOST_GAME_START" && _ep[2] != "")
+            {
+                if (global.mp_is_host == 0 && (room == room_savesettings || room == room_intromenu))
+                {
+                    var _hgs_rm = floor(real(_ep[2]));
+                    if (room_exists(_hgs_rm) && _hgs_rm > 3 && _hgs_rm != 288 && _hgs_rm != 336 && _hgs_rm != 306 && _hgs_rm != 307 && _hgs_rm != 308)
+                    {
+                        global.mp_auto_join_room = _hgs_rm;
+                        global.mp_auto_join_x = (_ep[3] != "") ? floor(real(_ep[3])) : 140;
+                        global.mp_auto_join_y = (_ep[4] != "") ? floor(real(_ep[4])) : 140;
+                        global.mp_auto_join_lv = (_ep[5] != "") ? max(1, floor(real(_ep[5]))) : 1;
+                        global.mp_auto_join_mhp = (_ep[6] != "") ? max(20, floor(real(_ep[6]))) : 20;
+                        global.mp_auto_join_host = 1;
+                        global.mp_toast = "HOST OYUNU BASLATTI! KATILINIYOR...";
+                        global.mp_toast_t = 150;
+                        if (room == room_intromenu)
+                        {
+                            global.mp_mode = 1;
+                            room_goto(room_savesettings);
+                        }
+                    }
+                }
+            }
+        }
+    }
+    if (global.mp_is_host == 1 && (!variable_global_exists("mp_bot_active") || global.mp_bot_active == 0))
+    {
+        if (room == room_intromenu || room == room_savesettings)
+        {
+            global.mp_host_in_game_sent = 0;
+        }
+        else if (global.gamein == 1 && !_in_any_btl && room != room_settings && instance_exists(obj_mainchara) && (!variable_global_exists("mp_host_in_game_sent") || global.mp_host_in_game_sent == 0))
+        {
+            global.mp_host_in_game_sent = 1;
+            if (variable_global_exists("mp_fn_send_event") && global.mp_fn_send_event >= 0)
+            {
+                var _hlv_s = variable_global_exists("lv") ? max(1, floor(global.lv)) : 1;
+                var _hmhp_s = variable_global_exists("maxhp") ? max(20, floor(global.maxhp)) : 20;
+                external_call(global.mp_fn_send_event, "HOST_GAME_START|" + string(room) + "|" + string(floor(obj_mainchara.x)) + "|" + string(floor(obj_mainchara.y)) + "|" + string(_hlv_s) + "|" + string(_hmhp_s));
             }
         }
     }
