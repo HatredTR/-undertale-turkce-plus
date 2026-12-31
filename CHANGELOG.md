@@ -1,5 +1,25 @@
 # Değişiklik Günlüğü (Changelog)
 
+## v3.2.0 (2026-12-31 — Undertale Connect Co-op Mimarisi & Evrensel Kayma/Dünya Yenilemesi)
+- **Kalıcı Gerçek Co-op Oyuncu Nesnesi (`obj_mp_peer` — Undertale Connect Mimarisi):**
+  - Co-op arkadaşları ve Test Botları artık yalnızca karakter çiziminin içinde değil, kendi derinliğine (`depth = 50000 - (y * 10 + 300)`) ve çarpışma kutusuna sahip gerçek `obj_mp_peer` nesneleri olarak çalışır.
+  - Tüm NPC'ler, sütunlar, ağaçlar, lambalar, masalar ve diğer oyuncularla doğal Y-derinlik sıralaması çalışır.
+  - Arkadaşlar bulmaca karolarının (`obj_iceevent*`, `obj_xoxo`, `obj_snowfloor`, `obj_floorswitch1`, `obj_rollsnow`) veya duvarların üstündeyken yarı saydam (`0.55` alfa) görünerek bulmacayı kapatmaz.
+  - Durum paketine 6 yeni görsel bayrak (`inwater`, `typing`, `sliding`, `hidden`, `kitchen`, `half_alpha`) DLL uyumluluğu bozulmadan eklendi; savaşta `[!]` (`spr_exc`), sohbet yazarken `[...]` göstergesi görünür.
+- **Evrensel Kayma / Buz / Bant / Buhar / Düşme Düzeltmesi (Oyunun Tamamı):**
+  - **Snowdin Buz Odaları (`room_tundra6`, `room_tundra8`, `room_tundra_iceentrance`, `room_tundra_placeholder`):** Oda bazlı hatalı buz algılaması kaldırılıp **karo bazlı (`collision_rectangle`)** algılamaya geçildi — botlar yalnızca gerçek buz karosunun üstündeyken kayma pozuyla kayar, kuru karda normal yürür. Buzda duvara çarpınca kilitlenme önlendi.
+  - **Snowdin Kar Temizleme (`room_tundra_snowpuzz`, `obj_snowfloor`):** Takım arkadaşları ve botlar da kar parçacıklarını temizler.
+  - **Hotland Yürüyen Bantlar (`obj_conveyor_parent`, `obj_sideconveyorl`, `obj_alphysconveyor`):** Botlar yürüyen bantlarda bacak animasyonu yapmadan akıcı biçimde kayar ve geride kalmaz.
+  - **Hotland Buhar Zıplama Karoları (`obj_bounceright*`), Şelale Sal/Kuş/Kaya Kayması (`obj_boardride_a`, `obj_carrybird`, `obj_waterpushrockgen`) & İglo (`obj_teleigloo`):** Tüm kayma/uçma/düşme animasyonları ve Co-op gizleme kuralları eksiksiz eklendi.
+- **Dünya Etkileşimleri & Özel Skin Koruması (Undertale Connect Uyumlu):**
+  - **Aynalar (`obj_mirrorreflection`) & Şelale Su Birikintileri (`obj_puddle`):** Tüm Co-op arkadaşları ve botlar aynalarda (Toriel'in evi, Yeni Ev, Gerçek Laboratuvar) ve Şelale su birikintilerinde sıfır bellek sızıntısıyla yansır.
+  - **Şelale Su Dalgaları (`obj_waterripple`, `inwater`), Uzun Çimenler (`obj_tallgrass`), Sihirli Cam (`obj_magicglass*`):** Takım arkadaşları suda yürürken alt 5px kırpılır ve su dalgası çıkarır, çimenleri hışırdatır, sihirli camı yakar. 60 FPS `snd_splash` ses spam'i düzeltildi.
+  - **Özel Skin Koruması:** Şelale düşen kaya (`obj_waterpushrockgen`), Undyne mızrak sahnesi (`obj_undyne1`) ve Papyrus sis silueti (`obj_papyrus8`) artık aktif özel skini sıfırlamaz.
+- **Kilitlenmesiz Cerrahi Co-op Ara Sahne & Diyalog Senkronu (`CS_GO`, `DLG_LOCK`, `[T]` Sohbet):**
+  - Tabela, kayıt noktası, NPC incelemesi, menü, buz kayması, yürüyen bant, buhar karosu veya `[T]` sohbeti kapatma artık asla yanlış `CS_GO` ışınlaması veya donma tetiklemez.
+  - `CS_GO` yalnızca aynı odadaki gerçek otomatik ara sahnelerde senkronize eder (başka odadaki/marketteki arkadaşı zorla çekmez, `[F7]` bildirimi gösterir).
+  - `DLG_LOCK` yalnızca her iki oyuncu da aynı odada diyalog/ara sahnedeyken bekletir ve hem Host hem Misafir `[ESC]` ile anında çıkabilir.
+
 ## v3.1.5 (2026-12-22 — Market Yazı Tipi, Kar Şapkası/Buz Kayması Co-op, Çoğul Ekleri & Savaşta Sohbet)
 - **Market Bozuk Yazı Düzeltmesi (`obj_shop1..5_Draw_0`, `obj_time_Draw_77`):** Co-op arayüzü `fnt_small` fontunu açık bırakıyordu; marketlerde `SERT ELD+VEN`, `TARCINLI C#REK` gibi bozuk harfler çıkıyordu. Her market çizimi artık `fnt_maintext` ile başlar, Co-op arayüzü sonunda fontu geri yükler.
 - **Market Çevirileri (`textdata_en`):** `Slap 'em.`, `It has abs on it.`, `Invincible longer`, `Bullets NOT included.`, `ATTACK up when worn.`, `ON SALE`, `AT/DF` vb. kalan İngilizce satırlar Türkçeleştirildi (`SLD/SVN`).

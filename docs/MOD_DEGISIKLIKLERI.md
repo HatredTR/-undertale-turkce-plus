@@ -3,12 +3,12 @@
 Regenerated after every save. Change history: the numbered folders next to this file.
 
 
-Generated 2026-12-22 01:00:32. Assets are paired by name first, then by content.
+Generated 2026-12-31 12:35:27. Assets are paired by name first, then by content.
 
 | type | added | removed | changed |
 |---|---:|---:|---:|
-| code | 28 | 1 | 134 |
-| object | 0 | 0 | 10 |
+| code | 31 | 1 | 147 |
+| object | 1 | 0 | 10 |
 | script | 18 | 0 | 0 |
 | sprite | 10 | 0 | 0 |
 | string | 0 | 0 | 1 |
@@ -3820,6 +3820,99 @@ Generated 2026-12-22 01:00:32. Assets are paired by name first, then by content.
 +}
 ```
 
+### ~ `gml_Object_obj_magicglass_Step_0` (changed)
+```diff
+--- vanilla/gml_Object_obj_magicglass_Step_0
++++ modded/gml_Object_obj_magicglass_Step_0
+@@ -1,5 +1,17 @@
+-ar -= 1;
++if (instance_exists(obj_mp_peer))
++{
++    var _mp = instance_place(x, y, obj_mp_peer);
++    if (_mp != -4 && _mp.visible && _mp.peer_room == room)
++    {
++        ar = 3;
++        if (image_alpha < 1)
++        {
++            image_alpha += (0.2 / max(1, global.fps_scale));
++        }
++    }
++}
++ar -= (1 / max(1, global.fps_scale));
+ if (image_alpha > 0 && ar < 0)
+ {
+-    image_alpha -= 0.1;
++    image_alpha -= (0.1 / max(1, global.fps_scale));
+ }
+```
+
+### ~ `gml_Object_obj_magicglass_personal_Step_0` (changed)
+```diff
+--- vanilla/gml_Object_obj_magicglass_personal_Step_0
++++ modded/gml_Object_obj_magicglass_personal_Step_0
+@@ -1,3 +1,15 @@
++if (instance_exists(obj_mp_peer))
++{
++    var _mp = instance_place(x, y, obj_mp_peer);
++    if (_mp != -4 && _mp.visible && _mp.peer_room == room)
++    {
++        ar = 3;
++        if (image_alpha < 1)
++        {
++            image_alpha += (0.2 / max(1, global.fps_scale));
++        }
++    }
++}
+ ar -= (1 / global.fps_scale);
+ if (image_alpha > 0 && ar < 0)
+ {
+```
+
+### ~ `gml_Object_obj_mainchara_Collision_1367` (changed)
+```diff
+--- vanilla/gml_Object_obj_mainchara_Collision_1367
++++ modded/gml_Object_obj_mainchara_Collision_1367
+@@ -2,5 +2,15 @@
+ {
+     x = xprevious;
+     y = yprevious;
++    if (speed > 0 && variable_global_exists("mp_ice_t") && global.mp_ice_t > 0)
++    {
++        hspeed = 0;
++        vspeed = 0;
++        image_index = 0;
++        if (global.interact == 1)
++        {
++            global.interact = 0;
++        }
++    }
+     moving = 0;
+ }
+```
+
+### ~ `gml_Object_obj_mainchara_Collision_822` (changed)
+```diff
+--- vanilla/gml_Object_obj_mainchara_Collision_822
++++ modded/gml_Object_obj_mainchara_Collision_822
+@@ -3,6 +3,16 @@
+ {
+     x = xprevious;
+     y = yprevious;
++    if (speed > 0 && variable_global_exists("mp_ice_t") && global.mp_ice_t > 0)
++    {
++        hspeed = 0;
++        vspeed = 0;
++        image_index = 0;
++        if (global.interact == 1)
++        {
++            global.interact = 0;
++        }
++    }
+     if (global.interact == 0)
+     {
+         if (obj_time.up)
+```
+
 ### ~ `gml_Object_obj_mainchara_Create_0` (changed)
 ```diff
 --- vanilla/gml_Object_obj_mainchara_Create_0
@@ -3839,6 +3932,14 @@ Generated 2026-12-22 01:00:32. Assets are paired by name first, then by content.
  dsprite = spr_maincharad;
  rsprite = spr_maincharar;
  usprite = spr_maincharau;
+@@ -132,6 +140,7 @@
+     image_blend = merge_color(c_gray, c_white, 0.3);
+ }
+ inwater = 0;
++mp = 0;
+ h_skip = 0;
+ uncan = 0;
+ m_override = 0;
 ```
 
 ### ~ `gml_Object_obj_mainchara_Draw_0` (changed)
@@ -3854,7 +3955,26 @@ Generated 2026-12-22 01:00:32. Assets are paired by name first, then by content.
  if (inwater == 0)
  {
      draw_sprite_ext(sprite_index, image_index, dx, dy, 1, 1, image_angle, image_blend, image_alpha);
-@@ -18,3 +19,4 @@
+@@ -7,9 +8,16 @@
+ if (inwater == 1)
+ {
+     draw_sprite_part_ext(sprite_index, image_index, 0, 0, sprite_width, sprite_height - 5, dx, dy + 5, 1, 1, c_white, image_alpha);
+-    if (obj_mainchara.image_index == 1 || obj_mainchara.image_index == 3)
++    if (floor(obj_mainchara.image_index) == 1 || floor(obj_mainchara.image_index) == 3)
+     {
+-        snd_play(snd_splash);
++        if (mp == 0)
++        {
++            snd_play(snd_splash);
++            mp = 1;
++        }
++    }
++    else
++    {
+         mp = 0;
+     }
+     draw_sprite(spr_waterripple, 0, dx, dy);
+@@ -18,3 +26,4 @@
  {
      draw_sprite_ext(sprite_index, image_index, dx, dy, 1, 1, image_angle, c_black, image_alpha);
  }
@@ -4041,6 +4161,408 @@ Generated 2026-12-22 01:00:32. Assets are paired by name first, then by content.
 +    draw_set_color(c_white);
 +    scr_setfont(fnt_maintext);
 +}
+```
+
+### ~ `gml_Object_obj_mirrorreflection_Draw_0` (changed)
+```diff
+--- vanilla/gml_Object_obj_mirrorreflection_Draw_0
++++ modded/gml_Object_obj_mirrorreflection_Draw_0
+@@ -9,16 +9,57 @@
+     }
+     sprite_index = obj_mainchara.sprite_index;
+     image_index = obj_mainchara.image_index;
+-    if (sprite_index == spr_maincharad && flip == 0)
++    if (sprite_index == obj_mainchara.dsprite && flip == 0)
+     {
+-        sprite_index = spr_maincharau;
++        sprite_index = obj_mainchara.usprite;
+         flip = 1;
+     }
+-    if (sprite_index == spr_maincharau && flip == 0)
++    if (sprite_index == obj_mainchara.usprite && flip == 0)
+     {
+-        sprite_index = spr_maincharad;
++        sprite_index = obj_mainchara.dsprite;
+         flip = 1;
+     }
+     flip = 0;
+ }
+ draw_sprite_ext(sprite_index, image_index, x, y, 1, 1, 0, image_blend, 1);
++if (instance_exists(obj_mp_peer))
++{
++    var _mh = horizon;
++    var _mc = ceiling;
++    with (obj_mp_peer)
++    {
++        if (visible && peer_room == room && peer_hidden == 0)
++        {
++            var _my = _mh - (y - _mh);
++            if (_my < _mc)
++            {
++                _my = _mc;
++            }
++            var _mspr = sprite_index;
++            var _pfc = global.mp_p_face[peer_idx];
++            if (_pfc == 0)
++            {
++                _mspr = global.mp_p_spr[(peer_idx * 4) + 1];
++            }
++            else if (_pfc == 2)
++            {
++                _mspr = global.mp_p_spr[(peer_idx * 4) + 0];
++            }
++            if (sprite_exists(_mspr))
++            {
++                draw_sprite_ext(_mspr, image_index, x, _my, 1, 1, 0, c_white, 1);
++            }
++        }
++    }
++}
++if (room == room_truelab_mirror)
++{
++    draw_set_color(c_black);
++    draw_rectangle(0, 0, room_width, 60, false);
++}
++else
++{
++    draw_set_color(c_black);
++    draw_rectangle(0, 0, room_width, 68, false);
++}
++draw_set_color(c_white);
+```
+
+### ~ `gml_Object_obj_mirrorreflection_Step_2` (changed)
+```diff
+--- vanilla/gml_Object_obj_mirrorreflection_Step_2
++++ modded/gml_Object_obj_mirrorreflection_Step_2
+@@ -9,14 +9,14 @@
+     }
+     sprite_index = obj_mainchara.sprite_index;
+     image_index = obj_mainchara.image_index;
+-    if (sprite_index == spr_maincharad && flip == 0)
++    if (sprite_index == obj_mainchara.dsprite && flip == 0)
+     {
+-        sprite_index = spr_maincharau;
++        sprite_index = obj_mainchara.usprite;
+         flip = 1;
+     }
+-    if (sprite_index == spr_maincharau && flip == 0)
++    if (sprite_index == obj_mainchara.usprite && flip == 0)
+     {
+-        sprite_index = spr_maincharad;
++        sprite_index = obj_mainchara.dsprite;
+         flip = 1;
+     }
+     flip = 0;
+```
+
+### + `gml_Object_obj_mp_peer_Create_0` (added)
+```diff
+--- (none)
++++ gml_Object_obj_mp_peer_Create_0
+@@ -1,0 +1,13 @@
++peer_idx = -1;
++mask_index = spr_maincharad;
++image_speed = 0;
++peer_room = -1;
++peer_btl = 0;
++peer_inwater = 0;
++peer_typing = 0;
++peer_sliding = 0;
++peer_hidden = 0;
++peer_kitchen = 0;
++peer_half_alpha = 0;
++peer_drawn = 0;
++visible = false;
+```
+
+### + `gml_Object_obj_mp_peer_Draw_0` (added)
+```diff
+--- (none)
++++ gml_Object_obj_mp_peer_Draw_0
+@@ -1,0 +1,197 @@
++if (!visible || peer_idx < 0 || !variable_global_exists("mp_state") || global.mp_state != 3 || peer_idx >= global.mp_peer_cnt)
++{
++    exit;
++}
++var _mi = peer_idx;
++if (peer_room != room || !instance_exists(obj_mainchara))
++{
++    exit;
++}
++if (room == room_tundra_sanshouse)
++{
++    var _my_kit = (background_alpha[2] < 0.5) ? 1 : 0;
++    if (peer_kitchen != _my_kit)
++    {
++        exit;
++    }
++}
++if (room == room_water_bird && instance_exists(obj_carrybird) && obj_carrybird.carry >= 2 && obj_carrybird.carry <= 20)
++{
++    if (peer_hidden == 1)
++    {
++        exit;
++    }
++}
++if (instance_exists(obj_elevatorpanel) && obj_elevatorpanel.con != 0)
++{
++    exit;
++}
++var _bot_on = variable_global_exists("mp_bot_active") && global.mp_bot_active == 1;
++var _bed_slp_d = instance_exists(obj_asrielbed) && obj_asrielbed.jump >= 1;
++var _lamp_hide = instance_exists(obj_darksans1) && obj_darksans1.conversation >= 10 && obj_darksans1.conversation < 29 && instance_exists(obj_convenientlamp);
++if (peer_hidden == 1 && !_bed_slp_d && !_lamp_hide)
++{
++    exit;
++}
++var _px = x;
++var _py = y;
++var _pspr = sprite_index;
++var _pfr = image_index;
++var _palp = (peer_btl == 1) ? 0.55 : ((peer_half_alpha == 1) ? 0.5 : 1);
++var _pang = 0;
++if (_bot_on)
++{
++    _palp *= obj_mainchara.image_alpha;
++    _pang = obj_mainchara.image_angle;
++}
++if (_palp >= 0.9 && !_bed_slp_d && !_lamp_hide)
++{
++    if ((place_meeting(_px, _py, obj_solidparent) && !place_meeting(_px, _py, obj_magicglass) && !place_meeting(_px, _py, obj_magicglass_personal)) || place_meeting(_px, _py, obj_iceevent) || place_meeting(_px, _py, obj_iceeventright) || place_meeting(_px, _py, obj_iceeventup) || place_meeting(_px, _py, obj_xoxo) || place_meeting(_px, _py, obj_xoxocontroller1) || place_meeting(_px, _py, obj_snowfloor) || place_meeting(_px, _py, obj_floorswitch1) || place_meeting(_px, _py, obj_rollsnow))
++    {
++        _palp = 0.55;
++    }
++}
++draw_set_alpha(1);
++draw_set_halign(fa_center);
++draw_set_valign(fa_top);
++if (_bed_slp_d)
++{
++    var _mx = 76 + ((_mi % 4) * 34);
++    var _my = 158 + (floor(_mi / 4) * 20);
++    draw_set_color(make_color_rgb(64, 34, 48));
++    draw_rectangle(_mx - 3, _my - 2, _mx + 27, _my + 16, false);
++    draw_set_color(make_color_rgb(35, 18, 26));
++    draw_rectangle(_mx - 3, _my - 2, _mx + 27, _my + 16, true);
++    draw_set_color(make_color_rgb(218, 200, 182));
++    draw_rectangle(_mx - 1, _my + 1, _mx + 6, _my + 13, false);
++    var _slp_spr = global.mp_p_spr[(_mi * 4) + 0];
++    if (sprite_exists(_slp_spr))
++    {
++        draw_sprite_ext(_slp_spr, 0, _mx - 1, _my + 16, 0.85, 0.85, 90, c_white, 1);
++    }
++    draw_set_color(make_color_rgb(122, 46, 52));
++    draw_rectangle(_mx + 9, _my, _mx + 25, _my + 14, false);
++    draw_set_color(make_color_rgb(82, 28, 34));
++    draw_line(_mx + 9, _my + 5, _mx + 25, _my + 5);
++    draw_line(_mx + 9, _my + 10, _mx + 25, _my + 10);
++    scr_setfont(fnt_small);
++    var _zx = 88 + ((_mi % 4) * 34);
++    var _zy = (148 + (floor(_mi / 4) * 20)) - floor(abs(sin((current_time * 0.003) + _mi)) * 3);
++    draw_set_color(c_black);
++    draw_text_transformed(_zx + 1, _zy + 1, "zZz", 0.72, 0.72, 0);
++    draw_set_color(make_color_rgb(215, 225, 255));
++    draw_text_transformed(_zx, _zy, "zZz", 0.72, 0.72, 0);
++    peer_drawn = 1;
++}
++else
++{
++    if (_lamp_hide && !_bot_on && point_distance(_px, _py, obj_convenientlamp.x, obj_convenientlamp.y) < 140)
++    {
++        _px = floor(obj_convenientlamp.x - ((_mi + 1) * 22));
++        _py = floor(obj_convenientlamp.y);
++        _pspr = global.mp_p_spr[(_mi * 4) + 0];
++    }
++    else if (!_bot_on && instance_exists(obj_darksans1) && obj_darksans1.conversation <= 6 && point_distance(_px, _py, obj_mainchara.x, obj_mainchara.y) < 16)
++    {
++        _px += (20 + (_mi * 18));
++    }
++    if (instance_exists(obj_starker))
++    {
++        draw_sprite(spr_starkshadow, 0, _px, _py);
++    }
++    if (sprite_exists(_pspr))
++    {
++        var _pw = sprite_get_width(_pspr);
++        var _ph = sprite_get_height(_pspr);
++        var _ox = sprite_get_xoffset(_pspr);
++        var _oy = sprite_get_yoffset(_pspr);
++        var _pblend = (room == room_water_waterfall3) ? 0 : 16777215;
++        if (peer_inwater == 1)
++        {
++            draw_sprite_part_ext(_pspr, _pfr, 0, 0, _pw, max(1, _ph - 5), _px - _ox, (_py - _oy) + 5, 1, 1, _pblend, _palp);
++            draw_sprite_ext(spr_waterripple, floor(current_time / 120) % max(1, sprite_get_number(spr_waterripple)), _px, _py, 1, 1, 0, c_white, _palp);
++        }
++        else
++        {
++            draw_sprite_ext(_pspr, _pfr, _px, _py, 1, 1, _pang, _pblend, _palp);
++        }
++        if (instance_exists(obj_snowhat))
++        {
++            draw_sprite_ext(spr_snowhat, (obj_snowhat.image_index + _mi) % 5, _px - 1, _py - 15, 1, 1, 0, c_white, _palp);
++        }
++    }
++    peer_drawn = 1;
++    if (!_lamp_hide)
++    {
++        scr_setfont(fnt_small);
++        var _cx = _px + 10;
++        var _ny = _py - 9;
++        for (var _pj = 0; _pj < _mi; _pj += 1)
++        {
++            if (global.mp_p_room[_pj] == room && abs(global.mp_p_x[_pj] - _px) < 34 && abs(global.mp_p_y[_pj] - _py) < 10)
++            {
++                _ny -= 9;
++            }
++        }
++        var _pn = global.mp_p_name[_mi];
++        if (string_length(_pn) > 10)
++        {
++            _pn = string_copy(_pn, 1, 10);
++        }
++        var _nsc = 0.78;
++        var _nw = string_width(_pn) * _nsc;
++        var _sspr = scr_mp_soul_sprite(global.mp_p_soul[_mi]);
++        if (sprite_exists(_sspr))
++        {
++            draw_sprite_ext(_sspr, 0, _cx - (_nw * 0.5) - 8, _ny - 1, 0.44, 0.44, 0, c_white, 1);
++        }
++        draw_set_color(c_black);
++        draw_text_transformed(_cx - 1, _ny, _pn, _nsc, _nsc, 0);
++        draw_text_transformed(_cx + 1, _ny, _pn, _nsc, _nsc, 0);
++        draw_text_transformed(_cx, _ny - 1, _pn, _nsc, _nsc, 0);
++        draw_text_transformed(_cx, _ny + 1, _pn, _nsc, _nsc, 0);
++        draw_set_color(make_color_rgb(255, 195, 110));
++        draw_text_transformed(_cx, _ny, _pn, _nsc, _nsc, 0);
++        var _top_y = _ny - 2;
++        if (peer_btl == 1)
++        {
++            draw_sprite(spr_exc, 0, _px, _ny - 12);
++            _top_y = _ny - 14;
++        }
++        else if (peer_typing == 1)
++        {
++            draw_set_alpha(0.88);
++            draw_set_color(c_black);
++            draw_rectangle(_cx - 11, _ny - 12, _cx + 11, _ny - 2, false);
++            draw_set_alpha(1);
++            draw_set_color(c_white);
++            draw_rectangle(_cx - 11, _ny - 12, _cx + 11, _ny - 2, true);
++            draw_text_transformed(_cx, _ny - 11, "...", 0.85, 0.85, 0);
++            _top_y = _ny - 14;
++        }
++        if (global.mp_p_chat[_mi] != "")
++        {
++            scr_setfont(fnt_maintext);
++            var _cm = global.mp_p_chat[_mi];
++            var _cmw = max(1, string_width(_cm));
++            var _cw = min(145, (_cmw * 0.5) + 8);
++            var _bx1 = _cx - (_cw * 0.5);
++            var _bx2 = _cx + (_cw * 0.5);
++            var _by2 = _top_y - 2;
++            var _by1 = _by2 - 13;
++            draw_set_alpha(0.88);
++            draw_set_color(c_black);
++            draw_rectangle(_bx1, _by1, _bx2, _by2, false);
++            draw_set_alpha(1);
++            draw_set_color(c_white);
++            draw_rectangle(_bx1, _by1, _bx2, _by2, true);
++            var _cmsc = min(0.5, (_cw - 6) / _cmw);
++            draw_text_transformed(_cx, _by1 + 2, _cm, _cmsc, 0.5, 0);
++        }
++    }
++}
++draw_set_alpha(1);
++draw_set_halign(fa_left);
++draw_set_valign(fa_top);
++draw_set_color(c_white);
++scr_setfont(fnt_maintext);
+```
+
+### + `gml_Object_obj_mp_peer_Step_0` (added)
+```diff
+--- (none)
++++ gml_Object_obj_mp_peer_Step_0
+@@ -1,0 +1,78 @@
++peer_drawn = 0;
++if (peer_idx < 0 || !variable_global_exists("mp_state") || global.mp_state != 3 || !variable_global_exists("mp_peer_cnt") || peer_idx >= global.mp_peer_cnt)
++{
++    visible = false;
++    x = -1000;
++    y = -1000;
++    exit;
++}
++if (room == room_battle || room == room_floweybattle || room == room_floweyx || room == room_intromenu || room == room_settings || room == room_savesettings || instance_exists(obj_mainchara_fake))
++{
++    visible = false;
++    x = -1000;
++    y = -1000;
++    exit;
++}
++if (peer_idx == 0 && variable_global_exists("mp_bot_active") && global.mp_bot_active == 1)
++{
++    scr_mp_bot_ow_update();
++}
++var _mi = peer_idx;
++peer_room = global.mp_p_room[_mi];
++if (peer_room != room || !instance_exists(obj_mainchara))
++{
++    visible = false;
++    x = -1000;
++    y = -1000;
++    exit;
++}
++var _bot_on = variable_global_exists("mp_bot_active") && global.mp_bot_active == 1;
++var _actor_ok = instance_exists(obj_mainchara_actor) || instance_exists(obj_darksans1);
++var _bed_slp_d = instance_exists(obj_asrielbed) && obj_asrielbed.jump >= 1;
++if (_bot_on && !obj_mainchara.visible && !_actor_ok && !_bed_slp_d)
++{
++    visible = false;
++    x = -1000;
++    y = -1000;
++    exit;
++}
++var _fc = global.mp_p_face[_mi];
++var _didx = 0;
++if (_fc == 1)
++{
++    _didx = 2;
++}
++else if (_fc == 2)
++{
++    _didx = 1;
++}
++else if (_fc == 3)
++{
++    _didx = 3;
++}
++var _pspr = global.mp_p_spr[(_mi * 4) + _didx];
++if (sprite_exists(_pspr))
++{
++    sprite_index = _pspr;
++    var _pnum = max(1, sprite_get_number(_pspr));
++    image_index = floor(global.mp_p_frame[_mi]) % _pnum;
++}
++mask_index = spr_maincharad;
++x = floor(global.mp_p_x[_mi]);
++y = floor(global.mp_p_y[_mi]);
++peer_btl = global.mp_p_btl[_mi];
++peer_inwater = (variable_global_exists("mp_p_inwater") && array_length_1d(global.mp_p_inwater) > _mi) ? global.mp_p_inwater[_mi] : 0;
++peer_typing = (variable_global_exists("mp_p_typing") && array_length_1d(global.mp_p_typing) > _mi) ? global.mp_p_typing[_mi] : 0;
++peer_sliding = (variable_global_exists("mp_p_sliding") && array_length_1d(global.mp_p_sliding) > _mi) ? global.mp_p_sliding[_mi] : 0;
++peer_hidden = (variable_global_exists("mp_p_hidden") && array_length_1d(global.mp_p_hidden) > _mi) ? global.mp_p_hidden[_mi] : 0;
++peer_kitchen = (variable_global_exists("mp_p_kitchen") && array_length_1d(global.mp_p_kitchen) > _mi) ? global.mp_p_kitchen[_mi] : 0;
++peer_half_alpha = (variable_global_exists("mp_p_half_alpha") && array_length_1d(global.mp_p_half_alpha) > _mi) ? global.mp_p_half_alpha[_mi] : 0;
++if (_bed_slp_d)
++{
++    depth = 48000;
++}
++else
++{
++    depth = 50000 - ((y * 10) + 300);
++}
++visible = true;
 ```
 
 ### ~ `gml_Object_obj_napstablookdate_Step_0` (changed)
@@ -5027,6 +5549,29 @@ Generated 2026-12-22 01:00:32. Assets are paired by name first, then by content.
          {
 ```
 
+### ~ `gml_Object_obj_papyrus8_Step_0` (changed)
+```diff
+--- vanilla/gml_Object_obj_papyrus8_Step_0
++++ modded/gml_Object_obj_papyrus8_Step_0
+@@ -36,7 +36,15 @@
+ if (conversation == 3)
+ {
+     chara = instance_create(obj_mainchara.x, 120, obj_mainchara_actor);
+-    chara.sprite_index = spr_maincharar_shadow;
++    if (variable_global_exists("skin_active_name") && global.skin_active_name != "")
++    {
++        chara.sprite_index = obj_mainchara.rsprite;
++        chara.image_blend = c_black;
++    }
++    else
++    {
++        chara.sprite_index = spr_maincharar_shadow;
++    }
+     papyrus.d = 1;
+     papyrus.fun = 1;
+     papyrus.sprite_index = spr_papyrus_shadowl;
+```
+
 ### ~ `gml_Object_obj_piano_Draw_0` (changed)
 ```diff
 --- vanilla/gml_Object_obj_piano_Draw_0
@@ -5146,6 +5691,64 @@ Generated 2026-12-22 01:00:32. Assets are paired by name first, then by content.
 +        draw_sprite(spr_pressz_z, 0, x, y);
 +    }
  }
+```
+
+### ~ `gml_Object_obj_puddle_Draw_0` (changed)
+```diff
+--- vanilla/gml_Object_obj_puddle_Draw_0
++++ modded/gml_Object_obj_puddle_Draw_0
+@@ -123,6 +123,51 @@
+     {
+         draw_custom_ext(bbox_left, bbox_right, bbox_top, bbox_bottom - 1, sprito2, mm.image_index, 1, 1, 0.4, mm.x, mm.y + (mm.sprite_height * 1));
+     }
++    if (instance_exists(obj_mp_peer))
++    {
++        var _pl = bbox_left;
++        var _pr = bbox_right;
++        var _pt = bbox_top;
++        var _pb = bbox_bottom - 1;
++        with (obj_mp_peer)
++        {
++            if (visible && peer_room == room && peer_hidden == 0 && sprite_exists(sprite_index))
++            {
++                var _psw = max(1, sprite_get_width(sprite_index));
++                var _psh = max(1, sprite_get_height(sprite_index));
++                var _pox = sprite_get_xoffset(sprite_index);
++                var _poy = sprite_get_yoffset(sprite_index);
++                var _pfc = global.mp_p_face[peer_idx];
++                var _is_cust = variable_global_exists("mp_p_sown") && array_length_1d(global.mp_p_sown) > (peer_idx * 4) && global.mp_p_sown[peer_idx * 4] == 1;
++                if (!_is_cust)
++                {
++                    var _rspr = 1088;
++                    if (_pfc == 1)
++                    {
++                        _rspr = 1092;
++                    }
++                    else if (_pfc == 2)
++                    {
++                        _rspr = 1090;
++                    }
++                    else if (_pfc == 3)
++                    {
++                        _rspr = 1091;
++                    }
++                    draw_custom_ext(_pl, _pr, _pt, _pb, _rspr, image_index, 1, 1, 0.4, x, y + 30);
++                }
++                else
++                {
++                    var _rx = x - _pox;
++                    var _ry = (y - _poy) + (_psh * 2);
++                    if ((_rx + _psw) >= _pl && _rx <= _pr && _ry >= _pt && (_ry - _psh) <= _pb)
++                    {
++                        draw_sprite_ext(sprite_index, image_index, x, (y + (_psh * 2)) - (_poy * 2), 1, -1, 0, c_white, 0.4);
++                    }
++                }
++            }
++        }
++    }
+     draw_sprite(sprite_index, image_index, x, y);
+     if (global.debug == 1)
+     {
 ```
 
 ### ~ `gml_Object_obj_purpledude_Step_1` (changed)
@@ -7521,7 +8124,7 @@ Generated 2026-12-22 01:00:32. Assets are paired by name first, then by content.
 @@ -1,4 +1,5 @@
 -window_set_caption("UNDERTALE");
 +global.mp_no_plural = 0;
-+window_set_caption("UNDERTALE: TÜRKÇE PLUS v3.1.5");
++window_set_caption("UNDERTALE: TÜRKÇE PLUS v3.2.0");
  if (room == room_fire_operatest)
  {
      window_set_caption("UNDERTALE Müzikali");
@@ -11595,421 +12198,43 @@ Generated 2026-12-22 01:00:32. Assets are paired by name first, then by content.
 ```
 
 ### ~ `gml_Object_obj_slice_Create_0` (changed)
-```diff
---- vanilla/gml_Object_obj_slice_Create_0
-+++ modded/gml_Object_obj_slice_Create_0
-@@ -1,8 +1,18 @@
-+if (!variable_global_exists("stretch"))
-+{
-+    global.stretch = 1;
-+}
- image_speed = (0.5 - (global.stretch / 4)) / global.fps_scale;
- image_xscale = (global.stretch * 2) - 0.5;
- image_yscale = (global.stretch * 2) - 0.5;
- x -= ((image_xscale - 1) * (sprite_width / 2));
- y -= ((image_yscale - 1) * (sprite_height / 2));
-+var _sl_sid = (variable_global_exists("mp_slice_soul") && global.mp_slice_soul >= 0) ? global.mp_slice_soul : (variable_global_exists("soul_active_id") ? global.soul_active_id : 0);
-+if (variable_global_exists("mp_slice_soul") && global.mp_slice_soul >= 0)
-+{
-+    global.mp_slice_soul = -1;
-+}
-+image_blend = scr_mp_soul_color(_sl_sid);
- snd_play(snd_laz);
- if (image_speed == 0)
- {
-```
+(+10/-0 lines; full diff omitted)
+
+### ~ `gml_Object_obj_snowfloor_Draw_0` (changed)
+(+24/-0 lines; full diff omitted)
 
 ### ~ `gml_Object_obj_snowhat_Step_2` (changed)
-```diff
---- vanilla/gml_Object_obj_snowhat_Step_2
-+++ modded/gml_Object_obj_snowhat_Step_2
-@@ -16,6 +16,22 @@
-             gry = choose(1, -1) * random(4);
-             instance_create(x + 10 + grx, y + 12 + gry, obj_snowhatparticle);
-         }
-+        if (variable_global_exists("mp_peer_cnt") && global.mp_peer_cnt > 0)
-+        {
-+            for (var _spi = 0; _spi < global.mp_peer_cnt; _spi += 1)
-+            {
-+                if (global.mp_p_room[_spi] == room)
-+                {
-+                    var _spx = global.mp_p_x[_spi] - 1;
-+                    var _spy = global.mp_p_y[_spi] - 15;
-+                    instance_create(_spx + 10, _spy + 15, obj_snowhatparticle);
-+                    repeat (3)
-+                    {
-+                        instance_create(_spx + 10 + (choose(1, -1) * random(7)), _spy + 12 + (choose(1, -1) * random(4)), obj_snowhatparticle);
-+                    }
-+                }
-+            }
-+        }
-         instance_destroy();
-     }
- }
-```
+(+16/-0 lines; full diff omitted)
 
 ### ~ `gml_Object_obj_soundtest_Draw_0` (changed)
-```diff
---- vanilla/gml_Object_obj_soundtest_Draw_0
-+++ modded/gml_Object_obj_soundtest_Draw_0
-@@ -11,7 +11,7 @@
-             buffer = -10;
-             con = 1;
-             songno = 0;
--            audio_play_sound(mus_st_happytown, 50, true);
-+            caster_loop(mus_st_happytown, 1, 1);
-         }
-     }
- }
-@@ -27,8 +27,8 @@
-         }
-         else if (control_check_pressed(0) && gaster == 0)
-         {
--            audio_stop_all();
--            audio_play_sound(mus_st_happytown, 50, true);
-+            caster_free(all);
-+            caster_loop(mus_st_happytown, 1, 1);
-         }
-         scr_drawtext_centered(320, 200, scr_gettext("soundtest_track_happytown"));
-     }
-@@ -40,8 +40,8 @@
-         }
-         else if (control_check_pressed(0) && gaster == 0)
-         {
--            audio_stop_all();
--            audio_play_sound(mus_st_meatfactory, 50, true);
-+            caster_free(all);
-+            caster_loop(mus_st_meatfactory, 1, 1);
-         }
-         scr_drawtext_centered(320, 200, scr_gettext("soundtest_track_meatfactory"));
-     }
-@@ -53,8 +53,8 @@
-         }
-         else if (control_check_pressed(0) && gaster == 0)
-         {
--            audio_stop_all();
--            audio_play_sound(mus_st_troubledingle, 50, true);
-+            caster_free(all);
-+            caster_loop(mus_st_troubledingle, 1, 1);
-         }
-         scr_drawtext_centered(320, 200, scr_gettext("soundtest_track_troubledingle"));
-     }
-@@ -67,8 +67,8 @@
-         else if (control_check_pressed(0) && gaster == 0)
-         {
-             gaster = 1;
--            audio_stop_all();
--            audio_play_sound(mus_st_him, 50, true);
-+            caster_free(all);
-+            caster_loop(mus_st_him, 1, 1);
-         }
-         scr_drawtext_centered(320, 200, scr_gettext("soundtest_track_him"));
-     }
-```
+(+9/-9 lines; full diff omitted)
 
 ### ~ `gml_Object_obj_spiketile1_Collision_1576` (changed)
-```diff
---- vanilla/gml_Object_obj_spiketile1_Collision_1576
-+++ modded/gml_Object_obj_spiketile1_Collision_1576
-@@ -1,5 +1,5 @@
- if (global.phasing == 0)
- {
--    alarm[0] = 6;
-+    alarm[0] = 6 * global.fps_scale;
-     image_index = 1;
- }
-```
+(+1/-1 lines; full diff omitted)
 
 ### ~ `gml_Object_obj_spiketile1_Collision_865` (changed)
-```diff
---- vanilla/gml_Object_obj_spiketile1_Collision_865
-+++ modded/gml_Object_obj_spiketile1_Collision_865
-@@ -1,2 +1,2 @@
--alarm[0] = 6;
-+alarm[0] = (instance_exists(obj_torhandhold1) ? 45 : 6) * global.fps_scale;
- image_index = 1;
-```
+(+1/-1 lines; full diff omitted)
 
 ### + `gml_Object_obj_spiketile1_Step_0` (added)
-```diff
---- (none)
-+++ gml_Object_obj_spiketile1_Step_0
-@@ -1,0 +1,43 @@
-+var _any_on = 0;
-+if (global.phasing == 0 && instance_exists(obj_mainchara))
-+{
-+    var _mx = obj_mainchara.x;
-+    if (abs(_mx - x) <= 24)
-+    {
-+        var _my = obj_mainchara.y;
-+        if ((_mx + 18) >= x && _mx <= (x + 20) && (_my + 29) >= y && (_my + 14) <= (y + 20))
-+        {
-+            _any_on = 1;
-+        }
-+    }
-+}
-+if (_any_on == 0 && instance_exists(obj_torhandhold1))
-+{
-+    var _tx = obj_torhandhold1.x;
-+    var _ty = obj_torhandhold1.y;
-+    if ((_tx + 28) >= x && (_tx - 4) <= (x + 20) && (_ty + 54) >= y && (_ty + 28) <= (y + 20))
-+    {
-+        _any_on = 1;
-+    }
-+}
-+if (_any_on == 0 && variable_global_exists("mp_state") && global.mp_state == 3 && variable_global_exists("mp_peer_cnt") && global.mp_peer_cnt > 0)
-+{
-+    for (var _spi = 0; _spi < global.mp_peer_cnt; _spi += 1)
-+    {
-+        if (global.mp_p_room[_spi] == room)
-+        {
-+            var _px = global.mp_p_x[_spi];
-+            var _py = global.mp_p_y[_spi];
-+            if ((_px + 18) >= x && _px <= (x + 20) && (_py + 29) >= y && (_py + 14) <= (y + 20))
-+            {
-+                _any_on = 1;
-+                break;
-+            }
-+        }
-+    }
-+}
-+if (_any_on == 1)
-+{
-+    image_index = 1;
-+    alarm[0] = 6 * max(1, global.fps_scale);
-+}
-```
+(+44/-0 lines; full diff omitted)
 
 ### + `gml_Object_obj_spiketile2_Step_0` (added)
-```diff
---- (none)
-+++ gml_Object_obj_spiketile2_Step_0
-@@ -1,0 +1,27 @@
-+var _any_on2 = 0;
-+if (instance_exists(obj_torhandhold1) && instance_exists(obj_mainchara))
-+{
-+    var _mx2 = obj_mainchara.x;
-+    var _my2 = obj_mainchara.y;
-+    if ((_mx2 + 18) >= x && _mx2 <= (x + 20) && (_my2 + 29) >= y && (_my2 + 14) <= (y + 20))
-+    {
-+        _any_on2 = 1;
-+    }
-+}
-+if (_any_on2 == 0 && variable_global_exists("mp_state") && global.mp_state == 3 && variable_global_exists("mp_peer_cnt") && global.mp_peer_cnt > 0)
-+{
-+    for (var _sp2 = 0; _sp2 < global.mp_peer_cnt; _sp2 += 1)
-+    {
-+        if (global.mp_p_room[_sp2] == room)
-+        {
-+            var _px2 = global.mp_p_x[_sp2];
-+            var _py2 = global.mp_p_y[_sp2];
-+            if ((_px2 + 18) >= x && _px2 <= (x + 20) && (_py2 + 29) >= y && (_py2 + 14) <= (y + 20))
-+            {
-+                _any_on2 = 1;
-+                break;
-+            }
-+        }
-+    }
-+}
-+image_index = (_any_on2 == 1) ? 1 : 0;
-```
+(+28/-0 lines; full diff omitted)
 
 ### ~ `gml_Object_obj_strongpunch_Create_0` (changed)
-```diff
---- vanilla/gml_Object_obj_strongpunch_Create_0
-+++ modded/gml_Object_obj_strongpunch_Create_0
-@@ -5,4 +5,13 @@
- {
-     sprite_index = spr_hyperfoot;
- }
-+var _sp_sl = (variable_global_exists("mp_slice_soul") && global.mp_slice_soul >= 0) ? global.mp_slice_soul : (variable_global_exists("soul_active_id") ? global.soul_active_id : 0);
-+if (variable_global_exists("mp_slice_soul") && global.mp_slice_soul >= 0)
-+{
-+    global.mp_slice_soul = -1;
-+}
-+if (_sp_sl != 0)
-+{
-+    image_blend = merge_color(scr_mp_soul_color(_sp_sl), c_white, 0.3);
-+}
- crit = 0;
-```
+(+9/-0 lines; full diff omitted)
 
 ### ~ `gml_Object_obj_switch_room_Step_0` (changed)
-```diff
---- vanilla/gml_Object_obj_switch_room_Step_0
-+++ modded/gml_Object_obj_switch_room_Step_0
-@@ -10,4 +10,8 @@
-     }
-     myinteract = 0;
-     snd_play(snd_switchpull_n);
-+    if (variable_global_exists("mp_state") && global.mp_state == 3 && variable_global_exists("mp_peer_cnt") && global.mp_peer_cnt > 0 && (!variable_global_exists("mp_bot_active") || global.mp_bot_active == 0) && variable_global_exists("mp_fn_send_event") && global.mp_fn_send_event >= 0)
-+    {
-+        external_call(global.mp_fn_send_event, "ROOM_SW|" + string(room) + "|" + string(round(x)) + "|" + string(round(y)) + "|" + string(on));
-+    }
- }
-```
+(+4/-0 lines; full diff omitted)
+
+### ~ `gml_Object_obj_tallgrass_Step_0` (changed)
+(+9/-0 lines; full diff omitted)
 
 ### + `gml_Object_obj_target_Draw_0` (added)
-```diff
---- (none)
-+++ gml_Object_obj_target_Draw_0
-@@ -1,0 +1,141 @@
-+draw_self();
-+if (fade == 0 && variable_global_exists("mp_bot_active") && global.mp_bot_active == 1 && variable_global_exists("mp_dr_bar_on"))
-+{
-+    var _bn = min(3, variable_global_exists("mp_peer_cnt") ? global.mp_peer_cnt : 0);
-+    var _bfps = max(1, global.fps_scale);
-+    var _tw = sprite_width;
-+    var _th = sprite_height;
-+    var _center_x = x + (_tw * 0.5);
-+    for (var _bi = 0; _bi < _bn; _bi += 1)
-+    {
-+        if (array_length_1d(global.mp_dr_bar_on) > _bi && global.mp_dr_bar_on[_bi] > 0)
-+        {
-+            var _scol = scr_mp_soul_color(global.mp_p_soul[_bi]);
-+            var _lane_h = floor(_th / max(2, _bn + 1));
-+            var _ly1 = y + ((_bi + 1) * _lane_h);
-+            var _ly2 = min((y + _th) - 4, (_ly1 + _lane_h) - 4);
-+            if (global.mp_dr_bar_on[_bi] == 1)
-+            {
-+                global.mp_dr_bar_x[_bi] += (global.mp_dr_bar_dir[_bi] * global.mp_dr_bar_spd[_bi]) / _bfps;
-+                var _bx = global.mp_dr_bar_x[_bi];
-+                var _hit_now = (global.mp_dr_bar_dir[_bi] > 0 && _bx >= global.mp_dr_bar_stop[_bi]) || (global.mp_dr_bar_dir[_bi] < 0 && _bx <= global.mp_dr_bar_stop[_bi]);
-+                if (_hit_now)
-+                {
-+                    global.mp_dr_bar_x[_bi] = global.mp_dr_bar_stop[_bi];
-+                    global.mp_dr_bar_on[_bi] = 2;
-+                    global.mp_dr_bar_fl[_bi] = floor(14 * _bfps);
-+                    var _mt = clamp(global.mp_dr_bot_trg[_bi], 0, 2);
-+                    if (global.monster[_mt] != 1 || !instance_exists(global.monsterinstance[_mt]))
-+                    {
-+                        _mt = -1;
-+                        for (var _m2 = 0; _m2 < 3; _m2 += 1)
-+                        {
-+                            if (global.monster[_m2] == 1 && instance_exists(global.monsterinstance[_m2]))
-+                            {
-+                                _mt = _m2;
-+                                break;
-+                            }
-+                        }
-+                    }
-+                    if (_mt >= 0)
-+                    {
-+                        var _bmons = global.monsterinstance[_mt];
-+                        var _sv_trg = global.mytarget;
-+                        global.mytarget = _mt;
-+                        script_execute(scr_attackcalc);
-+                        global.mytarget = _sv_trg;
-+                        var _dist_c = abs(global.mp_dr_bar_x[_bi] - _center_x);
-+                        var _mult = (_dist_c <= 14) ? 2.15 : max(1.1, ((_tw - _dist_c) / max(1, _tw)) * 2);
-+                        var _bw_extra = (variable_global_exists("mp_bot_wstr") && array_length_1d(global.mp_bot_wstr) > _bi) ? global.mp_bot_wstr[_bi] : 0;
-+                        var _sim_cnt2 = 1;
-+                        for (var _ck = 0; _ck < _bn; _ck += 1)
-+                        {
-+                            if (array_length_1d(global.mp_dr_bar_on) > _ck && global.mp_dr_bar_on[_ck] > 0)
-+                            {
-+                                _sim_cnt2 += 1;
-+                            }
-+                        }
-+                        var _cmult2 = (_sim_cnt2 >= 4) ? 1.55 : ((_sim_cnt2 == 3) ? 1.4 : ((_sim_cnt2 == 2) ? 1.25 : 1));
-+                        var _bbase = max(1, damage + _bw_extra + random(2));
-+                        var _bdmg = max(1, round(_bbase * _mult * (_cmult2 / max(1, _sim_cnt2))));
-+                        if (!variable_global_exists("stretch"))
-+                        {
-+                            global.stretch = 1;
-+                        }
-+                        global.mp_slice_soul = global.mp_p_soul[_bi];
-+                        global._mp_tmp_wd = 100;
-+                        global._mp_tmp_ht = 100;
-+                        with (_bmons)
-+                        {
-+                            global._mp_tmp_wd = wd;
-+                            global._mp_tmp_ht = ht;
-+                        }
-+                        var _ofsx = (_bi == 0) ? -22 : ((_bi == 1) ? 22 : 0);
-+                        var _bmx = _bmons.x + (global._mp_tmp_wd * 0.5) + _ofsx;
-+                        var _bmy = _bmons.y + (global._mp_tmp_ht * 0.5);
-+                        var _bwep = (variable_global_exists("mp_bot_wid") && array_length_1d(global.mp_bot_wid) > _bi && global.mp_bot_wid[_bi] > 0) ? global.mp_bot_wid[_bi] : global.weapon;
-+                        if (_bwep == 14)
-+                        {
-+                            var _bfx1 = instance_create(_bmx - 8, _bmy - 6, obj_lightpunch);
-+                            _bfx1.sprite_index = spr_regfist;
-+                            global.mp_slice_soul = global.mp_p_soul[_bi];
-+                            var _bfx2 = instance_create(_bmx, _bmy, obj_strongpunch);
-+                            _bfx2.sprite_index = spr_hyperfist;
-+                        }
-+                        else if (_bwep == 25)
-+                        {
-+                            var _bfx3 = instance_create(_bmx, _bmy, obj_strongpunch);
-+                            _bfx3.sprite_index = spr_hyperfoot;
-+                        }
-+                        else if (_bwep == 45)
-+                        {
-+                            instance_create(_bmx, _bmy, obj_notebook_attackanim);
-+                        }
-+                        else if (_bwep == 47)
-+                        {
-+                            instance_create(_bmx, _bmy, obj_frypan_impact);
-+                        }
-+                        else if (_bwep == 49)
-+                        {
-+                            instance_create(_bmx, _bmy, obj_gunshot_stab);
-+                        }
-+                        else
-+                        {
-+                            instance_create(_bmx - 5, _bmons.y - 5, obj_slice);
-+                        }
-+                        global.monsterhp[_mt] = max(0, global.monsterhp[_mt] - _bdmg);
-+                        snd_play(snd_damage);
-+                        global.mp_dr_combo_dmg += _bdmg;
-+                        global.mp_dr_combo_cnt += 1;
-+                        global.mp_toast = "CO-OP KOMBO x" + string(_cmult2) + "! Takim: -" + string(global.mp_dr_combo_dmg) + " HP";
-+                        global.mp_toast_t = 110;
-+                        if (_sim_cnt2 >= 2)
-+                        {
-+                            trophy_unlock("coop_combo");
-+                        }
-+                    }
-+                }
-+            }
-+            else if (global.mp_dr_bar_fl[_bi] > 0)
-+            {
-+                global.mp_dr_bar_fl[_bi] -= 1;
-+            }
-+            var _dx = clamp(global.mp_dr_bar_x[_bi], x + 2, (x + _tw) - 10);
-+            var _bcol = (global.mp_dr_bar_on[_bi] == 2 && (floor(global.mp_dr_bar_fl[_bi] / 2) % 2) == 0) ? 16777215 : _scol;
-+            draw_set_alpha(0.28);
-+            draw_set_color(_scol);
-+            draw_rectangle(x + 4, _ly1, (x + _tw) - 4, _ly2, false);
-+            draw_set_alpha(1);
-+            draw_set_color(c_black);
-+            draw_rectangle(_dx - 1, _ly1 - 1, _dx + 9, _ly2 + 1, false);
-+            draw_set_color(_bcol);
-+            draw_rectangle(_dx, _ly1, _dx + 8, _ly2, false);
-+            var _sspr = scr_mp_soul_sprite(global.mp_p_soul[_bi]);
-+            if (sprite_exists(_sspr))
-+            {
-+                draw_sprite_ext(_sspr, 0, x + 8, _ly1 + 2, 0.75, 0.75, 0, c_white, 1);
-+            }
-+            draw_set_color(c_white);
-+        }
-+    }
-+}
-```
+(+142/-0 lines; full diff omitted)
 
 ### ~ `gml_Object_obj_targetchoice_Create_0` (changed)
-```diff
---- vanilla/gml_Object_obj_targetchoice_Create_0
-+++ modded/gml_Object_obj_targetchoice_Create_0
-@@ -12,3 +12,7 @@
- {
-     hspeed *= 1.25;
- }
-+if (variable_global_exists("soul_active_id") && global.soul_active_id > 0)
-+{
-+    image_blend = scr_mp_soul_color(global.soul_active_id);
-+}
-```
+(+4/-0 lines; full diff omitted)
 
 ### ~ `gml_Object_obj_targetchoice_Step_0` (changed)
 (+47/-0 lines; full diff omitted)
@@ -12073,6 +12298,9 @@ Generated 2026-12-22 01:00:32. Assets are paired by name first, then by content.
 ### + `gml_Object_obj_transheart_Draw_0` (added)
 (+10/-0 lines; full diff omitted)
 
+### ~ `gml_Object_obj_undyne1_Step_0` (changed)
+(+7/-4 lines; full diff omitted)
+
 ### ~ `gml_Object_obj_undyneencounter4_Step_0` (changed)
 (+1/-1 lines; full diff omitted)
 
@@ -12087,6 +12315,12 @@ Generated 2026-12-22 01:00:32. Assets are paired by name first, then by content.
 
 ### ~ `gml_Object_obj_wallswitchcut1_Step_0` (changed)
 (+4/-0 lines; full diff omitted)
+
+### ~ `gml_Object_obj_waterpushrockgen_Step_0` (changed)
+(+4/-5 lines; full diff omitted)
+
+### ~ `gml_Object_obj_waterripple_Draw_0` (changed)
+(+27/-4 lines; full diff omitted)
 
 ### ~ `gml_Script_caster_free` (changed)
 (+8/-0 lines; full diff omitted)
@@ -12131,13 +12365,13 @@ Generated 2026-12-22 01:00:32. Assets are paired by name first, then by content.
 (+21/-0 lines; full diff omitted)
 
 ### + `gml_Script_scr_mp_bot_ow_update` (added)
-(+270/-0 lines; full diff omitted)
+(+326/-0 lines; full diff omitted)
 
 ### + `gml_Script_scr_mp_draw_peers` (added)
-(+256/-0 lines; full diff omitted)
+(+56/-0 lines; full diff omitted)
 
 ### + `gml_Script_scr_mp_init` (added)
-(+274/-0 lines; full diff omitted)
+(+280/-0 lines; full diff omitted)
 
 ### + `gml_Script_scr_mp_is_major_boss` (added)
 (+7/-0 lines; full diff omitted)
@@ -12161,7 +12395,7 @@ Generated 2026-12-22 01:00:32. Assets are paired by name first, then by content.
 (+47/-0 lines; full diff omitted)
 
 ### + `gml_Script_scr_mp_step` (added)
-(+2951/-0 lines; full diff omitted)
+(+3067/-0 lines; full diff omitted)
 
 ### ~ `gml_Script_scr_msgup` (changed)
 (+1/-1 lines; full diff omitted)
@@ -12351,6 +12585,8 @@ Generated 2026-12-22 01:00:32. Assets are paired by name first, then by content.
 - Events[8][0].EventSubtypeOther: ∅ → OutsideRoom
 - Events[8][0].EventSubtypeStep: ∅ → Step
 
+### + `obj_mp_peer` (added)
+
 ### ~ `obj_spiketile1` (changed)
 - Events[3].count: 0 → 1
 - Events[3][0].Actions.count: ∅ → 1
@@ -12514,7 +12750,7 @@ Generated 2026-12-22 01:00:32. Assets are paired by name first, then by content.
 ## string
 
 ### ~ `(string table)` (changed)
-- 3300 new distinct strings, 0 no longer present
+- 3377 new distinct strings, 0 no longer present
 - + gp_active_id
 - + gp_connected
 - + gp_scan_t

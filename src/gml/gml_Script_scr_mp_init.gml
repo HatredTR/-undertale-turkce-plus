@@ -251,6 +251,12 @@ for (var _i = 0; _i < 8; _i += 1)
     global.mp_p_loaded_rev[_i] = -1;
     global.mp_p_chat[_i] = "";
     global.mp_p_cage[_i] = 99999;
+    global.mp_p_inwater[_i] = 0;
+    global.mp_p_typing[_i] = 0;
+    global.mp_p_sliding[_i] = 0;
+    global.mp_p_hidden[_i] = 0;
+    global.mp_p_kitchen[_i] = 0;
+    global.mp_p_half_alpha[_i] = 0;
     for (var _d = 0; _d < 4; _d += 1)
     {
         global.mp_p_spr[(_i * 4) + _d] = global.skin_orig[_d];

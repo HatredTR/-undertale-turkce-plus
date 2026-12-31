@@ -1,0 +1,13 @@
+peer_idx = -1;
+mask_index = spr_maincharad;
+image_speed = 0;
+peer_room = -1;
+peer_btl = 0;
+peer_inwater = 0;
+peer_typing = 0;
+peer_sliding = 0;
+peer_hidden = 0;
+peer_kitchen = 0;
+peer_half_alpha = 0;
+peer_drawn = 0;
+visible = false;

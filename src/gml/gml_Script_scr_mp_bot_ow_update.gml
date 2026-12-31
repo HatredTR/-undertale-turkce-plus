@@ -67,20 +67,34 @@ else if (point_distance(_bpl.x, _bpl.y, global.mp_bot_tx[0], global.mp_bot_ty[0]
 }
 var _bed_slp = instance_exists(obj_asrielbed) && obj_asrielbed.jump >= 1;
 var _ds_on = instance_exists(obj_darksans1);
+var _ld_bounce = instance_exists(obj_bounceright) && obj_bounceright.con >= 4 && obj_bounceright.con <= 6;
+var _ld_board = instance_exists(obj_boardride_a) && obj_boardride_a.active >= 2 && obj_boardride_a.active <= 3;
+var _ld_bird = instance_exists(obj_carrybird) && obj_carrybird.carry >= 5 && obj_carrybird.carry <= 16;
+var _ld_igloo = instance_exists(obj_teleigloo) && obj_teleigloo.con >= 5;
+var _ld_alph_c = instance_exists(obj_alphysconveyor) && obj_alphysconveyor.col > 0;
+var _ld_inwater = (instance_exists(obj_mainchara) && obj_mainchara.inwater == 1) ? 1 : 0;
+var _ld_kitchen = (room == room_tundra_sanshouse && background_alpha[2] < 0.5) ? 1 : 0;
 for (var _bi = 0; _bi < _bn; _bi += 1)
 {
     global.mp_p_btl[_bi] = 0;
     global.mp_p_room[_bi] = room;
+    global.mp_p_typing[_bi] = 0;
+    global.mp_p_kitchen[_bi] = _ld_kitchen;
+    global.mp_p_hidden[_bi] = (_ld_igloo && _bpl.y < -20) ? 1 : 0;
+    global.mp_p_half_alpha[_bi] = 0;
+    global.mp_p_sliding[_bi] = 0;
     if (_bed_slp)
     {
         global.mp_p_x[_bi] = 76 + (_bi * 34);
         global.mp_p_y[_bi] = 158;
         global.mp_p_face[_bi] = 0;
         global.mp_p_frame[_bi] = 0;
+        global.mp_p_inwater[_bi] = 0;
     }
     else if (_ds_on)
     {
         var _dsc = obj_darksans1.conversation;
+        global.mp_p_inwater[_bi] = 0;
         if (_dsc <= 5)
         {
             var _brx = _bpl.x + 22 + (_bi * 20);
@@ -140,7 +154,7 @@ for (var _bi = 0; _bi < _bn; _bi += 1)
         {
             global.mp_bot_still[_bi] = 99;
         }
-        var _want_d = 26 + (_bi * 24);
+        var _want_d = (_ld_board || _ld_bird) ? (14 + (_bi * 12)) : (26 + (_bi * 24));
         var _acc_d = 0;
         var _ftx = global.mp_bot_tx[219];
         var _fty = global.mp_bot_ty[219];
@@ -159,17 +173,28 @@ for (var _bi = 0; _bi < _bn; _bi += 1)
             _acc_d += _seg_d;
         }
         var _is_phs = variable_global_exists("phasing") && global.phasing == 1;
-        var _is_fall = _is_phs && _bpl.image_alpha < 0.9;
+        var _is_fall = (_is_phs && _bpl.image_alpha < 0.9) || _ld_bounce;
         var _fdist = point_distance(global.mp_p_x[_bi], global.mp_p_y[_bi], _ftx, _fty);
-        var _is_ice = instance_exists(obj_iceevent) || instance_exists(obj_iceeventright) || instance_exists(obj_iceeventup);
-        var _wspd = (_is_phs ? 10.5 : (_is_ice ? 5.5 : 3.2)) / _bfps;
-        if (_rm_changed || _fdist > 110)
+        var _bix = global.mp_p_x[_bi];
+        var _biy = global.mp_p_y[_bi];
+        var _on_ice = collision_rectangle(_bix + 1, _biy + 19, _bix + 18, _biy + 29, obj_iceevent, 0, 1) != -4 || collision_rectangle(_bix + 1, _biy + 19, _bix + 18, _biy + 29, obj_iceeventright, 0, 1) != -4 || collision_rectangle(_bix + 1, _biy + 19, _bix + 18, _biy + 29, obj_iceeventup, 0, 1) != -4;
+        var _on_conv = _ld_alph_c || collision_rectangle(_bix + 1, _biy + 19, _bix + 18, _biy + 29, obj_conveyor_parent, 0, 1) != -4 || collision_rectangle(_bix + 1, _biy + 19, _bix + 18, _biy + 29, obj_sideconveyorl, 0, 1) != -4;
+        var _on_glide = _on_ice || _on_conv || _ld_board || _ld_bird || _ld_igloo;
+        var _ld_slide = (variable_global_exists("mp_ice_t") && global.mp_ice_t > 0 && _bpl.speed > 0) || _ld_board || _ld_bird || _ld_alph_c;
+        global.mp_p_sliding[_bi] = (_on_glide || _is_fall) ? 1 : 0;
+        global.mp_p_half_alpha[_bi] = (_is_phs && _bpl.image_alpha < 0.9) ? 1 : 0;
+        var _wspd = (_is_phs ? 10.5 : ((_on_glide || _ld_slide) ? 5.2 : 3.2)) / _bfps;
+        if (!_is_phs && _fdist > 14)
+        {
+            _wspd = max(_wspd, min(9.5, _fdist * 0.16) / _bfps);
+        }
+        if (_rm_changed || _fdist > 120)
         {
             global.mp_p_x[_bi] = _ftx;
             global.mp_p_y[_bi] = _fty;
             global.mp_bot_anim[_bi] = 0;
             global.mp_bot_still[_bi] = 99;
-            global.mp_p_frame[_bi] = 0;
+            global.mp_p_frame[_bi] = _on_ice ? 1 : 0;
             global.mp_p_face[_bi] = _is_fall ? ((global.facing + _bi + 1) % 4) : _ftfc;
         }
         else if (_fdist > 0.25)
@@ -187,7 +212,7 @@ for (var _bi = 0; _bi < _bn; _bi += 1)
             }
             else
             {
-                if (_fdist >= 0.35)
+                if (_fdist >= 0.35 && !_on_conv && !_ld_board)
                 {
                     if (abs(_dxw) > (abs(_dyw) + 0.1))
                     {
@@ -198,12 +223,27 @@ for (var _bi = 0; _bi < _bn; _bi += 1)
                         global.mp_p_face[_bi] = (_dyw > 0) ? 0 : 2;
                     }
                 }
-                global.mp_bot_anim[_bi] += 0.2 / _bfps;
-                if (global.mp_bot_anim[_bi] >= 4)
+                else if (_on_conv || _ld_board)
                 {
-                    global.mp_bot_anim[_bi] -= 4;
+                    global.mp_p_face[_bi] = _ftfc;
                 }
-                global.mp_p_frame[_bi] = _is_ice ? 0 : (floor(global.mp_bot_anim[_bi]) % 4);
+                if (_on_ice)
+                {
+                    global.mp_p_frame[_bi] = 1;
+                }
+                else if (_on_conv || _ld_board || _ld_bird || _ld_igloo)
+                {
+                    global.mp_p_frame[_bi] = 0;
+                }
+                else
+                {
+                    global.mp_bot_anim[_bi] += 0.2 / _bfps;
+                    if (global.mp_bot_anim[_bi] >= 4)
+                    {
+                        global.mp_bot_anim[_bi] -= 4;
+                    }
+                    global.mp_p_frame[_bi] = floor(global.mp_bot_anim[_bi]) % 4;
+                }
                 global.mp_bot_still[_bi] = 0;
             }
         }
@@ -227,6 +267,20 @@ for (var _bi = 0; _bi < _bn; _bi += 1)
                 }
             }
         }
+        var _bwtr = _ld_inwater;
+        if (_bwtr == 0 && instance_exists(obj_waterripple))
+        {
+            var _nx = global.mp_p_x[_bi];
+            var _ny = global.mp_p_y[_bi];
+            with (obj_waterripple)
+            {
+                if ((_nx + 10) >= x1 && (_nx + 10) <= x2 && (_ny + 24) >= y1 && (_ny + 24) <= y2)
+                {
+                    _bwtr = 1;
+                }
+            }
+        }
+        global.mp_p_inwater[_bi] = _bwtr;
     }
     else if (global.mp_bot_move == 1)
     {
@@ -234,6 +288,7 @@ for (var _bi = 0; _bi < _bn; _bi += 1)
         global.mp_p_y[_bi] = global.mp_bot_anc_y;
         global.mp_p_face[_bi] = 0;
         global.mp_p_frame[_bi] = 0;
+        global.mp_p_inwater[_bi] = _ld_inwater;
     }
     else
     {
@@ -265,5 +320,6 @@ for (var _bi = 0; _bi < _bn; _bi += 1)
             global.mp_p_face[_bi] = 2;
         }
         global.mp_p_frame[_bi] = floor(global.mp_bot_t / (5 * _bfps)) % 4;
+        global.mp_p_inwater[_bi] = _ld_inwater;
     }
 }
