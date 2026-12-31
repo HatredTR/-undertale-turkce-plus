@@ -1,5 +1,18 @@
 # Değişiklik Günlüğü (Changelog)
 
+## v3.2.1 (2026-12-31 — Ara Sahne Kilidi, Oda Bazlı Karar + Ruh Simgesi & Kişiye Özel Kutu/Telefon)
+- **Ara Sahnede Hareket & Menü Açma Hatası Düzeltildi (`scr_mp_step`, `obj_pofftrigger`, `obj_dogpoff`, `obj_innevent1`):**
+  - `[T]` sohbeti kapatırken veya `DLG_LOCK` / `CS_GO` / `CS_END` temizlenirken diyalog kutusu olmayan ara sahnelerde (Büyük Köpek kardan çıkarken `obj_pofftrigger`, Snowdin Han uyku sahnesi `obj_innevent1` vb.) `global.interact`'ın erken `0` yapılması tamamen giderildi (`mp_chat_froze_int` ve `_cs_obj_active` koruması).
+  - `obj_pofftrigger` ve `obj_innevent1` ara sahne boyunca hareketi ve `EŞYA/DURUM/TLFN/AYAR` menüsünü güvenle kilitler; `obj_dogpoff` 60 FPS havlama kare eşikleri düzeltildi.
+  - **Snowdin Han 2. Kat (`room_tundra_inn_2f`) Uyku Matları:** Takım arkadaşları ve botlar yatağın üstünde üst üste binmek yerine yan yana uyku matlarında `zZz` animasyonuyla dinlenir.
+- **Oda Bazlı Co-op Karar Sistemi & Karar Verenin Ruhu (`obj_choicer`, `obj_anybt`, `obj_time_Draw_77`):**
+  - Diyalog seçimleri artık **yalnızca o anda aynı odada bulunan oyuncular** arasından belirlenir; odada tek başınaysan bekleme bandı çıkmaz ve kararı doğrudan sen verirsin.
+  - Kararı alan oyuncunun **aktif ruh simgesi** (`scr_mp_soul_sprite`) hem seçim imlecinde (`obj_choicer_Draw_0`) hem de üstteki karar bandında (`KARAR SENDE` / `KARAR <İSİM>'DA` ve son karar bandı) canlı gösterilir; üst karar bandı sağ üst Co-op paneliyle çakışmayacak şekilde hizalandı.
+  - `CHOICE_PICK` senkronu oda kontrolüyle güçlendirildi.
+- **Kişiye Özel Boyutsal Kutu (Kutu A/B) & Telefon Ayrımı (`scr_mp_step`, `obj_itemswapper`, `obj_overworldcontroller`, `obj_base_writer`):**
+  - Boyutsal Kutu A (`global.flag[300..311]`), Kutu B (`global.flag[312..325]`) ve şemsiye (`global.flag[85]`) bayrakları `W_FLAG` gönderim/alım döngülerinden tamamen çıkarıldı — herkesin kendi özel kutusu ve telefonu birbirinden bağımsızdır.
+  - Kutu ve telefon menüleri artık `CS_GO`, `DLG_LOCK` veya `DLG_TXT` tetiklemez; Co-op'ta kutu başlıklarında oyuncunun kendi adı (`KUTU A (<İSİM>)` / `KUTU B (<İSİM>)`) görünür ve kutu açıkken sağ üst Co-op HUD'u gizlenir.
+
 ## v3.2.0 (2026-12-31 — Undertale Connect Co-op Mimarisi & Evrensel Kayma/Dünya Yenilemesi)
 - **Kalıcı Gerçek Co-op Oyuncu Nesnesi (`obj_mp_peer` — Undertale Connect Mimarisi):**
   - Co-op arkadaşları ve Test Botları artık yalnızca karakter çiziminin içinde değil, kendi derinliğine (`depth = 50000 - (y * 10 + 300)`) ve çarpışma kutusuna sahip gerçek `obj_mp_peer` nesneleri olarak çalışır.
